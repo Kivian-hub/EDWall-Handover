@@ -40,8 +40,11 @@ class BoundTransaction:
         self.state = state
         self.changed = False
 
-    def transact(self, project, recipient, reduce):
-        result, self.changed = reduce(self.state)
+    def transact(self, project, recipient, reduce, *, read_only=False):
+        result, changed = reduce(self.state)
+        if read_only and changed:
+            raise ValueError("read_only transaction cannot persist changes")
+        self.changed = changed
         return result
 
 
