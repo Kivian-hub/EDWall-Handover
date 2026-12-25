@@ -1,5 +1,11 @@
 # Changelog · Handover release line
 
+## EW-08 candidate (local, 2026-12-25)
+- Repository hardening only, runtime/UI code unchanged from 0.6.0-ew06-release.
+- Added 5 security regression tests (56 total): cookie-auth Origin CSRF rejection, traversal-like attachment/job IDs, malformed/oversize/ZIP-like import rejection, count mismatch, pinned CT-3 ZIP digest check before ZipFile open.
+- Extended deterministic fuzz harness to four targets (20,000 iterations run); completed SBOM metadata/refs/hashes/license normalization; added community files (issue forms, PR template, CODEOWNERS placeholder, code of conduct, support, maintainers).
+- EW-08 accessibility evidence: ARIA/role snapshots, keyboard, contrast state matrix, Windows UIA and targeted Narrator speech-recap.
+
 ## EW-07 candidate (local, 2026-12-25)
 - Repository preparation only: README/LICENSE/NOTICE/CI/release notes; no runtime change to 0.6.0-ew06-release.
 - Documentation correction: the tracked changelog supersedes the stale line in the untracked accepted EW-06 package's bundled changelog (which said 0.6.0 semantics were unchanged from 0.4.0).

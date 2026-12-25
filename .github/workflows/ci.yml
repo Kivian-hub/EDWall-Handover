@@ -29,5 +29,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check pytest==9.1.1
       - name: Byte-compile
         run: python -B -m compileall -q src/handover src/tests
+      - name: Repository metadata check
+        run: python -B scripts/check_repository.py
       - name: Tests
         run: python -B -m pytest -q src/tests

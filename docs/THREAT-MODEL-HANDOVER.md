@@ -1,4 +1,4 @@
-# Handover threat model — EW-07 local candidate
+# Handover threat model — EW-08 local candidate
 
 Scope: local training-structural Handover source and its synthetic Portable/Server outputs. This is a module contribution to the EDWall EW07-SEC-THREAT-01 task; the central reviewed system threat model is outside this repository. No claim of production security certification is made.
 
@@ -35,8 +35,13 @@ Scope: local training-structural Handover source and its synthetic Portable/Serv
 - Local authentication is training-mode only, not SSO; no password reset, lockout or multi-factor. No TLS.
 - No production deployment, network-facing hardening or independent security review is claimed. No external vulnerability feeds were consulted.
 - Dispatcher module is not wired to Server transport. Production receive/publication remains out of scope.
-- The html UI has no claim of WCAG certification; axe/AT evidence status is recorded separately in EW-07 evidence.
+- The html UI has no claim of WCAG certification; axe/AT evidence status is recorded separately in EW-08 evidence.
 
 ## References (local evidence outside repo)
 - EW-06 canonical release record (Handover 0.6.0): archive a0031efd…, record 68c692b8….
 - EW-06 ATLAS reports and role checks; EW-07 fuzz report; EW-07 SBOM/SBOM license summary; EW-07 secrets scan and CI reproducibility report.
+
+## EW-08 validation additions
+- Five security regression tests cover cross-origin cookie-auth POST rejection, database-only attachment/job ID lookup, malformed/oversize/ZIP-like import rejection and the pinned CT-3 ZIP digest check before opening the archive.
+- Extended fuzz 20,000 iterations across validate_inputs/read_submission/read_handover JSON/form; no findings.
+- Residuals unchanged: no CSRF token beyond Origin + SameSite; GET logout not Origin-guarded; no TLS/SSO; no offline vulnerability database assessment.

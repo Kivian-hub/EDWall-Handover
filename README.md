@@ -2,17 +2,18 @@
 
 Local training-structural source candidate for the EDWall Handover workspace: engineering register, equipment passports, decisions, collaboration and a synthetic final Server rehearsal.
 
-> **Status:** EW-07 local candidate preparation. Synthetic training data only. This repository is not a publication and does not claim product acceptance. See [RELEASE-NOTES.md](RELEASE-NOTES.md) and [SECURITY.md](SECURITY.md).
+> **Status:** EW-08 local candidate preparation (UI/runtime unchanged from 0.6.0-ew06-release). Synthetic training data only. This repository is not a publication and does not claim product acceptance. See [RELEASE-NOTES.md](RELEASE-NOTES.md) and [SECURITY.md](SECURITY.md).
 
 ## What is here
 
 - `src/handover/` — Python standard-library code for register assembly, intake validation, readiness, decisions, Server (WSGI), collaboration, withdrawal protocol, local cookie auth and build tooling.
-- `src/tests/` — pytest suite (51 tests in the prepared candidate).
+- `src/tests/` — pytest suite (56 tests in the prepared candidate, including five EW-08 security regression cases).
 - `scripts/fuzz_handover.py`, `scripts/generate_sbom.py` — offline bounded parser fuzz and SBOM tools.
 - [SBOM.json](SBOM.json), [LICENSES.md](LICENSES.md), [docs/THREAT-MODEL-HANDOVER.md](docs/THREAT-MODEL-HANDOVER.md), [docs/CLAIMS-MATRIX-HANDOVER.md](docs/CLAIMS-MATRIX-HANDOVER.md) — local security/supply-chain and claims review notes.
 - `fixtures/` — synthetic training fixtures and the CT-3 Server rehearsal packets.
 - `.github/workflows/ci.yml` — read-only test CI definition with no publishing or deployment steps.
-- [CHANGELOG.md](CHANGELOG.md), [RELEASE-NOTES.md](RELEASE-NOTES.md), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), [NOTICE](NOTICE), [LICENSE](LICENSE).
+- [CHANGELOG.md](CHANGELOG.md), [RELEASE-NOTES.md](RELEASE-NOTES.md), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), [NOTICE](NOTICE), [LICENSE](LICENSE), [SUPPORT.md](SUPPORT.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [MAINTAINERS.md](MAINTAINERS.md).
+- `.github/` — issue forms, pull-request template, CODEOWNERS (local placeholder handle; replace before publication) and read-only CI.
 
 Local-only material is intentionally not in this repository: accepted EW-06 evidence is under `.local/`, delivered archives under `release/`, and internal planning files. The frozen `legacy/impact-1.2` training import and `LEGACY-MAP.json` are tracked to keep the historical regression tests reproducible; they are not relicensed by this repository (see NOTICE).
 
@@ -35,7 +36,7 @@ $env:PYTHONPATH = 'src'
 python -B -m pytest -q src/tests
 ```
 
-Expected: 51 passed. A network-independent clean-copy run of the same suite is documented in the EW-07 evidence (outside this repository).
+Expected: 56 passed. A network-independent clean-clone build/CI run of the same suite is documented in the EW-08 evidence (outside this repository).
 
 ## Portable build
 
@@ -78,7 +79,7 @@ Open `/login` (EN/RU, light/dark) and use the account. `/collab` and the decisio
 - Training-structural only: no publication, product acceptance, real import/receive, housing data or production deployment.
 - Local authentication is not SSO; no CSRF token beyond the SameSite cookie policy; admin capability has no endpoints. The dispatcher module is not wired to the Server HTTP/UI.
 - The profile is a draft; no real E16 publication is claimed. Issue/readiness counts in the Portable demo are derived from the embedded demo positions, not from an approved project profile.
-- No physical phone or screen-reader/WCAG certification claim. EW-07 evidence is browser/viewport plus keyboard-only Portable and Server smoke checks, and computed token-contrast checks (54/54 pairs >=4.5:1, min 5.21). axe-core was not available locally; a limited Narrator attempt was made but yielded no verified Handover-control transcript (not counted as a screen-reader pass). A4 print is not re-claimed by this candidate note.
+- No physical phone or WCAG certification claim. EW-08 evidence: 12-state ARIA/role/keyboard audit with raw snapshots; Windows UIA tree; Narrator Speech Recap confirmed announcements for Theme, Search and Export controls (targeted, not a full screen-reader journey); computed contrast matrix 108 measurements, 0 threshold failures, min text 5.21:1 and min focus 5.17:1. Residuals: Server has no custom hover styling, no disabled controls present; axe-core unavailable locally. A4 print is not re-claimed by this candidate note.
 - Update/rollback evidence is EW-05 lineage 0.3→0.4; no fresh 0.6→0.5 rollback is claimed.
 - Accepted EW-06 evidence and delivered archives are not tracked in this candidate. The frozen legacy import is tracked unchanged only for historical regression tests (not relicensed; see NOTICE). Do not use the product with real working data.
 

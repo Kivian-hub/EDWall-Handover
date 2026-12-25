@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Bounded deterministic offline fuzz for Handover's two primary byte parsers.
+"""Bounded deterministic offline fuzz for Handover's primary byte and HTTP-field parsers.
 
 Usage: PYTHONPATH=src python -B scripts/fuzz_handover.py [iterations-per-target]
-No network, no external modules. Findings must be empty for the gate to exit 0.
+EW-08 extended run: 5000 per target (20,000 total). No network or external modules.
+Findings must be empty for the gate to exit 0. This is a bounded smoke, not proof.
 """
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -15,6 +16,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from handover.collaboration import CollabApplication
 from handover.decision_server import read_submission
 from handover.intake import IntakeError, validate_inputs
 
@@ -44,11 +46,18 @@ def mutate(data, rng):
     return bytes(b)
 
 
+def wsgi_env(raw):
+    return {"CONTENT_LENGTH": str(len(raw)), "wsgi.input": BytesIO(raw)}
+
+
 def main():
-    limit = int(sys.argv[1]) if len(sys.argv) > 1 else 250
+    limit = int(sys.argv[1]) if len(sys.argv) > 1 else 500
     rng = random.Random(SEED); start = time.perf_counter(); findings = []
     fixture_bytes = [(ROOT / "fixtures/ho-1-pre" / (f + ".json")).read_bytes() for f in ("e04", "e16", "e17")]
-    corpus_digest = sha256(b"".join(fixture_bytes)).hexdigest()
+    valid_submission = json.dumps({"decisionId": "FUZZ-D-01", "action": "full"}).encode()
+    valid_json = json.dumps({"schema": "ew05-handover-collab-export-1", "items": [1, 2, 3], "nested": {"x": True}}).encode()
+    valid_form = b"decisionId=FUZZ-D-01&reason=synthetic+reason&withdrawalId=W-1"
+
     intake = {"iterations": 0, "accepted": 0, "rejectedExpected": 0, "unexpected": []}
     for i in range(limit):
         mutated = [mutate(x, rng) for x in fixture_bytes]
@@ -60,24 +69,44 @@ def main():
         except Exception as error:
             finding = {"target": "validate_inputs", "iteration": i, "type": type(error).__name__, "message": str(error)[:200]}
             intake["unexpected"].append(finding); findings.append(finding)
-    valid_submission = json.dumps({"decisionId": "FUZZ-D-01", "action": "full"}).encode()
     submission = {"iterations": 0, "accepted": 0, "rejectedExpected": 0, "unexpected": []}
     for i in range(limit):
         raw = mutate(valid_submission, rng) if i else valid_submission
-        subject = {"CONTENT_LENGTH": str(len(raw)), "wsgi.input": BytesIO(raw)}
         submission["iterations"] += 1
         try:
-            read_submission(subject); submission["accepted"] += 1
+            read_submission(wsgi_env(raw)); submission["accepted"] += 1
         except ValueError:
             submission["rejectedExpected"] += 1
         except Exception as error:
             finding = {"target": "read_submission", "iteration": i, "type": type(error).__name__, "message": str(error)[:200]}
             submission["unexpected"].append(finding); findings.append(finding)
-    result = {"schema": "ew07-handover-fuzz-smoke-1", "at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
-              "seed": SEED, "limitPerTarget": limit, "corpusSha256": corpus_digest,
-              "iterations": intake["iterations"] + submission["iterations"], "targets": {"validate_inputs": intake, "read_submission": submission},
+    collab_json = {"iterations": 0, "accepted": 0, "rejectedExpected": 0, "unexpected": []}
+    for i in range(limit):
+        raw = mutate(valid_json, rng) if i else valid_json
+        collab_json["iterations"] += 1
+        try:
+            parsed = CollabApplication.read_json(wsgi_env(raw))
+            collab_json["accepted" if isinstance(parsed, dict) else "rejectedExpected"] += 1
+        except Exception as error:
+            finding = {"target": "CollabApplication.read_json", "iteration": i, "type": type(error).__name__, "message": str(error)[:200]}
+            collab_json["unexpected"].append(finding); findings.append(finding)
+    collab_form = {"iterations": 0, "accepted": 0, "rejectedExpected": 0, "unexpected": []}
+    for i in range(limit):
+        raw = mutate(valid_form, rng) if i else valid_form
+        collab_form["iterations"] += 1
+        try:
+            parsed = CollabApplication.read_form(wsgi_env(raw))
+            collab_form["accepted" if isinstance(parsed, dict) else "rejectedExpected"] += 1
+        except Exception as error:
+            finding = {"target": "CollabApplication.read_form", "iteration": i, "type": type(error).__name__, "message": str(error)[:200]}
+            collab_form["unexpected"].append(finding); findings.append(finding)
+    targets = {"validate_inputs": intake, "read_submission": submission,
+               "CollabApplication.read_json": collab_json, "CollabApplication.read_form": collab_form}
+    result = {"schema": "ew08-handover-fuzz-extended-1", "at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+              "seed": SEED, "limitPerTarget": limit, "corpusSha256": sha256(b"".join(fixture_bytes + [valid_submission, valid_json, valid_form])).hexdigest(),
+              "iterations": sum(t["iterations"] for t in targets.values()), "targets": targets,
               "findings": findings, "elapsedSeconds": round(time.perf_counter() - start, 3), "network": False,
-              "boundary": "bounded local mutation smoke, not exhaustive security proof"}
+              "boundary": "bounded local mutation extended smoke, not exhaustive security proof"}
     print(json.dumps(result, ensure_ascii=False))
     return 0 if not findings else 1
 

@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest an improvement within the training-structural candidate scope
+title: "[Feature]: "
+labels: []
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What would this improve? Reminder: no product acceptance or publication claim is implied.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Safety and evidence
+      description: Synthetic data only; list accessibility, security, claims and test implications.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Acknowledgements
+      options:
+        - label: I understand this local candidate is training-structural and has not received product acceptance.
+          required: true

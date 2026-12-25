@@ -1,13 +1,13 @@
-# EW-07 Handover — local candidate release notes
+# EW-08 Handover — local candidate release notes
 
-Candidate tag: `handover-ew07-candidate-0.6.0` (local only; not pushed or published).
+Candidate tag: **`handover-ew08-candidate-0.6.0`** (local only; not pushed or published). Accepted EW-07 tag `handover-ew07-candidate-0.6.0` remains at commit 8f8a174.
 Source version line: **0.6.0-ew06-release**. EW-06 canonical archive: `EW06-Handover-0.6.0.zip` sha256 `a0031efd434e9083397cc424d8a7970f35b486352bf4d02808af5a2f2a788957`; release record `68c692b8…`. These accepted EW-06 assets remain outside this tracked candidate in the local workspace.
 
 ## What the candidate contains
 
 - Complete Python source for the synthetic Handover Portable builder, decision/collaboration Server, local authentication and ACL, withdrawal protocol, dispatcher and build_pair tooling.
 - Synthetic fixtures, pytest suite and read-only CI definition.
-- EW-07 local documentation, license, notice, security/contribution notes and machine SBOM.
+- EW-08 local documentation, license, notice, security/contribution/community files and machine SBOM with metadata and hashes.
 
 ## Recent verified behavior (training-structural)
 
@@ -20,5 +20,5 @@ Source version line: **0.6.0-ew06-release**. EW-06 canonical archive: `EW06-Hand
 - Training-structural only: not publication, not product acceptance. Only synthetic data.
 - Local cookie auth is training-mode, not SSO; no CSRF token beyond SameSite; admin capability has no admin endpoint. Dispatcher is not wired to the Server HTTP/UI or real transport.
 - Profile draft; no real E16 publication; production receive is not implemented. Portable readiness counts are derived from demo snapshot positions, not an approved profile assessment.
-- No physical phone, screen-reader/WCAG certification or new A4 print claim. EW-07 adds keyboard-only Portable/Server smoke and computed token-contrast checks (54/54 pairs >=4.5:1); axe-core unavailable locally; limited Narrator attempt did not verify a Handover-control transcript (not counted as PASS). No real deployment/remote CI run. Hosted CI has not been executed; EW-07 CI reproducibility was run from a local clean archive with no network.
+- No physical phone, screen-reader/WCAG certification or new A4 print claim. EW-08 adds 12-state ARIA snapshots, Portable/Server keyboard smoke, expanded contrast state matrix (108 measurements, 0 threshold failures, min text 5.21:1 and min focus 5.17:1), raw Windows UIA tree and a targeted Narrator speech-recap for Theme/Search/Export controls (not a full journey). Residuals: Server hover style absent, disabled state not present, axe-core unavailable. Hosted CI not run; EW-08 clean-clone build is local/no-network.
 - Git remote operations (fetch/push/pull), publication, deployment and GitHub Actions dispatch were not performed.

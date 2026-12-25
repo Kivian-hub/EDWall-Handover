@@ -1,14 +1,15 @@
 {
-  "bomFormat": "CycloneDX-style",
+  "bomFormat": "CycloneDX-inspired",
   "specVersion": "1.5",
-  "serialNumber": "ew07-handover-local-sbom-1",
-  "version": 1,
+  "serialNumber": "ew08-handover-local-sbom-2",
+  "version": 2,
   "metadata": {
-    "timestamp": "2026-12-25T07:05:24+00:00",
+    "timestamp": "2026-12-25T07:45:05+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
       "version": "0.6.0-ew06-release",
+      "bom-ref": "pkg:generic/edwall-handover@0.6.0-ew06-release",
       "license": "Apache-2.0"
     },
     "tools": [
@@ -33,56 +34,282 @@
       "packaging==26.3",
       "pygments==2.21.0",
       "colorama==0.4.6"
-    ]
+    ],
+    "graph": [
+      {
+        "ref": "pkg:pypi/pytest@9.1.1",
+        "dependsOn": [
+          "pkg:pypi/pluggy@1.6.0",
+          "pkg:pypi/iniconfig@2.3.0",
+          "pkg:pypi/packaging@26.3",
+          "pkg:pypi/pygments@2.21.0",
+          "pkg:pypi/colorama@0.4.6"
+        ]
+      },
+      {
+        "ref": "pkg:pypi/pluggy@1.6.0",
+        "dependsOn": []
+      },
+      {
+        "ref": "pkg:pypi/iniconfig@2.3.0",
+        "dependsOn": []
+      },
+      {
+        "ref": "pkg:pypi/packaging@26.3",
+        "dependsOn": []
+      },
+      {
+        "ref": "pkg:pypi/pygments@2.21.0",
+        "dependsOn": []
+      },
+      {
+        "ref": "pkg:pypi/colorama@0.4.6",
+        "dependsOn": []
+      }
+    ],
+    "transitiveLimits": "Closure covers pytest and its declared installed test dependencies on this local Windows/Python 3.14 environment. Optional extras and non-installed platforms are not exhaustive. No upstream wheel/index integrity was checked."
   },
   "components": [
     {
+      "bom-ref": "pkg:pypi/pytest@9.1.1",
       "type": "library",
       "name": "pytest",
       "version": "9.1.1",
       "scope": "development-test",
+      "purl": "pkg:pypi/pytest@9.1.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
       "license": "MIT",
-      "localEnvironment": true
+      "licenseBasis": "metadata License-Expression",
+      "source": {
+        "kind": "local-installed-distribution",
+        "networkUsed": false,
+        "metadataFile": "pytest-9.1.1.dist-info/METADATA",
+        "metadataSha256": "c5d032518012789cabc870d46589aca3aeda36cf9fa4399ee88bda3d10438451",
+        "licenseFiles": [
+          {
+            "path": "licenses/LICENSE",
+            "sha256": "ca836a5f9ecca3b2f350230faa20a48fb8b145653b5568d784862df864706b9b"
+          }
+        ]
+      },
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c5d032518012789cabc870d46589aca3aeda36cf9fa4399ee88bda3d10438451"
+        }
+      ],
+      "distributionIntegrity": "local dist metadata only; no upstream wheel/signature/index hash verified",
+      "requiresDist": [
+        "colorama>=0.4; sys_platform == \"win32\"",
+        "exceptiongroup>=1; python_version < \"3.11\"",
+        "iniconfig>=1.0.1",
+        "packaging>=22",
+        "pluggy<2,>=1.5",
+        "pygments>=2.7.2",
+        "tomli>=1; python_version < \"3.11\"",
+        "argcomplete; extra == \"dev\"",
+        "attrs>=19.2; extra == \"dev\"",
+        "hypothesis>=3.56; extra == \"dev\"",
+        "mock; extra == \"dev\"",
+        "requests; extra == \"dev\"",
+        "setuptools; extra == \"dev\"",
+        "xmlschema; extra == \"dev\""
+      ]
     },
     {
+      "bom-ref": "pkg:pypi/pluggy@1.6.0",
       "type": "library",
       "name": "pluggy",
       "version": "1.6.0",
       "scope": "development-test",
+      "purl": "pkg:pypi/pluggy@1.6.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
       "license": "MIT",
-      "localEnvironment": true
+      "licenseBasis": "metadata License",
+      "source": {
+        "kind": "local-installed-distribution",
+        "networkUsed": false,
+        "metadataFile": "pluggy-1.6.0.dist-info/METADATA",
+        "metadataSha256": "7438c35ee25a095eb7416f84b461c2d74425c5e734ad54c3912453c65244e01c",
+        "licenseFiles": [
+          {
+            "path": "licenses/LICENSE",
+            "sha256": "d6b65e6c213a5d0b577911d34d6e5949b9f59d76c238c5071a2f3fc16cfb2606"
+          }
+        ]
+      },
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7438c35ee25a095eb7416f84b461c2d74425c5e734ad54c3912453c65244e01c"
+        }
+      ],
+      "distributionIntegrity": "local dist metadata only; no upstream wheel/signature/index hash verified",
+      "requiresDist": [
+        "pre-commit; extra == \"dev\"",
+        "tox; extra == \"dev\"",
+        "pytest; extra == \"testing\"",
+        "pytest-benchmark; extra == \"testing\"",
+        "coverage; extra == \"testing\""
+      ]
     },
     {
+      "bom-ref": "pkg:pypi/iniconfig@2.3.0",
       "type": "library",
       "name": "iniconfig",
       "version": "2.3.0",
       "scope": "development-test",
+      "purl": "pkg:pypi/iniconfig@2.3.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
       "license": "MIT",
-      "localEnvironment": true
+      "licenseBasis": "metadata License-Expression",
+      "source": {
+        "kind": "local-installed-distribution",
+        "networkUsed": false,
+        "metadataFile": "iniconfig-2.3.0.dist-info/METADATA",
+        "metadataSha256": "40d773f84e4e112f495bbf4f1be9cbd2d456c0aeb6ef5311f75d1bf322f2165b",
+        "licenseFiles": [
+          {
+            "path": "licenses/LICENSE",
+            "sha256": "3409fa91f7ace557894632676656e32264fe5ef7581535725dc9a23774551bd4"
+          }
+        ]
+      },
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "40d773f84e4e112f495bbf4f1be9cbd2d456c0aeb6ef5311f75d1bf322f2165b"
+        }
+      ],
+      "distributionIntegrity": "local dist metadata only; no upstream wheel/signature/index hash verified",
+      "requiresDist": []
     },
     {
+      "bom-ref": "pkg:pypi/packaging@26.3",
       "type": "library",
       "name": "packaging",
       "version": "26.3",
       "scope": "development-test",
+      "purl": "pkg:pypi/packaging@26.3",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR BSD-2-Clause"
+        }
+      ],
       "license": "Apache-2.0 OR BSD-2-Clause",
-      "localEnvironment": true
+      "licenseBasis": "metadata License-Expression",
+      "source": {
+        "kind": "local-installed-distribution",
+        "networkUsed": false,
+        "metadataFile": "packaging-26.3.dist-info/METADATA",
+        "metadataSha256": "70fdb89fc4d4a9a043bf7372b8972bcc883fddff34ab55e9cf80d73875384763",
+        "licenseFiles": [
+          {
+            "path": "licenses/LICENSE",
+            "sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48"
+          },
+          {
+            "path": "licenses/LICENSE.APACHE",
+            "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+          },
+          {
+            "path": "licenses/LICENSE.BSD",
+            "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5"
+          }
+        ]
+      },
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "70fdb89fc4d4a9a043bf7372b8972bcc883fddff34ab55e9cf80d73875384763"
+        }
+      ],
+      "distributionIntegrity": "local dist metadata only; no upstream wheel/signature/index hash verified",
+      "requiresDist": []
     },
     {
+      "bom-ref": "pkg:pypi/pygments@2.21.0",
       "type": "library",
       "name": "pygments",
       "version": "2.21.0",
       "scope": "development-test",
+      "purl": "pkg:pypi/pygments@2.21.0",
+      "licenses": [
+        {
+          "expression": "BSD-2-Clause"
+        }
+      ],
       "license": "BSD-2-Clause",
-      "localEnvironment": true
+      "licenseBasis": "metadata License-Expression",
+      "source": {
+        "kind": "local-installed-distribution",
+        "networkUsed": false,
+        "metadataFile": "pygments-2.21.0.dist-info/METADATA",
+        "metadataSha256": "1dde075570136774c706bf0009183a793fe0ee262e4a5590cc6eff8453eedd43",
+        "licenseFiles": [
+          {
+            "path": "licenses/LICENSE",
+            "sha256": "a9d66f1d526df02e29dce73436d34e56e8632f46c275bbdffc70569e882f9f17"
+          }
+        ]
+      },
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1dde075570136774c706bf0009183a793fe0ee262e4a5590cc6eff8453eedd43"
+        }
+      ],
+      "distributionIntegrity": "local dist metadata only; no upstream wheel/signature/index hash verified",
+      "requiresDist": [
+        "colorama>=0.4.6; extra == 'windows-terminal'"
+      ]
     },
     {
+      "bom-ref": "pkg:pypi/colorama@0.4.6",
       "type": "library",
       "name": "colorama",
       "version": "0.4.6",
       "scope": "development-test",
-      "license": "License :: OSI Approved :: BSD License",
-      "localEnvironment": true
+      "purl": "pkg:pypi/colorama@0.4.6",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "license": "BSD-3-Clause",
+      "licenseBasis": "local licenses/LICENSE.txt three-clause text plus BSD classifier",
+      "source": {
+        "kind": "local-installed-distribution",
+        "networkUsed": false,
+        "metadataFile": "colorama-0.4.6.dist-info/METADATA",
+        "metadataSha256": "7baed29eb50c3b29bdb33ff84e3177bf1bc05784f7685ecdcaa4471c7dd810cc",
+        "licenseFiles": [
+          {
+            "path": "licenses/LICENSE.txt",
+            "sha256": "cac35c02686e5d04a5a7140bfb3b36e73aed496656e891102e428886d7930318"
+          }
+        ]
+      },
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7baed29eb50c3b29bdb33ff84e3177bf1bc05784f7685ecdcaa4471c7dd810cc"
+        }
+      ],
+      "distributionIntegrity": "local dist metadata only; no upstream wheel/signature/index hash verified",
+      "requiresDist": []
     }
   ],
   "sourceFiles": [
@@ -92,9 +319,34 @@
       "sha256": "3ef16567045dd428f53f6a67f727061a53282e02032b9d0068ebbcc38589c681"
     },
     {
+      "path": ".github/CODEOWNERS",
+      "bytes": 278,
+      "sha256": "3cd32b4eb5502b87f529f0cb6763df102af207e1441c24bd4104421e086cd5ec"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+      "bytes": 1435,
+      "sha256": "0d87dfce59e67a318fba5ccc7b0d345d1cbdcecb46fe69824dc906369db80957"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "bytes": 28,
+      "sha256": "1f103c6a9dd07cd13a9a6f17ace6b813f47747eb9cb7e00488cb2073caaf91bb"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+      "bytes": 917,
+      "sha256": "db3d5f40b345a351c47fa883e0863399fd79a36b795d1fb4c435795a1b155349"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "bytes": 472,
+      "sha256": "e01fc3aff8207a552db181c154d6cd001965bf0972f20accc453ecba2eed1f2d"
+    },
+    {
       "path": ".github/workflows/ci.yml",
-      "bytes": 797,
-      "sha256": "4e0205888149f07584aef9b693234b2290aa570554c55d74e050a103eceeaea4"
+      "bytes": 887,
+      "sha256": "265199c7716bc714d11cdb022d659a3c318607fab0238f155c790994b592cc0a"
     },
     {
       "path": ".gitignore",
@@ -103,13 +355,18 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 1817,
-      "sha256": "d451e9eba3ffe249fbef3268b1302f14e394518570d4e94a262a2f1c7d370dc2"
+      "bytes": 2552,
+      "sha256": "a5afab406783610156b8c6e0fe3ce153d2a50072b86ddedb936b089230f050df"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "bytes": 1255,
+      "sha256": "75615cbcdca849613c1974b78d46717559296dd561e5e1c7fad44bc7a091c23d"
     },
     {
       "path": "CONTRIBUTING.md",
-      "bytes": 831,
-      "sha256": "8a3e95165e14034ff8b6c4991ee9cf18f0cf6f94d893f4c5de62a5cad10c0093"
+      "bytes": 1225,
+      "sha256": "12081de116885a9629b30c093f65cbda419e0c51fd5fb7031a37b141a0630d50"
     },
     {
       "path": "LEGACY-MAP.json",
@@ -122,34 +379,49 @@
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     },
     {
+      "path": "MAINTAINERS.md",
+      "bytes": 538,
+      "sha256": "dbc90ba6769d9f0dcbb5d366d65d10f2531a103b83330d006112cc3596dd11d8"
+    },
+    {
       "path": "NOTICE",
       "bytes": 1044,
       "sha256": "c445038c0a149ba9bf65181e02a9e08e3f00f740c2fc976bded568742e0c247b"
     },
     {
       "path": "README.md",
-      "bytes": 5972,
-      "sha256": "cf5eec30a0d7b9f79a70fbdb961097f154dc3854ac7c802171d7504023d5bf80"
+      "bytes": 6411,
+      "sha256": "e0fe9c8f695e8cf23ff5f14ff134b1c52e531a4d000cb30cfd4a44398f15a6cd"
     },
     {
       "path": "RELEASE-NOTES.md",
-      "bytes": 2491,
-      "sha256": "23434353d6900be5c3bbd44d071fd738fb65efc9c078b0fdc70b274134ad208c"
+      "bytes": 2681,
+      "sha256": "a63207c4a50a2b1c24444072ff61bfab7808d33778499862c4f09fce43dfc762"
     },
     {
       "path": "SECURITY.md",
-      "bytes": 1808,
-      "sha256": "83360a95bdaf5acc03666ac40497f433b6cb261b188f7a4c23279b0dd43d5ba8"
+      "bytes": 2187,
+      "sha256": "c98e02b815dd08e7e8bbff65a45ec1910c3771150b81023675a0cf5ddbafad42"
+    },
+    {
+      "path": "SUPPORT.md",
+      "bytes": 736,
+      "sha256": "6897904e4d1743b1076f68e11e3f5da89f31bd034ad838db86fb8a961877d7ae"
     },
     {
       "path": "docs/CLAIMS-MATRIX-HANDOVER.md",
-      "bytes": 5059,
-      "sha256": "5e68e357578c85c9300f432542fd7942e8694c0986adc5109acf4486ff97153f"
+      "bytes": 5006,
+      "sha256": "254fa31b3cc9702faa90646e2a1602b015e977e3d1ac7eaf5fee1bc0d9ed0506"
+    },
+    {
+      "path": "docs/EW-08-HANDOVER.md",
+      "bytes": 3054,
+      "sha256": "e68f2b2b9df02976cd02b368b4a4d6da375bf6803dc284c7c43ec034c4b171da"
     },
     {
       "path": "docs/THREAT-MODEL-HANDOVER.md",
-      "bytes": 4572,
-      "sha256": "04be49967f441f8d3fcfe11f78dd0651473b10f6b4052a6d0d56ff990c82bada"
+      "bytes": 5097,
+      "sha256": "900fd66214bf2fbb53c83507eb9636d9c42ae8f14ea63177d42025d54a180f75"
     },
     {
       "path": "fixtures/ct3-server/packets.json",
@@ -547,14 +819,19 @@
       "sha256": "ed94df05881d45416bdc41603e31b8f255625bf85b644e534cddd2a1a74a3e8c"
     },
     {
+      "path": "scripts/check_repository.py",
+      "bytes": 2760,
+      "sha256": "f6c0788b47c3f9274d979f8be27771117c67ee789ffb624341324d24a80e4236"
+    },
+    {
       "path": "scripts/fuzz_handover.py",
-      "bytes": 3976,
-      "sha256": "78bbd1dea33efc23d90b623ce8a5f454e4a58120cd5c9c3ea4845d7e4b9f1774"
+      "bytes": 5784,
+      "sha256": "a20ecbea73f43f7a047e477110b6f48e8386562b572604356b878a149d0d2af2"
     },
     {
       "path": "scripts/generate_sbom.py",
-      "bytes": 4366,
-      "sha256": "5bcab8b47ac0393272cb9324e859ea8c8a846b699798960fa4efa0d766c22fb8"
+      "bytes": 8553,
+      "sha256": "3581901582313127726b47cec995a85db1d366e3bb026dd4ede17b35108948da"
     },
     {
       "path": "src/handover/activation.py",
@@ -722,6 +999,11 @@
       "sha256": "9072d735edca633df59679574ea8ffcb42c03b4e4d752b3e3ec6cec4f05dff19"
     },
     {
+      "path": "src/tests/test_ew08_security.py",
+      "bytes": 7508,
+      "sha256": "92c82747a2989cafce93c41afe638dff0df5f34c00d4e7a823a73b3519d9df56"
+    },
+    {
       "path": "src/tests/test_inputs.py",
       "bytes": 1778,
       "sha256": "33a481574dbb25950c039d28fd6854ca57eb546f9fc4210dc138cc20e0cc06cc"
@@ -752,5 +1034,12 @@
       "sha256": "1e7c2ab23fc23aec55e822f10aa7ebd529462558f9c334b86a1901d7fd02e0ba"
     }
   ],
-  "boundary": "Offline local inventory. No network/license database. Not a legal or vulnerability certification."
+  "knownGaps": [
+    "No upstream index/wheel/signature hash verified (offline).",
+    "CT-3 bundled edwall_contracts/tectum source is outside this tracked source tree and absent from this SBOM; full built Server bundle closure needs a separate CT-3 license inventory.",
+    "No vulnerability database consulted.",
+    "Colorama normalized from its local BSD 3-clause LICENSE text because metadata exposes only a generic BSD classifier."
+  ],
+  "licenseSummaryFile": "LICENSES.md",
+  "boundary": "Offline local inventory. No network/license database. Not a legal or vulnerability certification; no clean-license claim."
 }

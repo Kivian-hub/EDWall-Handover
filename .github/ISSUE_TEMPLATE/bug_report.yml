@@ -1,0 +1,53 @@
+name: Bug report
+description: Report a reproducible problem in the synthetic Handover candidate
+title: "[Bug]: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic data only. Do not paste secrets, credentials, private project data or absolute local paths.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before submitting
+      options:
+        - label: I reproduced this on the local candidate and used synthetic data only.
+          required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened and what did you expect?
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options:
+        - Portable
+        - Server
+        - Both / unsure
+  - type: input
+    id: version
+    attributes:
+      label: Version and commit
+      placeholder: "0.6.0-ew06-release / commit hash if known"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      placeholder: "1. ... 2. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, browser, Python and screen size as applicable.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence
+      description: Logs or screenshots that contain no secrets or personal data.
