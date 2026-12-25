@@ -2,12 +2,12 @@
 
 Local training-structural source candidate for the EDWall Handover workspace: engineering register, equipment passports, decisions, collaboration and a synthetic final Server rehearsal.
 
-> **Status:** EW-08 local candidate preparation (UI/runtime unchanged from 0.6.0-ew06-release). Synthetic training data only. This repository is not a publication and does not claim product acceptance. See [RELEASE-NOTES.md](RELEASE-NOTES.md) and [SECURITY.md](SECURITY.md).
+> **Status:** Post-EW-08 local candidate preparation (extends 0.6.0 with registered E20/E21/E30 delivery and authenticated E21 recipient form). Synthetic training data only. This repository is not a publication and does not claim product acceptance. See [RELEASE-NOTES.md](RELEASE-NOTES.md) and [SECURITY.md](SECURITY.md).
 
 ## What is here
 
 - `src/handover/` — Python standard-library code for register assembly, intake validation, readiness, decisions, Server (WSGI), collaboration, withdrawal protocol, local cookie auth and build tooling.
-- `src/tests/` — pytest suite (58 tests in the prepared candidate: 5 EW-08 security regression cases and 2 SBOM cross-EOL reproducibility tests added to the earlier 51).
+- `src/tests/` — pytest suite (70 tests passing in the current local candidate, including EW-08 security regressions, SBOM cross-EOL reproducibility, and registered E20/E21/E30 delivery tests).
 - `scripts/fuzz_handover.py`, `scripts/generate_sbom.py` — offline bounded parser fuzz and SBOM tools.
 - [SBOM.json](SBOM.json), [LICENSES.md](LICENSES.md), [docs/THREAT-MODEL-HANDOVER.md](docs/THREAT-MODEL-HANDOVER.md), [docs/CLAIMS-MATRIX-HANDOVER.md](docs/CLAIMS-MATRIX-HANDOVER.md) — local security/supply-chain and claims review notes.
 - `fixtures/` — synthetic training fixtures and the CT-3 Server rehearsal packets.

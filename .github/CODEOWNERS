@@ -1,4 +1,2 @@
-# EW-08 local candidate placeholder: @edwall-handover-maintainers is a descriptive
-# owner label, not a verified GitHub user or team (nothing was fetched).
-# Replace it with the project owner's real GitHub handle/team before external publication.
-* @edwall-handover-maintainers
+# Default owner handle aligned with the EDWall GitHub repository owner.
+* @Kivian-hub

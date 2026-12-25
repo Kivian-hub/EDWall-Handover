@@ -4,7 +4,7 @@
   "serialNumber": "ew08-handover-local-sbom-3",
   "version": 3,
   "metadata": {
-    "timestamp": "2026-12-25T18:28:49+00:00",
+    "timestamp": "2026-12-25T20:19:35+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
@@ -325,8 +325,8 @@
     },
     {
       "path": ".github/CODEOWNERS",
-      "bytes": 278,
-      "sha256": "3cd32b4eb5502b87f529f0cb6763df102af207e1441c24bd4104421e086cd5ec"
+      "bytes": 86,
+      "sha256": "7fd96c182c48b13d0d148f3d9a85b0a152b5343dd64ae9bfb9a9caedf31b8fff"
     },
     {
       "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
@@ -349,9 +349,14 @@
       "sha256": "e01fc3aff8207a552db181c154d6cd001965bf0972f20accc453ecba2eed1f2d"
     },
     {
+      "path": ".github/dependabot.yml",
+      "bytes": 269,
+      "sha256": "697290bff74568b348ae11c8cb45f932ef505e558886910abd106dad94af1cc1"
+    },
+    {
       "path": ".github/workflows/ci.yml",
-      "bytes": 887,
-      "sha256": "265199c7716bc714d11cdb022d659a3c318607fab0238f155c790994b592cc0a"
+      "bytes": 1032,
+      "sha256": "34749ad80ac4fbf6e504313ee538d4ee66301444676488dc033f381487608c4b"
     },
     {
       "path": ".gitignore",
@@ -395,8 +400,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6842,
-      "sha256": "886319f29da463933f27e76027ad9e10ee1d9f4ff90134ce779c16c9ca500f33"
+      "bytes": 6914,
+      "sha256": "2152cf620a1969901e0011e99414ceb5485bb185596f5ac12b049e1890f2f872"
     },
     {
       "path": "RELEASE-NOTES.md",
@@ -920,18 +925,18 @@
     },
     {
       "path": "src/handover/portable/prototype.css",
-      "bytes": 5635,
-      "sha256": "434b12e06b92e51b97ca53765d17c905281112cb183c50fd3e7dcfd8c776d603"
+      "bytes": 5956,
+      "sha256": "106f29d5dbd84942720cb85aeedf561e4a803e41f2d914778d4c1589be228969"
     },
     {
       "path": "src/handover/portable/prototype.html",
-      "bytes": 4186,
-      "sha256": "53d09abc28975a70c3baa71ce72d59ed9688fe8b617bd2dfee239d3a27bf85ee"
+      "bytes": 4271,
+      "sha256": "9304e8c4c2efaec67a3c7ec88cc9940ca528f24739737767284bd81cb104e21b"
     },
     {
       "path": "src/handover/portable/prototype.js",
-      "bytes": 16348,
-      "sha256": "629be4388648b4e264b79a4443edc80695a215729fa2d06422449259365fe157"
+      "bytes": 17219,
+      "sha256": "cc9e81c1db3235a4719edccea69fa6bafe9d3f94244055a438a2384d08b56014"
     },
     {
       "path": "src/handover/portable/tokens.css",
@@ -965,8 +970,8 @@
     },
     {
       "path": "src/handover/server_delivery.py",
-      "bytes": 21039,
-      "sha256": "7a2c9d9ab4790142389d1a622dee9aeefbccf1c99324cccc01730cc838d7e8ab"
+      "bytes": 24791,
+      "sha256": "7d87a13cd13d1bc81b3414eea5dfc8947f0665626477a8b1673328ff72a0483a"
     },
     {
       "path": "src/handover/server_local.py",

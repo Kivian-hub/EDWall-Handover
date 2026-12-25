@@ -73,6 +73,9 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .readiness ul { margin: 0; padding-left: 1.2em; }
 .readiness li { overflow-wrap: anywhere; }
 .readiness-basis { font-size: .85rem; margin-top: 8px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--accent); color: var(--on); padding: 8px 12px; z-index: 100; }
+.skip-link:focus { left: 12px; top: 12px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 @page { size: A4; margin: 15mm; }
 @media print {
   :root, :root[data-theme="dark"] { color-scheme: light; --ink: #132c28; --muted: #3e534b; --rule: #476059; --line: #aabeb4; --wash: #edf1ec; --sheet: white; --accent: #124f43; --active: #8a3118; }

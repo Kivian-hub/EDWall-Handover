@@ -24,60 +24,89 @@ function filteredEntries() {
     && [row.tag, row.objectId].some(value => value.toLowerCase().includes(search)));
 }
 
-function sourceList(sources) {
-  return sources.map(source => "<li>" + code(source.flow) + " · " + code(source.packageId)
-    + " · " + code(source.revision) + "<br>" + code(source.sha256) + "</li>").join("");
+function el(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    for (const [name, value] of Object.entries(attrs)) {
+      if (name === "class") node.className = value;
+      else if (value !== undefined && value !== null && value !== false) node.setAttribute(name, value === true ? "" : String(value));
+    }
+  }
+  for (const child of children) {
+    if (child === undefined || child === null || child === false) continue;
+    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return node;
 }
 
-function section(label, content) {
-  return "<section><h3>" + text(label) + "</h3>" + content + "</section>";
+const codeNode = value => el("code", null, value);
+
+function sourceNodes(sources) {
+  return sources.map(source => el("li", null,
+    codeNode(source.flow), " · ", codeNode(source.packageId), " · ", codeNode(source.revision),
+    el("br"), codeNode(source.sha256)));
 }
 
-function evidence(row) {
-  const decision = row.decisionId ? text("decision") + " " + code(row.decisionId) + " · " : "";
-  return '<span class="decision">' + decision + text("evidence") + " " + code(row.evidenceId) + "</span>";
+function sectionNode(label, content) {
+  return el("section", null, el("h3", null, text(label)), content);
 }
 
-function properties(rows) {
-  if (!rows.length) return '<p class="muted">' + text("noFacts") + "</p>";
-  const body = rows.map(row => "<tr><td>" + code(row.attributeId) + "</td><td>"
-    + code([row.value, row.unit].filter(Boolean).join(" ")) + evidence(row) + "</td></tr>").join("");
-  return '<div class="table-wrap"><table><thead><tr><th scope="col">' + text("attribute")
-    + '</th><th scope="col">' + text("value") + "</th></tr></thead><tbody>" + body + "</tbody></table></div>";
+function evidenceNode(row) {
+  const nodes = [];
+  if (row.decisionId) nodes.push(text("decision") + " ", codeNode(row.decisionId), " · ");
+  nodes.push(text("evidence") + " ", codeNode(row.evidenceId));
+  return el("span", { class: "decision" }, ...nodes);
 }
 
-function recordList(rows, render, emptyLabel) {
-  if (!rows.length) return '<p class="muted">' + text(emptyLabel) + "</p>";
-  return '<ul class="records">' + rows.map((row, index) => "<li>" + render(row, index) + "</li>").join("") + "</ul>";
+function propertiesNode(rows) {
+  if (!rows.length) return el("p", { class: "muted" }, text("noFacts"));
+  const body = rows.map(row => el("tr", null,
+    el("td", null, codeNode(row.attributeId)),
+    el("td", null, codeNode([row.value, row.unit].filter(Boolean).join(" ")), evidenceNode(row))));
+  return el("div", { class: "table-wrap" },
+    el("table", null,
+      el("thead", null, el("tr", null,
+        el("th", { scope: "col" }, text("attribute")),
+        el("th", { scope: "col" }, text("value")))),
+      el("tbody", null, ...body)));
 }
 
-function passportDecisions(snapshot, row) {
+function recordListNode(rows, renderItem, emptyLabel) {
+  if (!rows.length) return el("p", { class: "muted" }, text(emptyLabel));
+  return el("ul", { class: "records" }, ...rows.map((row, index) => el("li", null, ...[].concat(renderItem(row, index)))));
+}
+
+function passportDecisionsNode(snapshot, row) {
   const decisions = (snapshot.decisions ?? []).filter(entry =>
     entry.selected.some(selected => JSON.stringify(selected) === key(row)));
-  if (!decisions.length) return "";
-  const entries = recordList(decisions, entry => {
+  if (!decisions.length) return null;
+  const entries = recordListNode(decisions, entry => {
     const label = { accepted: "accepted", partial: "partiallyAccepted", conditional: "conditionallyAccepted" }[entry.status];
     const exception = entry.exception;
-    const basis = exception
-      ? '<p>' + text("decisionBasis") + " " + escape(exception.reason) + "</p>"
-        + '<span class="decision">' + text("exceptionPolicy") + " " + code(exception.policy)
-        + " · " + text("exceptionAuthor") + " " + code(exception.author)
-        + " · " + text("exceptionExpiry") + " " + code(exception.expires) + "</span>"
-      : "<p>" + text("syntheticDecisionBasis") + "</p>";
-    const review = entry.reviewRequired
-      ? '<p class="stamp">' + text("reviewRequired") + " · " + code(snapshot.decisionReviewAt) + "</p>"
-      : "";
-    return "<strong>" + text(label) + "</strong> · " + code(entry.decisionId)
-      + " · " + code(entry.at) + basis + review;
+    const nodes = [el("strong", null, text(label)), " · ", codeNode(entry.decisionId), " · ", codeNode(entry.at)];
+    if (exception) {
+      nodes.push(
+        el("p", null, text("decisionBasis") + " " + exception.reason),
+        el("span", { class: "decision" },
+          text("exceptionPolicy") + " ", codeNode(exception.policy),
+          " · " + text("exceptionAuthor") + " ", codeNode(exception.author),
+          " · " + text("exceptionExpiry") + " ", codeNode(exception.expires)));
+    } else {
+      nodes.push(el("p", null, text("syntheticDecisionBasis")));
+    }
+    if (entry.reviewRequired) {
+      nodes.push(el("p", { class: "stamp" }, text("reviewRequired") + " · ", codeNode(snapshot.decisionReviewAt)));
+    }
+    return nodes;
   }, "select");
-  return section("decisionHistory", entries);
+  return sectionNode("decisionHistory", entries);
 }
 
 function renderPassport(row) {
   const snapshot = activeSnapshot();
+  const passport = byId("passport");
   if (!row) {
-    byId("passport").innerHTML = '<h2 id="passport-title">' + text("passport") + "</h2><p>"
-      + text("select") + "</p>";
+    passport.replaceChildren(el("h2", { id: "passport-title" }, text("passport")), el("p", null, text("select")));
     return;
   }
   const sheetFields = {
@@ -85,36 +114,44 @@ function renderPassport(row) {
     tag: row.tag, class: row.classId, object: row.objectId, revision: row.objectRevision,
   };
   const facts = Object.entries(sheetFields).map(([field, value]) =>
-    "<div><dt>" + text(field) + "</dt><dd>" + code(value) + "</dd></div>").join("");
-  const links = recordList(row.relations, (link, index) => '<button class="related" data-link="' + index
-    + '">' + code(link.tag) + " · " + code(link.objectId) + " · " + code(link.objectRevision) + "</button> "
-    + text(link.direction === "incoming" ? "in" : "out") + " · " + code(link.relationTypeId) + " · "
-    + code(link.relationId) + evidence(link), "noLinks");
-  const applicability = row.modelApplicability;
-  const model = applicability?.status === "not-applicable"
-    ? "<p><strong>" + text("modelNotApplicable") + "</strong></p><p>"
-      + text("modelReason") + " " + escape(applicability.reason) + "</p>"
-    : recordList(row.bindings, binding => text("element") + " " + code(binding.elementId)
-      + " · " + text("modelRevision") + " " + code(binding.modelRevision) + evidence(binding), "noModel");
-  const heading = text(row.properties.length || row.bindings.length ? "passport" : "record");
-  byId("passport").innerHTML = '<div class="print-only"><strong>EDWall Handover</strong><p class="stamp">'
-    + text("syntheticOnly") + "</p></div>"
-    + '<div class="sheet-heading"><h2 id="passport-title" tabindex="-1">' + heading + '</h2>'
-    + '<button class="primary print-command" id="print">' + text("print") + "</button></div>"
-    + '<section><dl class="facts">' + facts + "</dl></section>"
-    + section("facts", properties(row.properties)) + section("links", links) + section("model", model)
-    + passportDecisions(snapshot, row)
-    + section("inputs", '<ul class="records">' + sourceList(snapshot.sources) + "</ul>");
-  byId("print").addEventListener("click", print);
-  byId("passport").querySelectorAll("[data-link]").forEach(button => {
-    button.addEventListener("click", () => {
+    el("div", null, el("dt", null, text(field)), el("dd", null, codeNode(value))));
+  const links = recordListNode(row.relations, (link, index) => {
+    const btn = el("button", { class: "related", "data-link": index },
+      codeNode(link.tag), " · ", codeNode(link.objectId), " · ", codeNode(link.objectRevision));
+    btn.addEventListener("click", () => {
       byId("search").value = "";
       byId("class").value = "";
-      selectedKey = key(row.relations[Number(button.dataset.link)]);
+      selectedKey = key(row.relations[index]);
       render();
       byId("passport-title").focus();
     });
-  });
+    return [btn, " " + text(link.direction === "incoming" ? "in" : "out") + " · ",
+      codeNode(link.relationTypeId), " · ", codeNode(link.relationId), evidenceNode(link)];
+  }, "noLinks");
+  const applicability = row.modelApplicability;
+  const model = applicability?.status === "not-applicable"
+    ? el("div", null,
+      el("p", null, el("strong", null, text("modelNotApplicable"))),
+      el("p", null, text("modelReason") + " " + applicability.reason))
+    : recordListNode(row.bindings, binding => [
+      text("element") + " ", codeNode(binding.elementId),
+      " · " + text("modelRevision") + " ", codeNode(binding.modelRevision),
+      evidenceNode(binding)], "noModel");
+  const heading = text(row.properties.length || row.bindings.length ? "passport" : "record");
+  const printBtn = el("button", { class: "primary print-command", id: "print" }, text("print"));
+  printBtn.addEventListener("click", print);
+  const children = [
+    el("div", { class: "print-only" }, el("strong", null, "EDWall Handover"), el("p", { class: "stamp" }, text("syntheticOnly"))),
+    el("div", { class: "sheet-heading" }, el("h2", { id: "passport-title", tabindex: "-1" }, heading), printBtn),
+    el("section", null, el("dl", { class: "facts" }, ...facts)),
+    sectionNode("facts", propertiesNode(row.properties)),
+    sectionNode("links", links),
+    sectionNode("model", model),
+  ];
+  const decisionsNode = passportDecisionsNode(snapshot, row);
+  if (decisionsNode) children.push(decisionsNode);
+  children.push(sectionNode("inputs", el("ul", { class: "records" }, ...sourceNodes(snapshot.sources))));
+  passport.replaceChildren(...children);
 }
 
 function readinessMetrics(snapshot) {
@@ -140,14 +177,16 @@ function readinessMetrics(snapshot) {
 
 function renderReadiness(snapshot) {
   const metrics = readinessMetrics(snapshot);
-  byId("readiness-rows").innerHTML = metrics.map(row => "<tr><td>" + text(row.label) + "</td><td>"
-    + (row.total === 0 ? text("notApplicable") : row.met + " / " + row.total) + "</td></tr>").join("");
+  byId("readiness-rows").replaceChildren(...metrics.map(row => el("tr", null,
+    el("td", null, text(row.label)),
+    el("td", null, row.total === 0 ? text("notApplicable") : row.met + " / " + row.total))));
   const excluded = snapshot.entries.filter(row => row.modelApplicability?.status === "not-applicable"
     && row.modelApplicability.reason);
-  byId("readiness-excluded").innerHTML = excluded.length
-    ? excluded.map(row => "<li><a href=\"#object=" + encodeURIComponent(row.objectId) + "\">"
-        + escape(row.tag + " · " + row.objectId) + "</a> — " + escape(row.modelApplicability.reason) + "</li>").join("")
-    : "<li>" + text("readinessEmpty") + "</li>";
+  byId("readiness-excluded").replaceChildren(...(excluded.length
+    ? excluded.map(row => el("li", null,
+      el("a", { href: "#object=" + encodeURIComponent(row.objectId) }, row.tag + " · " + row.objectId),
+      " — " + row.modelApplicability.reason))
+    : [el("li", null, text("readinessEmpty"))]));
   const decisions = snapshot.decisions || [];
   const latest = decisions[decisions.length - 1];
   const state = latest ? ({accepted: text("accepted"), partial: text("partiallyAccepted"),
@@ -168,20 +207,19 @@ function render() {
   renderReadiness(snapshot);
   byId("count").textContent = entries.length + " / " + snapshot.entries.length;
   byId("empty").hidden = entries.length !== 0;
-  byId("sources").innerHTML = sourceList(snapshot.sources);
-  byId("entries").innerHTML = entries.map((row, index) => {
+  byId("sources").replaceChildren(...sourceNodes(snapshot.sources));
+  byId("entries").replaceChildren(...entries.map((row, index) => {
     const active = key(row) === selectedKey;
-    return '<tr class="' + (active ? "selected" : "") + '"><td><button data-entry="' + index
-      + '" aria-pressed="' + active + '">' + escape(row.tag) + "</button></td><td>" + code(row.classId)
-      + "</td><td>" + code(row.objectId) + "</td><td>" + code(row.objectRevision) + "</td></tr>";
-  }).join("");
-  byId("entries").querySelectorAll("[data-entry]").forEach(button => {
-    button.addEventListener("click", () => {
-      selectedKey = key(entries[Number(button.dataset.entry)]);
+    const btn = el("button", { "data-entry": index, "aria-pressed": active }, row.tag);
+    btn.addEventListener("click", () => {
+      selectedKey = key(row);
       render();
-      byId("entries").querySelector('[data-entry="' + button.dataset.entry + '"]').focus();
+      byId("entries").querySelector('[data-entry="' + index + '"]').focus();
     });
-  });
+    return el("tr", { class: active ? "selected" : "" },
+      el("td", null, btn), el("td", null, codeNode(row.classId)),
+      el("td", null, codeNode(row.objectId)), el("td", null, codeNode(row.objectRevision)));
+  }));
   renderPassport(selection);
 }
 

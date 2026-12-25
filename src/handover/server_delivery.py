@@ -268,14 +268,51 @@ class RegisteredDelivery:
                          + ('<label>Замечания' if ru else '<label>Comments') + '<textarea name="notes" maxlength="512"></textarea></label>'
                          + ('<button>Записать решение E21</button>' if ru else '<button>Record E21 decision</button>') + '</form>')
         notice = "Учебный комплект · синтетические данные" if ru else "Training handover · synthetic data"
-        colors = "light dark" if theme == "auto" else theme
-        html = (f'<!doctype html><html lang="{language}"><meta charset="utf-8"><meta name="viewport" '
-                f'content="width=device-width, initial-scale=1"><title>{title}</title>'
-                f'<style>:root{{color-scheme:{colors};font:16px system-ui}}body{{max-width:50rem;margin:2rem auto;'
-                'padding:0 1rem}h1,h2{font-family:Georgia,serif}code{overflow-wrap:anywhere}'
-                'label,select,textarea{display:block;margin:.5rem 0}textarea{width:min(35rem,95%);min-height:6rem}'
-                'button{padding:.5rem .8rem}</style><main>'
-                f'<p>{notice}</p>{body}</main></html>').encode()
+        other_lang = "en" if ru else "ru"
+        lang_label = "EN" if ru else "RU"
+        active_theme = "dark" if theme == "dark" else "light"
+        other_theme = "light" if active_theme == "dark" else "dark"
+        theme_label = ("Светлая" if active_theme == "dark" else "Тёмная") if ru else ("Light" if active_theme == "dark" else "Dark")
+        skip_label = "Перейти к содержимому" if ru else "Skip to main content"
+        lang_href = f"/delivery/customer?lang={other_lang}&amp;theme={active_theme}"
+        theme_href = f"/delivery/customer?lang={language}&amp;theme={other_theme}"
+        html = (
+            f'<!doctype html><html lang="{language}" data-theme="{active_theme}"><head><meta charset="utf-8">'
+            f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title>'
+            '<style>'
+            ':root{color-scheme:light;--sans:"Segoe UI",Arial,sans-serif;--serif:Georgia,"Times New Roman",serif;'
+            '--mono:Consolas,"Courier New",monospace;--paper:#f8f7ef;--surface:#fdfcf6;--ink:#173b34;--muted:#51685f;'
+            '--line:#c9d1c6;--wash:#edf1e9;--accent:#124f43;--on:#fff;--active:#a14021;--link:#095b4f;--rule:#647d72;'
+            '--focus:#126f9c;--bad:#a93633;--badbg:#ffebe8;--radius:1px;--control:42px}'
+            ':root[data-theme=dark]{color-scheme:dark;--paper:#101f20;--surface:#162829;--ink:#e1eee5;--muted:#abc1b8;'
+            '--line:#394f4e;--wash:#1a3131;--accent:#a7ddc4;--on:#102b25;--active:#ffb685;--link:#a6dfcb;--rule:#7a9a92;'
+            '--focus:#86d1f7;--bad:#ffb19b;--badbg:#512f2a}'
+            '*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans)}'
+            '.skip-link{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--on);padding:8px 12px;z-index:10}'
+            '.skip-link:focus{left:12px;top:12px}'
+            'header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;'
+            'padding:12px clamp(16px,4vw,48px);background:var(--surface);border-bottom:1px solid var(--line)}'
+            '.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}'
+            '.controls a{display:inline-flex;align-items:center;min-height:var(--control);padding:6px 12px;'
+            'border:1px solid var(--rule);border-radius:var(--radius);color:var(--link);text-decoration:none;background:var(--surface)}'
+            '.controls a:hover{background:var(--wash)}'
+            'main{max-width:54rem;margin:28px auto;padding:24px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent)}'
+            '.stamp{display:inline-block;border:1px solid var(--active);color:var(--active);padding:4px 9px;font-size:.82rem;font-weight:600}'
+            'h1,h2{font-family:var(--serif);font-weight:400;line-height:1.15}code{font-family:var(--mono);overflow-wrap:anywhere}'
+            'a{color:var(--link)}label{display:grid;gap:4px;margin:12px 0;color:var(--muted)}'
+            'select,textarea,button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--rule);'
+            'border-radius:var(--radius);min-height:var(--control);padding:7px 10px}'
+            'textarea{width:min(38rem,100%);min-height:6rem}button{cursor:pointer;background:var(--accent);color:var(--on);border-color:var(--accent)}'
+            'button:hover{text-decoration:underline}[role=alert]{color:var(--bad);background:var(--badbg);padding:8px 10px}'
+            ':focus-visible{outline:3px solid var(--focus);outline-offset:2px}'
+            '@media print{:root,:root[data-theme=dark]{color-scheme:light;--paper:#fff;--surface:#fff;--ink:#132c28;--muted:#3e534b;--line:#aabeb4;--rule:#476059;--accent:#124f43;--active:#8a3118}'
+            'header,.skip-link{display:none}main{margin:0;padding:0;border:0}body{background:#fff}}'
+            '@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}'
+            f'</style></head><body><a class="skip-link" href="#main-content">{skip_label}</a>'
+            f'<header><strong>EDWall · Handover</strong><nav class="controls" aria-label="Preferences">'
+            f'<a href="{lang_href}">{lang_label}</a><a href="{theme_href}">{theme_label}</a></nav></header>'
+            f'<main id="main-content"><p class="stamp">{notice}</p>{body}</main></body></html>'
+        ).encode()
         start_response("400 Bad Request" if error else "200 OK",
                        [("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(html))),
                         ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
