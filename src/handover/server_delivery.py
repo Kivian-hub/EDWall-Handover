@@ -256,6 +256,9 @@ class RegisteredDelivery:
             if view["decision"] is not None:
                 decision = view["decision"]
                 body += f'<h2>E21 · {labels[decision["response"]["outcome"]]}</h2><p><code>{decision["sha256"]}</code></p>'
+                notes = decision["response"]["notes"]
+                if notes:
+                    body += "<ul>" + "".join(f"<li>{escape(note)}</li>" for note in notes) + "</ul>"
             else:
                 options = "".join(f'<option value="{value}">{label}</option>' for value, label in labels.items())
                 notice = f'<p role="alert">{escape(error)}</p>' if error else ""
