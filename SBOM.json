@@ -4,7 +4,7 @@
   "serialNumber": "ew08-handover-local-sbom-3",
   "version": 3,
   "metadata": {
-    "timestamp": "2026-12-25T08:34:26+00:00",
+    "timestamp": "2026-12-25T08:35:18+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
@@ -400,8 +400,8 @@
     },
     {
       "path": "RELEASE-NOTES.md",
-      "bytes": 2928,
-      "sha256": "a7cf486f4160d0db2b8132cf42099b7448abde02a5e667275ce42d7764474e56"
+      "bytes": 2927,
+      "sha256": "9b97c6fac61d1f90d685cad34baa29051ecc84257fab5106e94ca786b589eee5"
     },
     {
       "path": "SECURITY.md",
@@ -420,8 +420,8 @@
     },
     {
       "path": "docs/EW-08-HANDOVER.md",
-      "bytes": 3489,
-      "sha256": "f0dc35f486626865b6abbaf3c3b305dd98c8dd2877b2a7ff70a14c3bafe186da"
+      "bytes": 3550,
+      "sha256": "be57fe6fbb349d6f11393add7984ab16490f89cd87e3f08ac276bb5a5fd4f3d2"
     },
     {
       "path": "docs/THREAT-MODEL-HANDOVER.md",

@@ -1,6 +1,6 @@
 # EW-08 Handover — local candidate release notes
 
-Candidate tag: **`handover-ew08-candidate-0.6.0-r2`** (local only; not pushed or published). Earlier `handover-ew08-candidate-0.6.0` (commit 2be5662) and accepted EW-07 tag `handover-ew07-candidate-0.6.0` remain).
+Candidate tag: **`handover-ew08-candidate-0.6.0-r2`** (local only; not pushed or published). Earlier `handover-ew08-candidate-0.6.0` (commit 2be5662) and accepted EW-07 tag `handover-ew07-candidate-0.6.0` remain.
 Source version line: **0.6.0-ew06-release**. EW-06 canonical archive: `EW06-Handover-0.6.0.zip` sha256 `a0031efd434e9083397cc424d8a7970f35b486352bf4d02808af5a2f2a788957`; release record `68c692b8…`. These accepted EW-06 assets remain outside this tracked candidate in the local workspace.
 
 ## What the candidate contains
