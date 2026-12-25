@@ -1,5 +1,6 @@
 """Training-only collaboration workspace for the local Handover Server rehearsal."""
 
+from contextlib import closing
 from datetime import datetime, timezone
 from hashlib import sha256
 from html import escape
@@ -26,7 +27,8 @@ def _response(start_response, status, payload):
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     start_response(f"{status.value} {status.phrase}", [
         ("Content-Type", "application/json; charset=utf-8"), ("Content-Length", str(len(body))),
-        ("Cache-Control", "no-store")])
+        ("Cache-Control", "no-store"),
+        ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer")])
     return [body]
 
 
@@ -35,8 +37,12 @@ def _html_response(start_response, status, html):
     start_response(f"{status.value} {status.phrase}", [
         ("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(body))),
         ("Cache-Control", "no-store"),
+        ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"),
         ("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")])
     return [body]
+
+
+MAX_ACTIVE_JOBS = 4
 
 
 class CollabWorkspace:
@@ -44,7 +50,9 @@ class CollabWorkspace:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.stats_provider = stats_provider
-        with sqlite3.connect(self.path) as db:
+        self._job_slots = threading.BoundedSemaphore(MAX_ACTIVE_JOBS)
+        with closing(self._db()) as db, db:
+            db.execute("PRAGMA journal_mode=WAL")
             db.execute("""CREATE TABLE IF NOT EXISTS attachments (
                 id TEXT PRIMARY KEY, decision_id TEXT NOT NULL, name TEXT NOT NULL,
                 body TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL)""")
@@ -55,19 +63,22 @@ class CollabWorkspace:
                 id TEXT PRIMARY KEY, source_sha256 TEXT NOT NULL, decisions INTEGER NOT NULL,
                 attachments INTEGER NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL)""")
 
-    def _db(self): return sqlite3.connect(self.path)
+    def _db(self):
+        db = sqlite3.connect(self.path, timeout=5)
+        db.execute("PRAGMA busy_timeout=5000")
+        return db
 
     def add_attachment(self, decision_id, name, body, user, at):
         if not decision_id or not name or not body:
             raise ValueError("attachment requires decisionId, name, body")
         aid = "att-" + uuid.uuid4().hex[:12]
-        with self._db() as db:
+        with closing(self._db()) as db, db:
             db.execute("INSERT INTO attachments VALUES (?,?,?,?,?,?)",
                        (aid, decision_id, name[:120], body, user, _utc(at)))
         return next(x for x in self.list_attachments() if x["id"] == aid)
 
     def list_attachments(self, decision_id=None):
-        with self._db() as db:
+        with closing(self._db()) as db:
             if decision_id:
                 rows = db.execute("SELECT id,decision_id,name,body,created_by,created_at FROM attachments WHERE decision_id=? ORDER BY rowid", (decision_id,)).fetchall()
             else:
@@ -76,55 +87,63 @@ class CollabWorkspace:
                  "createdBy": r[4], "createdAt": r[5], "link": "/collab/attachments/" + r[0]} for r in rows]
 
     def get_attachment(self, aid):
-        with self._db() as db:
+        with closing(self._db()) as db:
             r = db.execute("SELECT id,decision_id,name,body,created_by,created_at FROM attachments WHERE id=?", (aid,)).fetchone()
         if not r: return None
         return {"id": r[0], "decisionId": r[1], "name": r[2], "body": r[3], "createdBy": r[4], "createdAt": r[5]}
 
     def record_import(self, source_sha256, decisions, attachments, user, at):
         iid = "imp-" + uuid.uuid4().hex[:12]
-        with self._db() as db:
+        with closing(self._db()) as db, db:
             db.execute("INSERT INTO imports VALUES (?,?,?,?,?,?)",
                        (iid, source_sha256, decisions, attachments, user, _utc(at)))
         return {"id": iid, "sourceSha256": source_sha256, "decisions": decisions,
                 "attachments": attachments, "createdBy": user, "createdAt": _utc(at)}
 
     def list_imports(self):
-        with self._db() as db:
+        with closing(self._db()) as db:
             rows = db.execute("SELECT id,source_sha256,decisions,attachments,created_by,created_at FROM imports ORDER BY rowid DESC").fetchall()
         return [{"id": r[0], "sourceSha256": r[1], "decisions": r[2], "attachments": r[3],
                  "createdBy": r[4], "createdAt": r[5]} for r in rows]
 
     def start_job(self, kind, user, at):
+        if not self._job_slots.acquire(blocking=False):
+            raise RuntimeError("too-many-active-jobs")
         jid = "job-" + uuid.uuid4().hex[:12]
-        with self._db() as db:
-            db.execute("INSERT INTO jobs VALUES (?,?,?,?,?,NULL,NULL)", (jid, kind[:60], "queued", user, _utc(at)))
-        threading.Thread(target=self._run_job, args=(jid,), daemon=True).start()
+        try:
+            with closing(self._db()) as db, db:
+                db.execute("INSERT INTO jobs VALUES (?,?,?,?,?,NULL,NULL)", (jid, kind[:60], "queued", user, _utc(at)))
+            threading.Thread(target=self._run_job, args=(jid,), daemon=True).start()
+        except Exception:
+            self._job_slots.release()
+            raise
         return self.get_job(jid)
 
     def _run_job(self, jid):
         try:
             time.sleep(0.25)
-            with self._db() as db:
+            with closing(self._db()) as db, db:
                 db.execute("UPDATE jobs SET status='running' WHERE id=?", (jid,))
             time.sleep(0.35)
             result = self.stats_provider() if self.stats_provider else {"ok": True}
-            with self._db() as db:
+            with closing(self._db()) as db, db:
                 db.execute("UPDATE jobs SET status='complete', finished_at=?, result=? WHERE id=?",
                            (_utc(datetime.now(timezone.utc)), json.dumps(result, sort_keys=True), jid))
         except Exception as exc:  # training-only job surface; expose failure clearly
-            with self._db() as db:
+            with closing(self._db()) as db, db:
                 db.execute("UPDATE jobs SET status='failed', result=? WHERE id=?", (json.dumps({"error": str(exc)}), jid))
+        finally:
+            self._job_slots.release()
 
     def get_job(self, jid):
-        with self._db() as db:
+        with closing(self._db()) as db:
             r = db.execute("SELECT id,kind,status,created_by,created_at,finished_at,result FROM jobs WHERE id=?", (jid,)).fetchone()
         if not r: return None
         return {"id": r[0], "kind": r[1], "status": r[2], "createdBy": r[3], "createdAt": r[4],
                 "finishedAt": r[5], "result": json.loads(r[6]) if r[6] else None}
 
     def list_jobs(self):
-        with self._db() as db:
+        with closing(self._db()) as db:
             rows = db.execute("SELECT id FROM jobs ORDER BY rowid DESC LIMIT 5").fetchall()
         return [self.get_job(r[0]) for r in rows]
 
@@ -145,6 +164,9 @@ class CollabApplication:
         user = environ.get("REMOTE_USER")
         return user if user and "read" in self.decisions.permissions.get(user, frozenset()) else None
 
+    def can_write(self, user):
+        return bool(self.decisions.permissions.get(user, frozenset()) & {"decide", "withdraw", "admin"})
+
     def __call__(self, environ, start_response):
         user = self.allowed(environ)
         if not user:
@@ -163,15 +185,21 @@ class CollabApplication:
             body = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
             start_response("200 OK", [("Content-Type", "application/json; charset=utf-8"),
                 ("Content-Length", str(len(body))), ("Cache-Control", "no-store"),
+                ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"),
                 ("Content-Disposition", "attachment; filename=handover-collab-export.json")])
             return [body]
         if path == "/collab/import" and method == "POST":
+            if not self.can_write(user):
+                return _response(start_response, HTTPStatus.FORBIDDEN, {"error": "write-forbidden"})
             data = self.read_json(environ)
             if not isinstance(data, dict) or data.get("schema") != "ew05-handover-collab-export-1":
                 return _response(start_response, HTTPStatus.BAD_REQUEST, {"error": "invalid-export-format"})
+            expected_sha = data.get("contentSha256")
+            if not isinstance(expected_sha, str) or not expected_sha:
+                return _response(start_response, HTTPStatus.UNPROCESSABLE_ENTITY, {"error": "checksum-required"})
             body = {k: v for k, v in data.items() if k != "contentSha256"}
             actual = sha256(json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-            if data.get("contentSha256") and data["contentSha256"] != actual:
+            if expected_sha != actual:
                 return _response(start_response, HTTPStatus.UNPROCESSABLE_ENTITY, {"error": "checksum-mismatch"})
             ds = data.get("decisions"); ats = data.get("attachments")
             if not isinstance(ds, list) or not isinstance(ats, list) \
@@ -218,6 +246,8 @@ class CollabApplication:
         if path == "/collab/attachments" and method == "GET":
             return _response(start_response, HTTPStatus.OK, {"attachments": self.workspace.list_attachments()})
         if path == "/collab/attachments" and method == "POST":
+            if not self.can_write(user):
+                return _response(start_response, HTTPStatus.FORBIDDEN, {"error": "write-forbidden"})
             data = self.read_json(environ)
             if data is None: return _response(start_response, HTTPStatus.BAD_REQUEST, {"error": "invalid-json"})
             ids = {e.decision_id for e in self.history()}
@@ -232,13 +262,19 @@ class CollabApplication:
             rec = self.workspace.get_attachment(path.rsplit("/", 1)[-1])
             if not rec: return _response(start_response, HTTPStatus.NOT_FOUND, {"error": "not-found"})
             body = rec["body"].encode("utf-8")
-            start_response("200 OK", [("Content-Type", "text/plain; charset=utf-8"), ("Content-Length", str(len(body)))])
+            start_response("200 OK", [("Content-Type", "text/plain; charset=utf-8"), ("Content-Length", str(len(body))),
+                ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer")])
             return [body]
         if path == "/collab/jobs" and method == "POST":
+            if not self.can_write(user):
+                return _response(start_response, HTTPStatus.FORBIDDEN, {"error": "write-forbidden"})
             data = self.read_json(environ)
             if data is None: return _response(start_response, HTTPStatus.BAD_REQUEST, {"error": "invalid-json"})
             kind = data.get("kind") or "recompute-totals"
-            job = self.workspace.start_job(kind, user, self.clock())
+            try:
+                job = self.workspace.start_job(kind, user, self.clock())
+            except RuntimeError:
+                return _response(start_response, HTTPStatus.TOO_MANY_REQUESTS, {"error": "too-many-active-jobs"})
             return _response(start_response, HTTPStatus.CREATED, job)
         if path.startswith("/collab/jobs/") and method == "GET":
             job = self.workspace.get_job(path.rsplit("/", 1)[-1])

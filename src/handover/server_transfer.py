@@ -80,7 +80,8 @@ class TransferRehearsal:
             return response(start_response, HTTPStatus.FORBIDDEN, {"error": "forbidden"})
         if environ.get("REQUEST_METHOD") != "POST":
             return response(start_response, HTTPStatus.METHOD_NOT_ALLOWED, {"error": "method-not-allowed"})
-        if environ.get("CONTENT_TYPE") != "application/json":
+        content_type = environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower()
+        if content_type != "application/json":
             return response(start_response, HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": "json-required"})
         try:
             expected, arguments = self.read_request(environ, action)

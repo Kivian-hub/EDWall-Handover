@@ -31,6 +31,8 @@ class DispatchStore:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.payload_dir.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("PRAGMA journal_mode=WAL")
+            db.execute("PRAGMA busy_timeout=5000")
             db.execute("""CREATE TABLE IF NOT EXISTS dispatches (
                 dispatch_id TEXT PRIMARY KEY, payload_sha256 TEXT NOT NULL,
                 payload_size INTEGER NOT NULL, actor TEXT NOT NULL, created_at TEXT NOT NULL)""")

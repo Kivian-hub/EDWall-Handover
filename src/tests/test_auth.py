@@ -102,45 +102,65 @@ def test_cookie_login_acl_revoke_restart(tmp_path):
     p, info = _start(tmp_path / "state", db)
     port = urlsplit(info["origin"]).port
     try:
+        origin = info["origin"]
         decisions = info["decisions"]
         assert _request(port, "GET", decisions)[0] == 401
         assert _request(port, "GET", decisions, headers={"X-EW05-Principal": "reviewer"})[0] == 401
 
-        r = _request(port, "POST", "/login", form={"username": "reviewer", "password": "reviewerpassword"})
+        r = _request(port, "POST", "/login", form={"username": "reviewer", "password": "reviewerpassword"},
+                       headers={"Origin": origin})
         assert r[0] == 303 and r[2]["location"] == "/collab?lang=en"
         cookie = _cookie(r[2]["set-cookie"]); assert "httponly" in r[2]["set-cookie"].lower()
+        assert "samesite=strict" in r[2]["set-cookie"].lower()
         assert _request(port, "GET", decisions, headers={"Cookie": cookie})[0] == 200
 
         d = {"decisionId": "AUTH-D1", "action": "conditional", "expectedGeneration": 0}
-        assert _request(port, "POST", decisions, body=d, headers={"Cookie": cookie})[0] == 201
+        assert _request(port, "POST", decisions, body=d, headers={"Cookie": cookie, "Origin": origin})[0] == 201
 
-        # reader has read but not decide/withdraw
-        rr = _request(port, "POST", "/login", form={"username": "reader", "password": "readerpassword"})
+        # reader has read but not decide/withdraw or collab write
+        rr = _request(port, "POST", "/login", form={"username": "reader", "password": "readerpassword"},
+                        headers={"Origin": origin})
         rcookie = _cookie(rr[2]["set-cookie"])
         assert _request(port, "GET", decisions, headers={"Cookie": rcookie})[0] == 200
         assert _request(port, "POST", decisions, body={**d, "decisionId": "READER-TRY"},
-                        headers={"Cookie": rcookie})[0] == 403
+                        headers={"Cookie": rcookie, "Origin": origin})[0] == 403
         w = {"decisionId": "AUTH-D1", "withdrawalId": "W-AUTH-1", "reason": "duplicate draft"}
         assert _request(port, "POST", "/collab/withdraw", body=w,
-                        headers={"Cookie": rcookie})[0] == 403
+                        headers={"Cookie": rcookie, "Origin": origin})[0] == 403
+        assert _request(port, "POST", "/collab/jobs", body={"kind": "recompute-totals"},
+                        headers={"Cookie": rcookie, "Origin": origin})[0] == 403
+        assert _request(port, "POST", "/collab/attachments", body={"decisionId": "AUTH-D1", "name": "a", "body": "b"},
+                        headers={"Cookie": rcookie, "Origin": origin})[0] == 403
+        assert _request(port, "POST", "/collab/import", body={"schema": "ew05-handover-collab-export-1"},
+                        headers={"Cookie": rcookie, "Origin": origin})[0] == 403
 
         # reviewer may withdraw; original record remains but is no longer effective
-        out = _request(port, "POST", "/collab/withdraw", body=w, headers={"Cookie": cookie})
+        out = _request(port, "POST", "/collab/withdraw", body=w, headers={"Cookie": cookie, "Origin": origin})
         assert out[0] == 201 and json.loads(out[1])["withdrawal"]["generation"] == 2
-        assert _request(port, "POST", decisions, body=d, headers={"Cookie": cookie})[0] == 409
+        assert _request(port, "POST", decisions, body=d, headers={"Cookie": cookie, "Origin": origin})[0] == 409
 
         # live capability revocation affects the next request (same session)
         assert _request(port, "POST", decisions,
                         body={"decisionId": "AUTH-D2", "action": "conditional", "expectedGeneration": 2},
-                        headers={"Cookie": cookie})[0] == 201
+                        headers={"Cookie": cookie, "Origin": origin})[0] == 201
         store.revoke_capability("reviewer", "withdraw")
         assert _request(port, "POST", "/collab/withdraw",
                         body={"decisionId": "AUTH-D2", "withdrawalId": "W-AUTH-2", "reason": "revoked test"},
-                        headers={"Cookie": cookie})[0] == 403
+                        headers={"Cookie": cookie, "Origin": origin})[0] == 403
         store.grant_capability("reviewer", "withdraw")
         assert _request(port, "POST", "/collab/withdraw",
                         body={"decisionId": "AUTH-D2", "withdrawalId": "W-AUTH-2", "reason": "revoked test"},
-                        headers={"Cookie": cookie})[0] == 201
+                        headers={"Cookie": cookie, "Origin": origin})[0] == 201
+
+        # GET /logout rejected; POST /logout revokes session
+        assert _request(port, "GET", "/logout", headers={"Cookie": cookie})[0] == 405
+        out_req = _request(port, "POST", "/logout", headers={"Cookie": cookie, "Origin": origin})
+        assert out_req[0] == 303 and "samesite=strict" in out_req[2]["set-cookie"].lower()
+        assert _request(port, "GET", decisions, headers={"Cookie": cookie})[0] == 401
+        # sign back in so the restart assertion checks a valid session for reviewer
+        r2 = _request(port, "POST", "/login", form={"username": "reviewer", "password": "reviewerpassword"},
+                        headers={"Origin": origin})
+        cookie = _cookie(r2[2]["set-cookie"])
 
         # live user revocation then restart: old session cookie stays invalid
         store.revoke_user("reader", at=AT)

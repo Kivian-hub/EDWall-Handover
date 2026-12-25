@@ -116,7 +116,7 @@ class DecisionServer:
         return self.submit(user, decision_id, action, reply, expected_generation=expected)
 
     def evaluate(self, action, at, user, history=()):
-        grant = replace(self.case.proposal, author=user) if action == "conditional" else None
+        grant = self.case.proposal if action == "conditional" else None
         return evaluate_decision(
             self.case.assessments, action, scope=self.case.scope, at=at, full_scope_access=True,
             grant=grant, allowed_policy_id=self.case.allowed_policy_id, history=history,

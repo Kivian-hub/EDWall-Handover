@@ -78,6 +78,8 @@ class DecisionStore:
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(path)) as db, db:
+            db.execute("PRAGMA journal_mode=WAL")
+            db.execute("PRAGMA busy_timeout=5000")
             db.execute("""
                 CREATE TABLE IF NOT EXISTS decision_history (
                     project TEXT NOT NULL, case_id TEXT NOT NULL, revision TEXT NOT NULL,

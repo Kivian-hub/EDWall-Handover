@@ -7,6 +7,8 @@ from http import HTTPStatus
 import json
 from pathlib import Path
 from socketserver import ThreadingMixIn
+import threading
+import time
 from wsgiref.simple_server import WSGIRequestHandler, WSGIServer
 
 from .auth import AuthStore
@@ -139,6 +141,12 @@ def serve(args):
         permissions = dict(PERMISSIONS)
     decisions = DecisionServer(DecisionStore(args.data_dir / "decisions.sqlite"), case,
                                permissions, lambda: at)
+    permissions_lock = threading.Lock()
+    started_monotonic = time.monotonic()
+
+    def session_now():
+        return at + timedelta(seconds=time.monotonic() - started_monotonic)
+
     workspace = CollabWorkspace(args.data_dir / "collab.sqlite")
 
     def stats():
@@ -170,45 +178,52 @@ def serve(args):
                 return response(start_response, HTTPStatus.BAD_REQUEST, {"error": "invalid-host"})
             if environ.get("REQUEST_METHOD") == "POST":
                 request_origin = environ.get("HTTP_ORIGIN")
-                if request_origin is not None and request_origin != origin:
+                if request_origin != origin:
                     return response(start_response, HTTPStatus.FORBIDDEN, {"error": "invalid-origin"})
-                if path == case.path and environ.get("CONTENT_TYPE") != "application/json":
+                content_type = environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower()
+                if path == case.path and content_type != "application/json":
                     return response(start_response, HTTPStatus.UNSUPPORTED_MEDIA_TYPE,
                                     {"error": "json-required"})
             if auth_store is not None and path in ("/login", "/logout"):
                 if path == "/logout":
+                    if environ.get("REQUEST_METHOD") != "POST":
+                        return response(start_response, HTTPStatus.METHOD_NOT_ALLOWED, {"error": "method-not-allowed"})
                     token = _session_token(environ)
                     if token:
-                        auth_store.revoke_session(token, at=at)
+                        auth_store.revoke_session(token, at=session_now())
                     start_response("303 See Other", [("Location", "/login"),
-                        ("Set-Cookie", "ew05_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax"),
+                        ("Set-Cookie", "ew05_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict"),
                         ("Content-Length", "0")])
                     return [b""]
                 login_lang, login_theme = parse_preferences(environ)
                 if environ.get("REQUEST_METHOD") == "GET":
                     body = _login_html(lang=login_lang, theme=login_theme).encode("utf-8")
                     start_response("200 OK", [("Content-Type", "text/html; charset=utf-8"),
-                        ("Content-Length", str(len(body))), ("Cache-Control", "no-store")])
+                        ("Content-Length", str(len(body))), ("Cache-Control", "no-store"),
+                        ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer")])
                     return [body]
                 fields = CollabApplication.read_form(environ) or {}
                 username = fields.get("username", "")
                 if auth_store.authenticate(username, fields.get("password", "")):
-                    token = auth_store.create_session(username, at=at, ttl_seconds=3600)
+                    token = auth_store.create_session(username, at=session_now(), ttl_seconds=3600)
                     start_response("303 See Other", [("Location", "/collab?lang=" + login_lang + theme_suffix(login_theme)),
-                        ("Set-Cookie", "ew05_session=" + token + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=3600"),
-                        ("Content-Length", "0")])
+                        ("Set-Cookie", "ew05_session=" + token + "; Path=/; HttpOnly; SameSite=Strict; Max-Age=3600"),
+                        ("Content-Length", "0"),
+                        ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer")])
                     return [b""]
                 body = _login_html("Invalid username or password.", login_lang, login_theme).encode("utf-8")
                 start_response("401 Unauthorized", [("Content-Type", "text/html; charset=utf-8"),
-                    ("Content-Length", str(len(body))), ("Cache-Control", "no-store")])
+                    ("Content-Length", str(len(body))), ("Cache-Control", "no-store"),
+                    ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer")])
                 return [body]
             environ.pop("REMOTE_USER", None)
             if auth_store is not None:
                 token = _session_token(environ)
-                who = auth_store.resolve_session(token, at=at) if token else None
+                who = auth_store.resolve_session(token, at=session_now()) if token else None
                 if who:
                     environ["REMOTE_USER"] = who
-                    decisions.permissions[who] = auth_store.capabilities(who)
+                    with permissions_lock:
+                        decisions.permissions[who] = auth_store.capabilities(who)
             elif identities_file is not None:
                 # Training-only identity map is re-read per request so a revocation is immediate.
                 try:
@@ -218,7 +233,8 @@ def serve(args):
                 who = environ.get("HTTP_X_EW05_PRINCIPAL")
                 if who in current:
                     environ["REMOTE_USER"] = who
-                    decisions.permissions[who] = PERMISSIONS.get(current[who], frozenset())
+                    with permissions_lock:
+                        decisions.permissions[who] = PERMISSIONS.get(current[who], frozenset())
             elif args.principal != "anonymous":
                 environ["REMOTE_USER"] = args.principal
             if path == "/collab" or path.startswith("/collab/"):

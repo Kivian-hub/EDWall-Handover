@@ -106,7 +106,7 @@ def inspect_draft_e04(raw_manifest: bytes, files: Mapping[str, bytes], *,
             NativePublicationReference(reference, native.package_id, native.publication_sha256),
             tuple(sorted(expected.items())),
         )
-        unknown = tuple(("relations", rule["id"]) for rule in document["relationRules"]
+        unknown += tuple(("relations", rule["id"]) for rule in document["relationRules"]
                         if rule["mandatory"] is None or
                         (rule["mandatory"] and rule["applicability"]["state"] == "undetermined"))
         unknown += tuple(("completeness", row["category"]) for row in document["criteria"]

@@ -180,3 +180,117 @@ def checked_snapshot(standard_raw, audit_raw, model_raw):
         covered.add(object_key)
     require(model_objects == covered, "MODEL_COVERAGE_GAP", sorted(model_objects - covered))
     return (standard_ref, audit_ref, model_ref), audit, model, model_applicability
+
+
+def from_contracts_validated_e16(
+    payload: dict,
+    *,
+    project_id: str,
+    revision: str,
+    baseline_id: str,
+    object_revision: str = "R01",
+    package_id: str = "approved-set",
+    inputs: list[dict] | None = None,
+    synthetic: bool = True,
+) -> dict:
+    """Convert a Contracts E16 ``validated`` payload into handover-rehearsal/1 E16.
+
+    Maps flat ``values[]`` (``propertyId``, ``status="agreed"``,
+    ``evidence.locator``) and ``links[]`` (``relationId``, ``targetId``,
+    ``status="agreed"``, ``evidence.locator``) into Handover's object-grouped
+    ``objects[].values[]`` (``attributeId``, ``status="approved"``,
+    ``evidenceId``) and ``relations[]``.
+    """
+    require(isinstance(payload, dict), "INVALID_INPUT", "E16.payload")
+    raw_values = payload.get("values")
+    raw_links = payload.get("links")
+    require(isinstance(raw_values, list), "MISSING_RECORDS", "E16.values")
+    require(isinstance(raw_links, list), "MISSING_RECORDS", "E16.links")
+    require(all(exact_text(v) for v in (project_id, revision, baseline_id, object_revision, package_id)),
+            "MISSING_IDENTITY", "E16")
+
+    objects: dict[str, dict] = {}
+
+    def ensure_object(object_id: str, class_id: str | None = None, tag: str | None = None) -> dict:
+        require(exact_text(object_id), "MISSING_IDENTITY", "E16.objectId")
+        entry = objects.get(object_id)
+        if entry is None:
+            entry = {
+                "objectId": object_id,
+                "objectRevision": object_revision,
+                "classId": class_id if exact_text(class_id) else "unknown",
+                "tag": tag if exact_text(tag) else object_id,
+                "values": [],
+            }
+            objects[object_id] = entry
+        elif entry["classId"] == "unknown" and exact_text(class_id):
+            entry["classId"] = class_id
+        return entry
+
+    def evidence_id(row: dict, location) -> str:
+        evidence = row.get("evidence")
+        locator = evidence.get("locator") if isinstance(evidence, dict) else None
+        require(exact_text(locator), "MISSING_APPROVAL_EVIDENCE", location)
+        return locator
+
+    for idx, row in enumerate(raw_values):
+        require(isinstance(row, dict), "INVALID_RECORD", f"E16.values[{idx}]")
+        require(row.get("status") == "agreed", "NOT_APPROVED", f"E16.values[{idx}]")
+        decision_id = row.get("decisionId")
+        require(exact_text(decision_id), "MISSING_APPROVAL_EVIDENCE", f"E16.values[{idx}]")
+        ev_id = evidence_id(row, f"E16.values[{idx}]")
+        prop_id = row.get("propertyId")
+        require(exact_text(prop_id), "MISSING_IDENTITY", f"E16.values[{idx}].propertyId")
+        obj = ensure_object(row.get("objectId"), row.get("classId"), row.get("tag"))
+        value_entry = {
+            "attributeId": prop_id,
+            "value": row.get("value"),
+            "status": "approved",
+            "decisionId": decision_id,
+            "evidenceId": ev_id,
+        }
+        if "unit" in row:
+            value_entry["unit"] = row["unit"]
+        obj["values"].append(value_entry)
+
+    relations: list[dict] = []
+    for idx, row in enumerate(raw_links):
+        require(isinstance(row, dict), "INVALID_RECORD", f"E16.links[{idx}]")
+        require(row.get("status") == "agreed", "NOT_APPROVED", f"E16.links[{idx}]")
+        decision_id = row.get("decisionId")
+        require(exact_text(decision_id), "MISSING_APPROVAL_EVIDENCE", f"E16.links[{idx}]")
+        ev_id = evidence_id(row, f"E16.links[{idx}]")
+        source_id = row.get("objectId")
+        target_id = row.get("targetId")
+        rel_type_id = row.get("relationId")
+        require(all(exact_text(v) for v in (source_id, target_id, rel_type_id)),
+                "MISSING_IDENTITY", f"E16.links[{idx}]")
+        ensure_object(source_id, row.get("classId"))
+        ensure_object(target_id, row.get("targetClassId"))
+        relations.append({
+            "relationId": f"REL-{idx + 1:03d}",
+            "relationTypeId": rel_type_id,
+            "sourceId": source_id,
+            "sourceRevision": object_revision,
+            "targetId": target_id,
+            "targetRevision": object_revision,
+            "status": "approved",
+            "decisionId": decision_id,
+            "evidenceId": ev_id,
+        })
+
+    return {
+        "format": "handover-rehearsal/1",
+        "synthetic": synthetic,
+        "flow": "E16",
+        "kind": "validated",
+        "producer": "Audit",
+        "state": "published",
+        "projectId": project_id,
+        "packageId": package_id,
+        "revision": revision,
+        "baselineId": baseline_id,
+        "inputs": list(inputs) if inputs is not None else [],
+        "objects": list(objects.values()),
+        "relations": relations,
+    }

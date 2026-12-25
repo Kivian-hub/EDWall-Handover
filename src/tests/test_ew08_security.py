@@ -72,11 +72,13 @@ def _serve(tmp_path, auth_db=None, principal="reviewer"):
             p.kill()
 
 
-def _login(port, username="reviewer", password="ew08-csrf-password"):
-    status, _, headers = _request(port, "POST", "/login", form={"username": username, "password": password})
+def _login(port, origin, username="reviewer", password="ew08-csrf-password"):
+    status, _, headers = _request(port, "POST", "/login",
+                                  form={"username": username, "password": password},
+                                  headers={"Origin": origin})
     assert status == 303
     set_cookie = headers["set-cookie"]
-    assert "HttpOnly" in set_cookie and "SameSite=Lax" in set_cookie and "Path=/" in set_cookie
+    assert "HttpOnly" in set_cookie and "SameSite=Strict" in set_cookie and "Path=/" in set_cookie
     return "ew05_session=" + set_cookie.split(";", 1)[0].split("=", 1)[1]
 
 
@@ -84,9 +86,11 @@ def test_origin_csrf_rejection_on_cookie_authenticated_state_change(tmp_path):
     auth_db = tmp_path / "auth.sqlite"
     AuthStore(auth_db).add_user("reviewer", "ew08-csrf-password", role="reviewer")
     with _serve(tmp_path, auth_db=auth_db) as (port, info):
-        cookie = _login(port)
         origin = info["origin"]
+        cookie = _login(port, origin)
         payload = {"kind": "recompute-totals"}
+        status, raw, _ = _request(port, "POST", "/collab/jobs", body=payload, headers={"Cookie": cookie})
+        assert status == 403 and json.loads(raw)["error"] == "invalid-origin"
         for bad_origin in ("https://evil.invalid", f"{origin}.evil.invalid", "null", "https://127.0.0.1:" + str(port)):
             status, raw, _ = _request(port, "POST", "/collab/jobs", body=payload,
                                       headers={"Cookie": cookie, "Origin": bad_origin})
@@ -118,6 +122,7 @@ def test_collab_lookup_is_database_only_for_traversal_like_ids(tmp_path):
 
 def test_import_rejects_zip_bytes_malformed_json_and_oversize_without_state_change(tmp_path):
     with _serve(tmp_path) as (port, info):
+        origin = info["origin"]
         zip_path = tmp_path / "looks-like.zip"
         with ZipFile(zip_path, "w", compression=ZIP_DEFLATED) as archive:
             archive.writestr("x.txt", "x")
@@ -126,7 +131,8 @@ def test_import_rejects_zip_bytes_malformed_json_and_oversize_without_state_chan
                  (b'{"x":"' + b"a" * 65536 + b'"}', "application/json")]
         for raw, ctype in cases:
             c = HTTPConnection("127.0.0.1", port, timeout=5)
-            c.request("POST", "/collab/import", raw, {"Content-Type": ctype, "Content-Length": str(len(raw))})
+            c.request("POST", "/collab/import", raw,
+                      {"Content-Type": ctype, "Content-Length": str(len(raw)), "Origin": origin})
             r = c.getresponse(); body = r.read().decode("utf-8"); c.close()
             assert r.status == 400 and json.loads(body)["error"] == "invalid-export-format", (ctype, len(raw))
         status, raw, _ = _request(port, "GET", "/collab/imports")
@@ -136,16 +142,53 @@ def test_import_rejects_zip_bytes_malformed_json_and_oversize_without_state_chan
 
 
 def test_import_count_mismatch_and_attachment_missing_fields_rejected(tmp_path):
+    from hashlib import sha256
     with _serve(tmp_path) as (port, info):
+        origin = info["origin"]
         malformed_export = {"schema": "ew05-handover-collab-export-1", "project": "HO-SYN-01",
                             "revision": "AU-02", "decisions": [], "attachments": [],
                             "withdrawals": [], "totals": {"decisions": 1, "attachments": 0}}
-        status, raw, _ = _request(port, "POST", "/collab/import", body=malformed_export)
+        status, raw, _ = _request(port, "POST", "/collab/import", body=malformed_export,
+                                  headers={"Origin": origin})
+        assert status == 422 and json.loads(raw)["error"] == "checksum-required"
+        malformed_export["contentSha256"] = sha256(
+            json.dumps(malformed_export, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
+        status, raw, _ = _request(port, "POST", "/collab/import", body=malformed_export,
+                                  headers={"Origin": origin})
         assert status == 422 and json.loads(raw)["error"] == "import-count-mismatch"
-        status, raw, _ = _request(port, "POST", "/collab/attachments", body={"decisionId": "missing", "name": "x", "body": "x"})
+        status, raw, _ = _request(port, "POST", "/collab/attachments",
+                                  body={"decisionId": "missing", "name": "x", "body": "x"},
+                                  headers={"Origin": origin})
         assert status == 422 and json.loads(raw)["error"] == "unknown-decision"
         status, raw, _ = _request(port, "GET", "/collab/attachments")
         assert status == 200 and json.loads(raw)["attachments"] == []
+
+
+def test_decision_post_accepts_json_with_charset(tmp_path):
+    with _serve(tmp_path) as (port, info):
+        raw = json.dumps({"decisionId": "CHARSET-1", "action": "conditional", "expectedGeneration": 0}).encode()
+        c = HTTPConnection("127.0.0.1", port, timeout=5)
+        try:
+            c.request("POST", info["decisions"], raw, {
+                "Content-Type": "application/json; charset=utf-8",
+                "Content-Length": str(len(raw)),
+                "Origin": info["origin"],
+            })
+            r = c.getresponse()
+            body = r.read().decode("utf-8")
+        finally:
+            c.close()
+        assert r.status == 201 and json.loads(body)["decisionId"] == "CHARSET-1"
+
+
+def test_collab_jobs_cap_returns_429(tmp_path):
+    from handover.collaboration import CollabWorkspace, MAX_ACTIVE_JOBS
+    ws = CollabWorkspace(tmp_path / "jobs.sqlite")
+    for i in range(MAX_ACTIVE_JOBS):
+        ws.start_job(f"j-{i}", "reviewer", AT)
+    with pytest.raises(RuntimeError, match="too-many-active-jobs"):
+        ws.start_job("overflow", "reviewer", AT)
 
 
 def test_build_server_bundle_rejects_unpinned_zip_before_reading_archive(tmp_path, monkeypatch):

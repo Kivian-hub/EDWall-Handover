@@ -290,11 +290,43 @@ document.addEventListener("change", saveState);
 document.addEventListener("input", saveState);
 document.addEventListener("click", () => setTimeout(saveState, 0));
 const initial = storedState();
-if (initial) applyViewState(initial); else { updateClasses(); render(); }
+let linkedTheme = null, linkedLang = null;
+try {
+  const params = new URLSearchParams(location.search);
+  const theme = params.get("theme");
+  const lang = params.get("lang");
+  if (theme === "light" || theme === "dark") linkedTheme = theme;
+  if (lang === "en" || lang === "ru") linkedLang = lang;
+} catch (error) {}
+if (initial) {
+  applyViewState({
+    ...initial,
+    ...(linkedTheme ? {theme: linkedTheme} : {}),
+    ...(linkedLang ? {language: linkedLang} : {}),
+  });
+} else {
+  if (linkedTheme) {
+    byId("theme").value = linkedTheme;
+    document.documentElement.dataset.theme = linkedTheme;
+  }
+  if (linkedLang) {
+    byId("language").value = linkedLang;
+    document.documentElement.lang = linkedLang;
+    document.querySelectorAll("[data-text]").forEach(element => element.textContent = text(element.dataset.text));
+  }
+  updateClasses();
+  render();
+}
 function applyObjectLink() {
+  let raw = "";
   const match = /^#object=(.+)$/.exec(location.hash);
-  if (!match) return;
-  byId("search").value = decodeURIComponent(match[1]);
+  if (match) {
+    try { raw = decodeURIComponent(match[1]); } catch (error) { return; }
+  } else {
+    try { raw = new URLSearchParams(location.search).get("object") || ""; } catch (error) { return; }
+  }
+  if (!raw) return;
+  byId("search").value = raw;
   selectedKey = "";
   render();
 }

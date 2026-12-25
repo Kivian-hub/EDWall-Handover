@@ -72,10 +72,11 @@ class AuthStore:
 
     def authenticate(self, username, password):
         row = self._user(username)
-        if not row or not row[4]:
-            return False
-        expected = row[2]
-        return hmac.compare_digest(expected, self._hash_password(password, row[1]))
+        salt = row[1] if row else "00" * 16
+        expected = row[2] if row else "00" * 32
+        actual = self._hash_password(password, salt)
+        ok = hmac.compare_digest(expected, actual)
+        return bool(row and row[4] and ok)
 
     def capabilities(self, username):
         row = self._user(username)
