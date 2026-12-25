@@ -130,10 +130,13 @@ def serve(args):
     identities_file = getattr(args, "identities_file", None)
     auth_db = getattr(args, "auth_db", None)
     receive_policy = getattr(args, "receive_policy", None)
+    delivery_plan = getattr(args, "delivery_plan", None)
     if auth_db is not None and identities_file is not None:
         raise ValueError("use --auth-db or --identities-file, not both")
     if receive_policy is not None and auth_db is None:
         raise ValueError("--receive-policy requires --auth-db")
+    if delivery_plan is not None and receive_policy is None:
+        raise ValueError("--delivery-plan requires --receive-policy")
     auth_store = AuthStore(auth_db) if auth_db is not None else None
     identities = read_identities(identities_file) if identities_file else None
     if auth_store is not None:
@@ -164,6 +167,11 @@ def serve(args):
     collab = CollabApplication(decisions, workspace, lambda: at)
     receiver = None
     receive_routes = {}
+    delivery = None
+    delivery_paths = frozenset()
+    def transfer_clock():
+        return session_now().astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
     if receive_policy is not None:
         from .server_receive import ROUTES, RegisteredReceiver
 
@@ -171,8 +179,13 @@ def serve(args):
         receiver = RegisteredReceiver(
             args.data_dir / "registered-receive.sqlite", policy_path=receive_policy,
             project_id=case.project, capabilities=auth_store.capabilities,
-            clock=lambda: session_now().astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            clock=transfer_clock,
         )
+    if delivery_plan is not None:
+        from .server_delivery import DELIVERY_PATHS, RegisteredDelivery
+
+        delivery_paths = DELIVERY_PATHS
+        delivery = RegisteredDelivery(delivery_plan, args.fixtures, receiver, auth_store.capabilities, transfer_clock)
     transfer = None
     if args.ct3_rehearsal:
         from .server_transfer import TransferRehearsal
@@ -253,6 +266,8 @@ def serve(args):
                 environ["REMOTE_USER"] = args.principal
             if path in receive_routes:
                 return receiver(environ, start_response, receive_routes[path])
+            if path in delivery_paths:
+                return delivery(environ, start_response)
             if path == "/collab" or path.startswith("/collab/"):
                 if not environ.get("REMOTE_USER"):
                     return response(start_response, HTTPStatus.UNAUTHORIZED,
@@ -273,6 +288,7 @@ def serve(args):
             "registeredReceive": ({"syntheticOnly": True, "policySha256": receiver.policy_sha256,
                                    "routes": {action: path for path, action in receive_routes.items()}}
                                   if receiver is not None else None),
+            "registeredDelivery": sorted(delivery_paths) if delivery is not None else None,
             "ct3Rehearsal": ({action: path for path, action in TRANSFER_ROUTES.items()}
                              if transfer is not None else None),
         }), flush=True)
@@ -297,6 +313,8 @@ def main():
                         help="SQLite users/sessions database; enables cookie login and capability ACL")
     launch.add_argument("--receive-policy", type=Path,
                         help="register pinned synthetic publications for the loopback receiver (requires --auth-db)")
+    launch.add_argument("--delivery-plan", type=Path,
+                        help="register an exact synthetic E20 archive and its complete assessment (requires --receive-policy)")
     launch.add_argument("--ct3-rehearsal", action="store_true")
     launch.add_argument("--at", default="2026-12-24T11:59:59+00:00")
     auth_add = commands.add_parser("auth-add")

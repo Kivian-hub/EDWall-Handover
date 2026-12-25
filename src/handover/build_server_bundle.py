@@ -15,7 +15,8 @@ CT3_SHA256 = "4f6b276b701b814a44e58d1d64f4bd37289d320bed5ce82db949097e37dc0656"
 SOURCES = (
     "server_local.py", "decision_entry.py", "decision_server.py", "decision_store.py",
     "decisions.py", "intake.py", "readiness.py", "register.py", "portable/tokens.css",
-    "server_transfer.py", "server_receive.py", "staging.py", "activation.py", "collaboration.py",
+    "server_transfer.py", "server_receive.py", "server_delivery.py", "exchange_out.py", "staging.py",
+    "activation.py", "collaboration.py",
     "auth.py", "dispatch.py", "build_pair.py", "ui_theme.py",
 )
 FIXTURES = ("e04.json", "e16.json", "e17.json")
@@ -105,6 +106,11 @@ def build(output):
             "enabledByDefault": False, "flag": "--receive-policy", "requires": "--auth-db",
             "policySchema": "handover-local-receive/1", "descriptor": "startup.registeredReceive",
             "paths": ["/receive", "/receive/status", "/receive/preview", "/receive/activate"],
+        },
+        "registeredSyntheticDelivery": {
+            "enabledByDefault": False, "flag": "--delivery-plan",
+            "requires": ["--receive-policy", "--auth-db"], "planSchema": "handover-local-delivery/1",
+            "paths": ["/delivery", "/delivery/issue", "/delivery/package", "/delivery/response"],
         },
         "ct3Rehearsal": {
             "mode": "bundled-synthetic-only", "enabledByDefault": False, "flag": "--ct3-rehearsal",

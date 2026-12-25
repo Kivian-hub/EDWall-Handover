@@ -74,6 +74,7 @@ Open `/login` (EN/RU, light/dark) and use the account. `/collab` and the decisio
 - Offline build scripts: `handover.build_prototype`, `handover.build_server_bundle`, `handover.build_pair`.
 - Optional bundled synthetic CT-3 rehearsal with `--ct3-rehearsal`.
 - Optional authenticated [registered receiver](docs/REGISTERED-RECEIVE.md) for pinned synthetic E04, E16 and E17 packages. Enable it with `--receive-policy` and `--auth-db`.
+- Synthetic E20 issue, archive download, and E21 response through the same Server with `--delivery-plan`. Register the exact ZIP, completeness assessment, and the three active source publications.
 
 ## Limits and non-claims
 

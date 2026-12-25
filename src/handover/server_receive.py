@@ -72,6 +72,7 @@ class RegisteredReceiver:
             identities.add(pin.identity)
             self.publications[pin] = purpose
         stage = Staging(database, authorize=self.authorize, clock=clock, permits_reference=self.permits_reference)
+        self.store = stage.store
         control = Activation(database, authorize=self.authorize, clock=clock, permits_reference=self.permits_reference)
         self.operations = {"stage": stage.stage, "status": control.resume,
                            "preview": control.preview, "activate": control.activate}

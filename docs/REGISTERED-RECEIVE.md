@@ -20,3 +20,16 @@ All POST bodies contain reference, purpose, and transferId. Staging adds request
 Activation is an explicit operation. An exact retransmission returns the existing staging receipt. Policy mismatch, unknown dependencies, altered bytes, and a stale activation generation prevent the corresponding operation. Technical receipts and customer decisions use separate flows.
 
 The internal table is created in registered-receive.sqlite within the Server state directory. Stop the Server or use a consistent SQLite backup when copying it. Keep the matching policy and authentication configuration with the restore record. This receiver is intended for synthetic loopback rehearsals. Production identity, policy approval and hosted deployment require separate acceptance.
+
+## Exact handover set and customer response
+
+Add --delivery-plan to register an operator-controlled handover-local-delivery/1 plan. Its fields are schema, baselineSha256, inputs (the E04, E16 and E17 reference map), archive, archiveSha256, assessment and assessmentSha256. The archive and assessment are files next to the plan. The ZIP contains E20.json and exactly the members and hashes in that manifest. The assessment must cover the complete release scope and pin the three startup projections. Their upstream references must match the three configured transport publications.
+
+| Method and path | Capability | Result |
+| --- | --- | --- |
+| POST /delivery/issue | delivery-issue | Freeze E20 once all three inputs are active |
+| GET /delivery/package | delivery-respond, exact recipient ID | Download the issued ZIP |
+| POST /delivery/response | delivery-respond, exact recipient ID | Store one customer decision E21 |
+| GET /delivery | delivery-read | Read the issued package evidence and any customer response |
+
+Send JSON with packageSha256 to issue. To respond, send packageSha256, requestId, outcome and notes. The decision endpoints accept accepted, accepted_with_comments or rejected. Retrying the same response returns the original evidence. The E30 prepared status points to the ZIP hash, while the E30 acceptance status points to the independent E21 hash. The server records both in the receiver SQLite state.

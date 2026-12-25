@@ -15,7 +15,8 @@ import secrets
 import sqlite3
 
 CAPABILITIES = frozenset({"read", "decide", "approve-exception", "withdraw", "admin",
-                          "receive-stage", "receive-read", "receive-activate"})
+                          "receive-stage", "receive-read", "receive-activate",
+                          "delivery-issue", "delivery-read", "delivery-respond"})
 ROLE_CAPABILITIES = {
     "reader": frozenset({"read"}),
     "proposer": frozenset({"read", "decide", "approve-exception"}),
