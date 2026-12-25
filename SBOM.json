@@ -4,7 +4,7 @@
   "serialNumber": "ew08-handover-local-sbom-3",
   "version": 3,
   "metadata": {
-    "timestamp": "2026-12-25T20:19:35+00:00",
+    "timestamp": "2026-12-25T20:46:52+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
@@ -400,8 +400,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6914,
-      "sha256": "2152cf620a1969901e0011e99414ceb5485bb185596f5ac12b049e1890f2f872"
+      "bytes": 7033,
+      "sha256": "9b16e95a5a404f3bd51a900ac2176f635ac36553eff440603b38bf7daa96958a"
     },
     {
       "path": "RELEASE-NOTES.md",
@@ -437,6 +437,46 @@
       "path": "docs/THREAT-MODEL-HANDOVER.md",
       "bytes": 5097,
       "sha256": "900fd66214bf2fbb53c83507eb9636d9c42ae8f14ea63177d42025d54a180f75"
+    },
+    {
+      "path": "docs/images/banner-dark.svg",
+      "bytes": 1924,
+      "sha256": "c728645130dcb97e6bf4f3195d364a88977bb0d5ae916d4c8d1227c68bddf5f0"
+    },
+    {
+      "path": "docs/images/banner-light.svg",
+      "bytes": 1924,
+      "sha256": "09b9666a00aa3bb1ac908e63f5a84d727000db0891a0a34e781e66ba26f1cd38"
+    },
+    {
+      "path": "docs/images/demo-walkthrough.gif",
+      "bytes": 252054,
+      "sha256": "c36e3a428bd90db984a956c9ced1ee01153c22167ab576392deab5274a646f72"
+    },
+    {
+      "path": "docs/images/handover-dark.png",
+      "bytes": 55874,
+      "sha256": "9cc38f275c3c28bf4496e05a5f35f4d55bdfe4f502a16476dec860bae8735154"
+    },
+    {
+      "path": "docs/images/handover-e21-dark.png",
+      "bytes": 26494,
+      "sha256": "4f3352ec5cbb5fbeb57d864968d2485fdfc78bd1fc1b262619b519c29688c76b"
+    },
+    {
+      "path": "docs/images/handover-e21-light.png",
+      "bytes": 26487,
+      "sha256": "860907a90909b09323fdd9461887e62d003deba1aaa8fa0eecbd8e8507fe1c6c"
+    },
+    {
+      "path": "docs/images/handover-light.png",
+      "bytes": 56312,
+      "sha256": "e40708dd825e5c0f041ed40824370a8f9e9b5528f10f0421a9bb856837b5cdd6"
+    },
+    {
+      "path": "docs/images/handover-ru.png",
+      "bytes": 56535,
+      "sha256": "fdcea850eb31441915118d27f4ae78d276a0e05c520b0c07032b7d505c41418a"
     },
     {
       "path": "fixtures/ct3-server/packets.json",

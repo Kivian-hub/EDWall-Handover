@@ -1,90 +1,135 @@
-# EDWall · Handover
+<div align="center">
 
-Local training-structural source candidate for the EDWall Handover workspace: engineering register, equipment passports, decisions, collaboration and a synthetic final Server rehearsal.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg">
+  <img alt="EDWall · Handover — Clean registers, passports, readiness and reproducible handover sets" src="docs/images/banner-light.svg" width="100%">
+</picture>
 
-> **Status:** Post-EW-08 local candidate preparation (extends 0.6.0 with registered E20/E21/E30 delivery and authenticated E21 recipient form). Synthetic training data only. This repository is not a publication and does not claim product acceptance. See [RELEASE-NOTES.md](RELEASE-NOTES.md) and [SECURITY.md](SECURITY.md).
+<p><strong>Clean registers. Proven completeness. Reproducible customer handover.</strong></p>
 
-## What is here
+<p>
+  <a href="#quickstart"><strong>Quickstart</strong></a> ·
+  <a href="#walkthrough">Walkthrough</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#russian">Русский</a>
+</p>
 
-- `src/handover/` — Python standard-library code for register assembly, intake validation, readiness, decisions, Server (WSGI), collaboration, withdrawal protocol, local cookie auth and build tooling.
-- `src/tests/` — pytest suite (70 tests passing in the current local candidate, including EW-08 security regressions, SBOM cross-EOL reproducibility, and registered E20/E21/E30 delivery tests).
-- `scripts/fuzz_handover.py`, `scripts/generate_sbom.py` — offline bounded parser fuzz and SBOM tools.
-- [SBOM.json](SBOM.json), [LICENSES.md](LICENSES.md), [docs/THREAT-MODEL-HANDOVER.md](docs/THREAT-MODEL-HANDOVER.md), [docs/CLAIMS-MATRIX-HANDOVER.md](docs/CLAIMS-MATRIX-HANDOVER.md) — local security/supply-chain and claims review notes.
-- `fixtures/` — synthetic training fixtures and the CT-3 Server rehearsal packets.
-- `.github/workflows/ci.yml` — read-only test CI definition with no publishing or deployment steps.
-- [CHANGELOG.md](CHANGELOG.md), [RELEASE-NOTES.md](RELEASE-NOTES.md), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), [NOTICE](NOTICE), [LICENSE](LICENSE), [SUPPORT.md](SUPPORT.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [MAINTAINERS.md](MAINTAINERS.md).
-- `.github/` — issue forms, pull-request template, CODEOWNERS (local placeholder handle; replace before publication) and read-only CI.
+<p>
+  <a href="https://github.com/Kivian-hub/EDWall-Handover/actions/workflows/ci.yml"><img alt="Handover CI" src="https://github.com/Kivian-hub/EDWall-Handover/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="Apache-2.0 License" src="https://img.shields.io/badge/license-Apache--2.0-124f43"></a>
+  <img alt="Python stdlib" src="https://img.shields.io/badge/runtime-Python%20stdlib%20%7C%20Single%20HTML-3776ab">
+  <img alt="Tests" src="https://img.shields.io/badge/pytest-70%20passed-126953">
+</p>
 
-Local-only material is intentionally not in this repository: accepted EW-06 evidence is under `.local/`, delivered archives under `release/`, and internal planning files. The frozen `legacy/impact-1.2` training import and `LEGACY-MAP.json` are tracked to keep the historical regression tests reproducible; they are not relicensed by this repository (see NOTICE).
+</div>
 
-## Requirements
+**EDWall Handover** turns approved engineering facts (**E16** from Audit) and verified 3D bindings (**E17** from 3D) into clean registers, equipment passports, five-metric readiness assessments under a versioned **E04** profile, reproducible **E20** delivery archives, and authenticated **E21 / E30** customer decisions.
 
-Python >=3.10 (the candidate was verified on Python 3.14.7). Runtime has no external Python dependencies. Tests use pytest 9.1.1 locally (see requirements-dev.txt); CI installs only pytest.
+---
 
-## Verify
+## Walkthrough
 
-POSIX shell:
+![EDWall Handover walkthrough: register, equipment passport, readiness scoring, Russian locale, dark theme and E21 customer form](docs/images/demo-walkthrough.gif)
 
-```sh
-PYTHONPATH=src python -B -m pytest -q src/tests
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/images/handover-light.png" alt="EDWall Handover Portable in light Atlas theme" width="100%">
+      <br><sub><b>Register &amp; Passport (Light Atlas)</b> — readiness metrics &amp; linked provenance</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/images/handover-dark.png" alt="EDWall Handover Portable in dark Atlas theme" width="100%">
+      <br><sub><b>Register &amp; Passport (Dark Atlas)</b> — full data parity &amp; keyboard focus</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/images/handover-ru.png" alt="EDWall Handover Russian interface" width="100%">
+      <br><sub><b>Русский интерфейс</b> — EN/RU switching &amp; printable light passport sheet</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/images/handover-e21-light.png" alt="Authenticated E21 customer acceptance form in Atlas light theme" width="100%">
+      <br><sub><b>E21 Customer Acceptance Form</b> — strict CSP (no JS), Atlas light/dark &amp; EN/RU</sub>
+    </td>
+  </tr>
+</table>
+
+<details>
+  <summary>View E21 customer acceptance form in Dark Atlas theme</summary>
+  <img src="docs/images/handover-e21-dark.png" alt="E21 customer acceptance form in dark Atlas theme" width="100%">
+</details>
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    E04["Standard\nE04 Profile"] --> HO["EDWall Handover\nRegister · Passports · Readiness"]
+    E16["Audit\nE16 Approved Facts"] --> HO
+    E17["3D\nE17 Verified Bindings"] --> HO
+    HO -->|"E20 archive +\nSHA-256 manifest"| CUST["Recipient\nE21 Browser Form"]
+    CUST -->|"E21 decision &\ncomments"| HO
+    HO -->|"E30 separate delivery\n& acceptance status"| HUB["EDWall Hub"]
 ```
 
-PowerShell:
+---
+
+## Key Features
+
+- **Five-metric completeness engine** — data, documents, relations, 3D bindings, and critical issues with explicit denominators and blockers (never hides missing items behind an average percentage).
+- **Immutable decision history** — full, partial, or conditional acceptance with expiring exceptions, authors, and policy pins.
+- **Registered E20 / E21 / E30 delivery** — authenticated receiver & browser customer form rendered in **Atlas** with strict CSP (`default-src 'none'; style-src 'unsafe-inline'; form-action 'self'`).
+- **Safe DOM rendering** — pure DOM builders (`replaceChildren`, `textContent`) with **0 `.innerHTML =` calls** in Portable JS.
+- **Zero runtime dependencies** — Python standard library + self-contained offline HTML with print stylesheet (`@media print`).
+
+---
+
+## Quickstart
+
+**Requirements:** Python ≥ 3.10 (verified on 3.14). Runtime has **no external Python dependencies**.
 
 ```powershell
-$env:PYTHONPATH = 'src'
+# Run full test suite (70 tests) & repository metadata check
+$env:PYTHONPATH = "src"
 python -B -m pytest -q src/tests
+python -B scripts/check_repository.py
+
+# Build a fresh standalone Portable HTML prototype
+python -B -m handover.build_prototype --output .local/handover-portable.html
+
+# Regenerate reproducible LF-canonical SBOM (153 files)
+python -B scripts/generate_sbom.py
 ```
 
-Expected: 58 passed. A network-independent clean-clone build/CI run of the same suite is documented in the EW-08/F-01 evidence (outside this repository).
+---
 
-## Portable build
+## Repository Layout
 
-Build the single-file Portable register on a local machine:
+- `src/handover/` — register assembly, intake validation, readiness, decisions, WSGI Server, E20/E21/E30 delivery, cookie auth, and Portable builder
+- `src/tests/` — `70` pytest tests including EW-08 security regressions, SBOM cross-EOL reproducibility, and E20/E21/E30 delivery flows
+- `fixtures/` — synthetic training fixtures and CT-3 Server rehearsal packets
+- `scripts/` — `check_repository.py`, `generate_sbom.py`, `fuzz_handover.py`
+- `docs/` — threat model, claims matrix, registered-receive protocol, screenshots & walkthrough GIF
+- `.github/` — SHA-pinned read-only CI (`ci.yml`), `dependabot.yml`, `CODEOWNERS`, issue/PR templates
+- [`SBOM.json`](SBOM.json) · [`LICENSES.md`](LICENSES.md) · [`RELEASE-NOTES.md`](RELEASE-NOTES.md) · [`SECURITY.md`](SECURITY.md) · [`CHANGELOG.md`](CHANGELOG.md)
 
-```sh
-PYTHONPATH=src python -B -m handover.build_prototype --output build/Handover.html
-```
+> Synthetic training data only. Preserved `legacy/impact-1.2` import and `LEGACY-MAP.json` are tracked read-only for historical regression reproducibility (see [NOTICE](NOTICE)).
 
-Open the HTML directly in a browser. It contains only synthetic demo data (HO-SYN-01). The current UI includes EN/RU and light/dark themes, register search, passport, an internal global navigation (Register / Issuance readiness / Passport), and an issuance-readiness preview derived from the embedded demo positions. That preview is not an approved profile assessment.
+---
 
-## Server rehearsal
+<a id="russian"></a>
 
-From this repository root:
+## Русский
 
-```sh
-PYTHONPATH=src python -B -m handover.server_local serve --data-dir local-state --principal reviewer
-```
+**EDWall · Handover** формирует чистые реестры, паспорта оборудования, расчёт комплектности по профилю **E04**, воспроизводимые комплекты выдачи **E20** и регистрирует решения заказчика (**E21 / E30**) на основе согласованных данных Audit (**E16**) и подтверждённых связей 3D (**E17**).
 
-The listener is IPv4 loopback only (`127.0.0.1`, OS-assigned port printed in the startup JSON). The pinned `--principal` is a training identity, not authentication. For local cookie sessions:
-
-```sh
-PYTHONPATH=src python -B -m handover.server_local auth-add --auth-db auth.sqlite --username reviewer --password 'at-least-8-chars' --role reviewer
-PYTHONPATH=src python -B -m handover.server_local serve --data-dir local-state --auth-db auth.sqlite
-```
-
-Open `/login` (EN/RU, light/dark) and use the account. `/collab` and the decision-entry form support EN/RU and explicit Auto/Light/Dark themes; `prefers-color-scheme` is followed in Auto. All runtime state stays in the selected data directory.
-
-## Functions
-
-- Register/passport rendering from synthetic snapshot data; EN/RU, light/dark, compact narrow layout.
-- Decision evaluation, immutable history, optional `expectedGeneration` compare-and-set, append-only withdrawal and effective history.
-- Collaboration workspace: attachments, background jobs, totals, search, export/import.
-- Optional local cookie auth with PBKDF2-HMAC-SHA256 passwords, hashed session tokens, HttpOnly SameSite=Lax cookie, capability ACL (read, decide, approve-exception, withdraw, admin) and live grant/revoke.
-- Offline build scripts: `handover.build_prototype`, `handover.build_server_bundle`, `handover.build_pair`.
-- Optional bundled synthetic CT-3 rehearsal with `--ct3-rehearsal`.
-- Optional authenticated [registered receiver](docs/REGISTERED-RECEIVE.md) for pinned synthetic E04, E16 and E17 packages. Enable it with `--receive-policy` and `--auth-db`.
-- Synthetic E20 issue, archive download, and E21 response through the same Server with `--delivery-plan`. Register the exact ZIP, completeness assessment, and the three active source publications.
-
-## Limits and non-claims
-
-- Training-structural only: no publication, product acceptance, real import/receive, housing data or production deployment.
-- Local authentication is not SSO; no CSRF token beyond the SameSite cookie policy; admin capability has no endpoints. The dispatcher module is not wired to the Server HTTP/UI.
-- The profile is a draft; no real E16 publication is claimed. Issue/readiness counts in the Portable demo are derived from the embedded demo positions, not from an approved project profile.
-- No physical phone or WCAG certification claim. EW-08 evidence: 12-state ARIA/role/keyboard audit with raw snapshots; Windows UIA tree; Narrator Speech Recap confirmed announcements for Theme, Search and Export controls (targeted, not a full screen-reader journey); computed contrast matrix 108 measurements, 0 threshold failures, min text 5.21:1 and min focus 5.17:1. Residuals: Server has no custom hover styling, no disabled controls present; axe-core unavailable locally. A4 print is not re-claimed by this candidate note.
-- Update/rollback evidence is EW-05 lineage 0.3→0.4; no fresh 0.6→0.5 rollback is claimed.
-- Accepted EW-06 evidence and delivered archives are not tracked in this candidate. The frozen legacy import is tracked unchanged only for historical regression tests (not relicensed; see NOTICE). Do not use the product with real working data.
-
-## License
-
-Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). The chosen license aligns this repository with the EDWall Standard project; confirm ownership and licensing with the project lead before any external publication.
+- **Нулевые runtime-зависимости:** только стандартная библиотека Python и автономный HTML (0 вызовов `.innerHTML =`, строгий CSP).
+- **Форма приёмки заказчика E21:** оформлена в дизайн-системе «Атлас» (светлая/тёмная темы, EN/RU, печать, skip-link) без JavaScript.
+- **Проверка:** `PYTHONPATH=src python -B -m pytest -q src/tests` (`70 passed`) и `python -B scripts/check_repository.py`.
+- **Лицензия:** [Apache License 2.0](LICENSE) · [NOTICE](NOTICE) · [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](CONTRIBUTING.md).
