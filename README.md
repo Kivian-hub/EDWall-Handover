@@ -78,9 +78,9 @@ Open `/login` (EN/RU, light/dark) and use the account. `/collab` and the decisio
 - Training-structural only: no publication, product acceptance, real import/receive, housing data or production deployment.
 - Local authentication is not SSO; no CSRF token beyond the SameSite cookie policy; admin capability has no endpoints. The dispatcher module is not wired to the Server HTTP/UI.
 - The profile is a draft; no real E16 publication is claimed. Issue/readiness counts in the Portable demo are derived from the embedded demo positions, not from an approved project profile.
-- No physical phone or screen-reader/WCAG certification claim; browser/viewport evidence only. A4 print is not re-claimed by this candidate note.
+- No physical phone or screen-reader/WCAG certification claim. EW-07 evidence is browser/viewport plus keyboard-only Portable and Server smoke checks, and computed token-contrast checks (54/54 pairs >=4.5:1, min 5.21). axe-core was not available locally; a limited Narrator attempt was made but yielded no verified Handover-control transcript (not counted as a screen-reader pass). A4 print is not re-claimed by this candidate note.
 - Update/rollback evidence is EW-05 lineage 0.3→0.4; no fresh 0.6→0.5 rollback is claimed.
-- Legacy imports and accepted EW-06 evidence are not part of this tracked source candidate. Do not use the product with real working data.
+- Accepted EW-06 evidence and delivered archives are not tracked in this candidate. The frozen legacy import is tracked unchanged only for historical regression tests (not relicensed; see NOTICE). Do not use the product with real working data.
 
 ## License
 

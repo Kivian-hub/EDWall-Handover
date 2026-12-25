@@ -20,5 +20,5 @@ Source version line: **0.6.0-ew06-release**. EW-06 canonical archive: `EW06-Hand
 - Training-structural only: not publication, not product acceptance. Only synthetic data.
 - Local cookie auth is training-mode, not SSO; no CSRF token beyond SameSite; admin capability has no admin endpoint. Dispatcher is not wired to the Server HTTP/UI or real transport.
 - Profile draft; no real E16 publication; production receive is not implemented. Portable readiness counts are derived from demo snapshot positions, not an approved profile assessment.
-- No physical phone, screen-reader/WCAG certification or new A4 print claim. No real deployment/remote CI run. Hosted CI has not been executed; EW-07 CI reproducibility was run from a local clean archive with no network.
+- No physical phone, screen-reader/WCAG certification or new A4 print claim. EW-07 adds keyboard-only Portable/Server smoke and computed token-contrast checks (54/54 pairs >=4.5:1); axe-core unavailable locally; limited Narrator attempt did not verify a Handover-control transcript (not counted as PASS). No real deployment/remote CI run. Hosted CI has not been executed; EW-07 CI reproducibility was run from a local clean archive with no network.
 - Git remote operations (fetch/push/pull), publication, deployment and GitHub Actions dispatch were not performed.

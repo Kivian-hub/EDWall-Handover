@@ -4,7 +4,7 @@
   "serialNumber": "ew07-handover-local-sbom-1",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-25T06:53:45+00:00",
+    "timestamp": "2026-12-25T07:05:24+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
@@ -128,13 +128,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 5580,
-      "sha256": "47954cd413514a0756c961171e8c45d378d6fc9b7f0f1b00058a9f2a30036f22"
+      "bytes": 5972,
+      "sha256": "cf5eec30a0d7b9f79a70fbdb961097f154dc3854ac7c802171d7504023d5bf80"
     },
     {
       "path": "RELEASE-NOTES.md",
-      "bytes": 2263,
-      "sha256": "ad1e5c5ecae4cccfb04d982f41e33fbab50e77d88460e7e022d8af9d28297a6b"
+      "bytes": 2491,
+      "sha256": "23434353d6900be5c3bbd44d071fd738fb65efc9c078b0fdc70b274134ad208c"
     },
     {
       "path": "SECURITY.md",
@@ -143,8 +143,8 @@
     },
     {
       "path": "docs/CLAIMS-MATRIX-HANDOVER.md",
-      "bytes": 3191,
-      "sha256": "b0d96a8f46b287491de60c01ca7a9e7ea51277f27fae4df4177f50bf7cdb8414"
+      "bytes": 5059,
+      "sha256": "5e68e357578c85c9300f432542fd7942e8694c0986adc5109acf4486ff97153f"
     },
     {
       "path": "docs/THREAT-MODEL-HANDOVER.md",
