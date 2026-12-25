@@ -1,0 +1,185 @@
+{
+  "kind": "baseline",
+  "meta": {
+    "asOf": "2026-01-01T00:00:00Z",
+    "engine": "1.0.0",
+    "profile": "PS-01",
+    "scope": "station",
+    "mode": "full",
+    "snapshot": null
+  },
+  "edges": [
+    {
+      "id": "e1",
+      "src": "EQ-02",
+      "dst": "L-101",
+      "relation": "reflected_in",
+      "state": "confirmed",
+      "fields": [
+        "power"
+      ],
+      "evidence": "dependencies.csv#A2",
+      "start": "2026-01-01T00:00:00Z",
+      "end": "2026-01-15T00:00:00Z"
+    },
+    {
+      "id": "e2",
+      "src": "L-101",
+      "dst": "LOAD-01",
+      "relation": "row_of",
+      "state": "confirmed",
+      "fields": [
+        "power"
+      ],
+      "evidence": "dependencies.csv#A3",
+      "start": "2026-01-01T00:00:00Z",
+      "end": "2026-01-15T00:00:00Z"
+    },
+    {
+      "id": "e3",
+      "src": "LOAD-01",
+      "dst": "WP-01",
+      "relation": "required_for",
+      "state": "confirmed",
+      "fields": [
+        "power"
+      ],
+      "evidence": "dependencies.csv#A4",
+      "start": "2026-01-01T00:00:00Z",
+      "end": "2026-01-15T00:00:00Z"
+    },
+    {
+      "id": "e4",
+      "src": "EQ-02",
+      "dst": "EQ-01",
+      "relation": "drives",
+      "state": "confirmed",
+      "fields": [
+        "power"
+      ],
+      "evidence": "dependencies.csv#A5",
+      "start": "2026-01-01T00:00:00Z",
+      "end": "2026-01-15T00:00:00Z"
+    },
+    {
+      "id": "e5",
+      "src": "EQ-01",
+      "dst": "WP-01",
+      "relation": "required_for",
+      "state": "confirmed",
+      "fields": [
+        "power"
+      ],
+      "evidence": "dependencies.csv#A6",
+      "start": "2026-01-01T00:00:00Z",
+      "end": "2026-01-15T00:00:00Z"
+    },
+    {
+      "id": "e6",
+      "src": "EQ-02",
+      "dst": "EQ-03",
+      "relation": "drives",
+      "state": "candidate",
+      "fields": [
+        "power"
+      ],
+      "evidence": "dependencies.csv#A7",
+      "start": "2026-01-01T00:00:00Z",
+      "end": "2026-01-15T00:00:00Z"
+    }
+  ],
+  "conditions": [
+    {
+      "id": "WP-01-materials",
+      "work": "WP-01",
+      "key": "materials",
+      "required": true,
+      "value": "yes",
+      "plan": "2026-01-02T00:00:00Z",
+      "evidence": "ready.csv#C2"
+    },
+    {
+      "id": "WP-01-predecessors",
+      "work": "WP-01",
+      "key": "predecessors",
+      "required": true,
+      "value": "yes",
+      "plan": "2026-01-02T00:00:00Z",
+      "evidence": "ready.csv#D2"
+    },
+    {
+      "id": "WP-01-document",
+      "work": "WP-01",
+      "key": "document",
+      "required": true,
+      "value": "yes",
+      "plan": "2026-01-02T00:00:00Z",
+      "evidence": "ready.csv#E2"
+    },
+    {
+      "id": "WP-02-materials",
+      "work": "WP-02",
+      "key": "materials",
+      "required": true,
+      "value": "yes",
+      "plan": "2026-01-02T00:00:00Z",
+      "evidence": "ready.csv#C3"
+    },
+    {
+      "id": "WP-02-predecessors",
+      "work": "WP-02",
+      "key": "predecessors",
+      "required": true,
+      "value": "yes",
+      "plan": "2026-01-02T00:00:00Z",
+      "evidence": "ready.csv#D3"
+    },
+    {
+      "id": "WP-02-document",
+      "work": "WP-02",
+      "key": "document",
+      "required": true,
+      "value": "unknown",
+      "plan": "2026-01-02T00:00:00Z",
+      "evidence": "ready.csv#E3"
+    },
+    {
+      "id": "WP-03-materials",
+      "work": "WP-03",
+      "key": "materials",
+      "required": true,
+      "value": "yes",
+      "plan": "2026-01-02T00:00:00Z",
+      "evidence": "ready.csv#C4"
+    },
+    {
+      "id": "WP-03-predecessors",
+      "work": "WP-03",
+      "key": "predecessors",
+      "required": true,
+      "value": "yes",
+      "plan": "2026-01-02T00:00:00Z",
+      "evidence": "ready.csv#D4"
+    },
+    {
+      "id": "WP-03-document",
+      "work": "WP-03",
+      "key": "document",
+      "required": true,
+      "value": "yes",
+      "plan": "2026-01-02T00:00:00Z",
+      "evidence": "ready.csv#E4"
+    },
+    {
+      "id": "valid",
+      "work": "WP-01",
+      "key": "holding",
+      "required": true,
+      "value": "no",
+      "plan": "2026-01-02T00:00:00Z",
+      "evidence": "pump-EQ-01-power"
+    }
+  ],
+  "decisions": [],
+  "attributes": []
+}

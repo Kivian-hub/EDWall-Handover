@@ -1,0 +1,351 @@
+{
+  "source": "Tectum Impact 1.2",
+  "scope": "Handover",
+  "files": [
+    {
+      "path": "Tectum-Impact-1.2/04-DECISIONS.md",
+      "bytes": 16557,
+      "sha256": "fe917a14517daeac3494b63f83ae6a5b2ec411d4f6aeb21c8b7d1bc89164e58e"
+    },
+    {
+      "path": "Tectum-Impact-1.2/08-LOGIC.md",
+      "bytes": 56323,
+      "sha256": "8e857571b738a9f86c370040206737574f2e0fc1e584f3549e36e4ade1286dc3"
+    },
+    {
+      "path": "Tectum-Impact-1.2/10-UI.md",
+      "bytes": 16530,
+      "sha256": "7b62a1d0de8392441737aab9966862cdb405e9f7fe1e7c9008b15d7a92ab640d"
+    },
+    {
+      "path": "Tectum-Impact-1.2/11-ACCEPTANCE.md",
+      "bytes": 15908,
+      "sha256": "9d223a2443aa02f4dc0e7bc021292c57b2490f8e127134caefabd8ffc275a2ed"
+    },
+    {
+      "path": "Tectum-Impact-1.2/TRACE.md",
+      "bytes": 5495,
+      "sha256": "39e9cd7671b3e75e941c3cb3ebb185af553cec4129a40bea195fc5ed9ad86f8e"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/manifest.schema.json",
+      "bytes": 3817,
+      "sha256": "17d4dd56573b66e3b30c4577d75fd96d0e84387d66c0c878c6e380c54ad8c667"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/profiles.json",
+      "bytes": 19951,
+      "sha256": "fbcf7bfe51ee8f2c3029323b2a670313eac620ffca1966d6324ca154ba3b45db"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/schemas/baseline.schema.json",
+      "bytes": 6201,
+      "sha256": "0ed4dc70bb9123094851cdb87b1fede81c2e00ced250de8b2653f59f58e04e2c"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/schemas/delivery.schema.json",
+      "bytes": 6186,
+      "sha256": "21db25babb298cf2072350881213ab95c2ee4071fa42cf3d125cfaa10cfb3d76"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/schemas/findings.schema.json",
+      "bytes": 5253,
+      "sha256": "d75afbad47d39cbe9fc43ab4020b6b36c1cb3185e582c1db888aa141b3e7dc90"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/schemas/impact.schema.json",
+      "bytes": 7359,
+      "sha256": "4178f2e3031df646da3c2be218e9ee4c8e4091e770b833d6762734ceaf345258"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/schemas/links.schema.json",
+      "bytes": 5358,
+      "sha256": "c35bd88db01acc5b0755da66d6aa5786310e60003d1df4395d2f551a3e30cdf2"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/schemas/readiness.schema.json",
+      "bytes": 5461,
+      "sha256": "2365d36213991879701e766370503c5970f549c8d617dea1d8ce5fcf87b0719a"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/schemas/reconciliation.schema.json",
+      "bytes": 5987,
+      "sha256": "4805aa514f593f19254ac091a02f42186fad94d36a9f27cf31d1df7d645b5f6d"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/schemas/standard.schema.json",
+      "bytes": 4811,
+      "sha256": "d825448b6de131f8cd9d4bd3c24dfe08a4bf75af453d52021f6cd1a623b3b435"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/baseline-R1/data/dependencies.csv",
+      "bytes": 226,
+      "sha256": "7e8512bca6146fdfe86d33d55d69d9cf6ce7e8c4059721cbeb7c33c7b423347d"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/baseline-R1/data/payload.json",
+      "bytes": 4137,
+      "sha256": "eaf1c1cc5c83f5e7f3151e9999babae497ca4ed83efb4beb68b71ea9b65e4a4c"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/baseline-R1/data/ready.csv",
+      "bytes": 135,
+      "sha256": "655ba770e7f9eeff2a1c5f5dd9ca1da88ae4508858a83634951df78329f41677"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/baseline-R1/manifest.json",
+      "bytes": 1955,
+      "sha256": "f86794a0f38b52003835a7fbaf65e0fe27f82369a2b82dee1c3d157e2d927f5c"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/baseline-R2/data/dependencies.csv",
+      "bytes": 226,
+      "sha256": "7e8512bca6146fdfe86d33d55d69d9cf6ce7e8c4059721cbeb7c33c7b423347d"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/baseline-R2/data/payload.json",
+      "bytes": 4137,
+      "sha256": "fa23dc9fe948e37e63dab28af4e86bf8ca0d96426610681ef6d31ab2d60ddd39"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/baseline-R2/data/ready.csv",
+      "bytes": 135,
+      "sha256": "655ba770e7f9eeff2a1c5f5dd9ca1da88ae4508858a83634951df78329f41677"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/baseline-R2/manifest.json",
+      "bytes": 1955,
+      "sha256": "38766647447c261ba8007df31290f7d0559a2ca3a9c1a1d9e02b436af1b906c1"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/delivery-R1/data/assignments.csv",
+      "bytes": 108,
+      "sha256": "81007eeb968363246044716ede5426afe84a5ac540aebf8e4c0c86be769388d3"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/delivery-R1/data/equipment.csv",
+      "bytes": 120,
+      "sha256": "f2a21265b30d5436652cfdbc4dd4c8bfa9c5fa145f11961e1b941eaafed78cca"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/delivery-R1/data/loads.csv",
+      "bytes": 66,
+      "sha256": "feb5f4fd5aefbcc3977ce2290029b4ff43e9c0c6d464dfd01259cc67da865860"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/delivery-R1/data/payload.json",
+      "bytes": 14399,
+      "sha256": "fddb93e97e8c7266b8cc81cfe2bde276f70c42b81ebbab28ce91571c3639a114"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/delivery-R1/data/work.csv",
+      "bytes": 78,
+      "sha256": "50940aae73b4a4b514d8882cb10cdbfa3609081cc479e811375c7e34b7b9743b"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/delivery-R1/manifest.json",
+      "bytes": 1133,
+      "sha256": "d74a3e4af9dd087b51250c70f2ac4153affcc0b5080824634d52fd68beef3c5c"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/delivery-R2/data/assignments.csv",
+      "bytes": 108,
+      "sha256": "61087ef778a01164ed48ee575f6834dda96a20b92be5dfbdc2dbbe05f01b3753"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/delivery-R2/data/equipment.csv",
+      "bytes": 101,
+      "sha256": "5d0b1a39ca1439aaa9c04e4c4af2f0f3a03d397448b75256ed1e85b7f89ed36b"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/delivery-R2/data/loads.csv",
+      "bytes": 66,
+      "sha256": "feb5f4fd5aefbcc3977ce2290029b4ff43e9c0c6d464dfd01259cc67da865860"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/delivery-R2/data/payload.json",
+      "bytes": 13163,
+      "sha256": "e503df4601a2fbcd1a8853824cd3ee184aac3be05255e926ec25d097adfad5bb"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/delivery-R2/data/work.csv",
+      "bytes": 78,
+      "sha256": "50940aae73b4a4b514d8882cb10cdbfa3609081cc479e811375c7e34b7b9743b"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/delivery-R2/manifest.json",
+      "bytes": 1133,
+      "sha256": "d954b70a0406f1da122395d7edb82956cb71cac2a042c633e27fb397e06b7471"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/findings-R1/data/payload.json",
+      "bytes": 820,
+      "sha256": "d5ab19ea2ab7befb8aa978ebe17500aaab6615401b29c0a0bbd9fd08c83a5475"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/findings-R1/manifest.json",
+      "bytes": 1215,
+      "sha256": "046c8ae80ac157d97127a8278406aec31c9e863fe1ae43d4b253595401aaca93"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/findings-R2/data/payload.json",
+      "bytes": 1157,
+      "sha256": "d3cfaf684a89496fc0416c340a8c3080162650a2f2fc7a62e1e88dc3bd211a6d"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/findings-R2/manifest.json",
+      "bytes": 1438,
+      "sha256": "d4eaadf23156e8b2ec93ba29d2de496443b247f3c622d5c2acb06c240b49e980"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/links-R1/data/model-index.csv",
+      "bytes": 75,
+      "sha256": "7ca1118ddcbe02b45784724f0ead1390e22d6fd040395feb49e8185ff7900b5d"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/links-R1/data/payload.json",
+      "bytes": 1048,
+      "sha256": "53364cf29fdabf013f8a92918b29cecc3617ba14902b6ca0e75773bc2aab1838"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/links-R1/manifest.json",
+      "bytes": 902,
+      "sha256": "822413c7959a37904d50d4dd125c8c519a6c1eb17c40d68f2013d34abedc63fc"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/links-R2/data/model-index.csv",
+      "bytes": 75,
+      "sha256": "7ca1118ddcbe02b45784724f0ead1390e22d6fd040395feb49e8185ff7900b5d"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/links-R2/data/payload.json",
+      "bytes": 1045,
+      "sha256": "d1a11c839760f564dfabd1e3e481042d244fd1efb6db36fd24944ef3e341714e"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/links-R2/manifest.json",
+      "bytes": 902,
+      "sha256": "b3310a342c3decbf3e1905fadfafbaa2e308bf19d7723a057c17649a49826b8b"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/reconciliation-R1/data/payload.json",
+      "bytes": 1575,
+      "sha256": "a9d80d114bfabd8bb4f20aa7b774bc969be550e14c6e20ca9258d6055e3de830"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/reconciliation-R1/manifest.json",
+      "bytes": 766,
+      "sha256": "f0394a0e9fad90b92a61aee4af66166649afa89025ad3d224dbcdb09455ceba8"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/reconciliation-R2/data/payload.json",
+      "bytes": 1583,
+      "sha256": "1606d0110b854d7624949400a0d842c32906cb38a93f3448f5ad79b3743a2197"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/reconciliation-R2/manifest.json",
+      "bytes": 766,
+      "sha256": "bd8779925f549af4cab194be1c49be61b19b7c161414afca0f4deef63af38b0a"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/standard-STD-1/data/payload.json",
+      "bytes": 660,
+      "sha256": "a793b6b40bca7726e0d07dad7bf95a6db4c9b2a93a8540cdf1e7e67b02d3f60f"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/standard-STD-1/data/standard.json",
+      "bytes": 416,
+      "sha256": "05e9b27ccc8a6498fd3fc5abd43f33fbc3797b9640e6fda6a4dcca749cca38b1"
+    },
+    {
+      "path": "Tectum-Impact-1.2/contracts/wire/standard-STD-1/manifest.json",
+      "bytes": 687,
+      "sha256": "497607d6f50cc12b24da14619935f98720c580c7eacfd7d27d6bc66283da6bfa"
+    },
+    {
+      "path": "Tectum-Impact-1.2/plan/cards/H03.md",
+      "bytes": 4071,
+      "sha256": "ad6e513cc03466fb435a1302e44f6a8cc0b17683c4a1427ee40bac0686ec0f34"
+    },
+    {
+      "path": "Tectum-Impact-1.2/plan/cards/I04.md",
+      "bytes": 4074,
+      "sha256": "0b1ef1f2b469aa6a0f1eec0f4a8b033c6e4092c4ab1997ba88363ee902b68280"
+    },
+    {
+      "path": "Tectum-Impact-1.2/plan/cards/Q01.md",
+      "bytes": 3972,
+      "sha256": "c499bf37cd68bdc42e5a35995d0b73403789cae5c2af2ae23c7e6399b9289fcc"
+    },
+    {
+      "path": "Tectum-Impact-1.2/plan/cards/Q02.md",
+      "bytes": 3882,
+      "sha256": "5924c4a1061cd9c0787d8bad1c827103a253cf13424b1c5d48c6c5b60e5fa081"
+    },
+    {
+      "path": "Tectum-Impact-1.2/sample/README.md",
+      "bytes": 3832,
+      "sha256": "75b5552e86159246ec768b642acf5b0a90d2e3f232a51ad629a170adadb6bede"
+    },
+    {
+      "path": "Tectum-Impact-1.2/sample/inputs/R1/assignments.csv",
+      "bytes": 108,
+      "sha256": "81007eeb968363246044716ede5426afe84a5ac540aebf8e4c0c86be769388d3"
+    },
+    {
+      "path": "Tectum-Impact-1.2/sample/inputs/R1/equipment.csv",
+      "bytes": 120,
+      "sha256": "f2a21265b30d5436652cfdbc4dd4c8bfa9c5fa145f11961e1b941eaafed78cca"
+    },
+    {
+      "path": "Tectum-Impact-1.2/sample/inputs/R1/loads.csv",
+      "bytes": 66,
+      "sha256": "feb5f4fd5aefbcc3977ce2290029b4ff43e9c0c6d464dfd01259cc67da865860"
+    },
+    {
+      "path": "Tectum-Impact-1.2/sample/inputs/R2/assignments.csv",
+      "bytes": 108,
+      "sha256": "61087ef778a01164ed48ee575f6834dda96a20b92be5dfbdc2dbbe05f01b3753"
+    },
+    {
+      "path": "Tectum-Impact-1.2/sample/inputs/R2/equipment.csv",
+      "bytes": 101,
+      "sha256": "5d0b1a39ca1439aaa9c04e4c4af2f0f3a03d397448b75256ed1e85b7f89ed36b"
+    },
+    {
+      "path": "Tectum-Impact-1.2/sample/inputs/R2/loads.csv",
+      "bytes": 66,
+      "sha256": "feb5f4fd5aefbcc3977ce2290029b4ff43e9c0c6d464dfd01259cc67da865860"
+    },
+    {
+      "path": "Tectum-Impact-1.2/sample/inputs/dependencies.csv",
+      "bytes": 226,
+      "sha256": "7e8512bca6146fdfe86d33d55d69d9cf6ce7e8c4059721cbeb7c33c7b423347d"
+    },
+    {
+      "path": "Tectum-Impact-1.2/sample/inputs/manifest.json",
+      "bytes": 1019,
+      "sha256": "f0008b4f015260900aab80ae7968c9c96d2e46853522bcac5c7463d7e688d77d"
+    },
+    {
+      "path": "Tectum-Impact-1.2/sample/inputs/model-index.csv",
+      "bytes": 75,
+      "sha256": "7ca1118ddcbe02b45784724f0ead1390e22d6fd040395feb49e8185ff7900b5d"
+    },
+    {
+      "path": "Tectum-Impact-1.2/sample/inputs/ready.csv",
+      "bytes": 135,
+      "sha256": "655ba770e7f9eeff2a1c5f5dd9ca1da88ae4508858a83634951df78329f41677"
+    },
+    {
+      "path": "Tectum-Impact-1.2/sample/inputs/standard.json",
+      "bytes": 416,
+      "sha256": "05e9b27ccc8a6498fd3fc5abd43f33fbc3797b9640e6fda6a4dcca749cca38b1"
+    },
+    {
+      "path": "Tectum-Impact-1.2/sample/inputs/work.csv",
+      "bytes": 78,
+      "sha256": "50940aae73b4a4b514d8882cb10cdbfa3609081cc479e811375c7e34b7b9743b"
+    }
+  ]
+}

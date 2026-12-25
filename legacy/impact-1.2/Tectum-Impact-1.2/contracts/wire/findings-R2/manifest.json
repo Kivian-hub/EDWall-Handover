@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0.0",
+  "payloadVersion": "1.1.0",
+  "projectId": "PS-01",
+  "kind": "findings",
+  "packageId": "training-findings",
+  "revision": "R2",
+  "producer": {
+    "name": "tectum-handover",
+    "build": "demo-12"
+  },
+  "createdAt": "2026-01-01T00:00:00Z",
+  "inputs": [
+    {
+      "kind": "standard",
+      "projectId": "PS-01",
+      "packageId": "training-standard",
+      "revision": "STD-1",
+      "manifestSha256": "497607d6f50cc12b24da14619935f98720c580c7eacfd7d27d6bc66283da6bfa"
+    },
+    {
+      "kind": "delivery",
+      "projectId": "PS-01",
+      "packageId": "training-delivery",
+      "revision": "R2",
+      "manifestSha256": "d954b70a0406f1da122395d7edb82956cb71cac2a042c633e27fb397e06b7471"
+    },
+    {
+      "kind": "reconciliation",
+      "projectId": "PS-01",
+      "packageId": "training-reconciliation",
+      "revision": "R2",
+      "manifestSha256": "bd8779925f549af4cab194be1c49be61b19b7c161414afca0f4deef63af38b0a"
+    },
+    {
+      "kind": "findings",
+      "projectId": "PS-01",
+      "packageId": "training-findings",
+      "revision": "R1",
+      "manifestSha256": "046c8ae80ac157d97127a8278406aec31c9e863fe1ae43d4b253595401aaca93"
+    }
+  ],
+  "files": [
+    {
+      "path": "data/payload.json",
+      "bytes": 1157,
+      "sha256": "d3cfaf684a89496fc0416c340a8c3080162650a2f2fc7a62e1e88dc3bd211a6d"
+    }
+  ],
+  "completeness": "complete",
+  "limitations": [],
+  "synthetic": true
+}

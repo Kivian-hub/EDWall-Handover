@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "1.0.0",
+  "payloadVersion": "1.1.0",
+  "projectId": "PS-01",
+  "kind": "baseline",
+  "packageId": "training-baseline",
+  "revision": "R1",
+  "producer": {
+    "name": "tectum-impact",
+    "build": "demo-12"
+  },
+  "createdAt": "2026-01-01T00:00:00Z",
+  "inputs": [
+    {
+      "kind": "standard",
+      "projectId": "PS-01",
+      "packageId": "training-standard",
+      "revision": "STD-1",
+      "manifestSha256": "497607d6f50cc12b24da14619935f98720c580c7eacfd7d27d6bc66283da6bfa"
+    },
+    {
+      "kind": "delivery",
+      "projectId": "PS-01",
+      "packageId": "training-delivery",
+      "revision": "R1",
+      "manifestSha256": "d74a3e4af9dd087b51250c70f2ac4153affcc0b5080824634d52fd68beef3c5c"
+    },
+    {
+      "kind": "reconciliation",
+      "projectId": "PS-01",
+      "packageId": "training-reconciliation",
+      "revision": "R1",
+      "manifestSha256": "f0394a0e9fad90b92a61aee4af66166649afa89025ad3d224dbcdb09455ceba8"
+    },
+    {
+      "kind": "links",
+      "projectId": "PS-01",
+      "packageId": "training-links",
+      "revision": "R1",
+      "manifestSha256": "822413c7959a37904d50d4dd125c8c519a6c1eb17c40d68f2013d34abedc63fc"
+    },
+    {
+      "kind": "findings",
+      "projectId": "PS-01",
+      "packageId": "training-findings",
+      "revision": "R1",
+      "manifestSha256": "046c8ae80ac157d97127a8278406aec31c9e863fe1ae43d4b253595401aaca93"
+    }
+  ],
+  "files": [
+    {
+      "path": "data/dependencies.csv",
+      "bytes": 226,
+      "sha256": "7e8512bca6146fdfe86d33d55d69d9cf6ce7e8c4059721cbeb7c33c7b423347d"
+    },
+    {
+      "path": "data/payload.json",
+      "bytes": 4137,
+      "sha256": "eaf1c1cc5c83f5e7f3151e9999babae497ca4ed83efb4beb68b71ea9b65e4a4c"
+    },
+    {
+      "path": "data/ready.csv",
+      "bytes": 135,
+      "sha256": "655ba770e7f9eeff2a1c5f5dd9ca1da88ae4508858a83634951df78329f41677"
+    }
+  ],
+  "completeness": "complete",
+  "limitations": [],
+  "synthetic": true
+}

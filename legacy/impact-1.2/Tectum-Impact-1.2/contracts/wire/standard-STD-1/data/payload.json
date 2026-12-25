@@ -1,0 +1,35 @@
+{
+  "kind": "standard",
+  "meta": {
+    "asOf": "2026-01-01T00:00:00Z",
+    "engine": "1.0.0",
+    "profile": "PS-01",
+    "scope": "station",
+    "mode": "full",
+    "snapshot": null
+  },
+  "rules": [
+    {
+      "id": "pump",
+      "target": "pump",
+      "field": "power",
+      "relation": "gt",
+      "argument": "0",
+      "unit": "kW",
+      "severity": "block",
+      "supported": true
+    },
+    {
+      "id": "load",
+      "target": "loads",
+      "field": "power",
+      "relation": "equalMotor",
+      "argument": "motor_id",
+      "unit": "kW",
+      "severity": "block",
+      "supported": true
+    }
+  ],
+  "decisions": [],
+  "attributes": []
+}

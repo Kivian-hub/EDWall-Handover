@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0.0",
+  "payloadVersion": "1.1.0",
+  "projectId": "PS-01",
+  "kind": "links",
+  "packageId": "training-links",
+  "revision": "R1",
+  "producer": {
+    "name": "tectum-portal",
+    "build": "demo-12"
+  },
+  "createdAt": "2026-01-01T00:00:00Z",
+  "inputs": [
+    {
+      "kind": "delivery",
+      "projectId": "PS-01",
+      "packageId": "training-delivery",
+      "revision": "R1",
+      "manifestSha256": "d74a3e4af9dd087b51250c70f2ac4153affcc0b5080824634d52fd68beef3c5c"
+    }
+  ],
+  "files": [
+    {
+      "path": "data/model-index.csv",
+      "bytes": 75,
+      "sha256": "7ca1118ddcbe02b45784724f0ead1390e22d6fd040395feb49e8185ff7900b5d"
+    },
+    {
+      "path": "data/payload.json",
+      "bytes": 1048,
+      "sha256": "53364cf29fdabf013f8a92918b29cecc3617ba14902b6ca0e75773bc2aab1838"
+    }
+  ],
+  "completeness": "complete",
+  "limitations": [],
+  "synthetic": true
+}

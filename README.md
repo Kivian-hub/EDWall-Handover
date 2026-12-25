@@ -12,7 +12,7 @@ Local training-structural source candidate for the EDWall Handover workspace: en
 - `.github/workflows/ci.yml` — read-only test CI definition with no publishing or deployment steps.
 - [CHANGELOG.md](CHANGELOG.md), [RELEASE-NOTES.md](RELEASE-NOTES.md), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), [NOTICE](NOTICE), [LICENSE](LICENSE).
 
-Local-only material is intentionally not in this repository: accepted EW-06 evidence is under `.local/` and delivered archives under `release/`; the frozen import in `legacy/` and internal planning files are also kept outside the tracked candidate. They remain available in the local workspace but are not redistributed by this Git history.
+Local-only material is intentionally not in this repository: accepted EW-06 evidence is under `.local/`, delivered archives under `release/`, and internal planning files. The frozen `legacy/impact-1.2` training import and `LEGACY-MAP.json` are tracked to keep the historical regression tests reproducible; they are not relicensed by this repository (see NOTICE).
 
 ## Requirements
 

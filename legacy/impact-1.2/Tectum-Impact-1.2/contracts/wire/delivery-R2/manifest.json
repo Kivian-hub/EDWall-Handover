@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "payloadVersion": "1.1.0",
+  "projectId": "PS-01",
+  "kind": "delivery",
+  "packageId": "training-delivery",
+  "revision": "R2",
+  "producer": {
+    "name": "tectum-handover",
+    "build": "demo-12"
+  },
+  "createdAt": "2026-01-01T00:00:00Z",
+  "inputs": [],
+  "files": [
+    {
+      "path": "data/assignments.csv",
+      "bytes": 108,
+      "sha256": "61087ef778a01164ed48ee575f6834dda96a20b92be5dfbdc2dbbe05f01b3753"
+    },
+    {
+      "path": "data/equipment.csv",
+      "bytes": 101,
+      "sha256": "5d0b1a39ca1439aaa9c04e4c4af2f0f3a03d397448b75256ed1e85b7f89ed36b"
+    },
+    {
+      "path": "data/loads.csv",
+      "bytes": 66,
+      "sha256": "feb5f4fd5aefbcc3977ce2290029b4ff43e9c0c6d464dfd01259cc67da865860"
+    },
+    {
+      "path": "data/payload.json",
+      "bytes": 13163,
+      "sha256": "e503df4601a2fbcd1a8853824cd3ee184aac3be05255e926ec25d097adfad5bb"
+    },
+    {
+      "path": "data/work.csv",
+      "bytes": 78,
+      "sha256": "50940aae73b4a4b514d8882cb10cdbfa3609081cc479e811375c7e34b7b9743b"
+    }
+  ],
+  "completeness": "complete",
+  "limitations": [],
+  "synthetic": true
+}

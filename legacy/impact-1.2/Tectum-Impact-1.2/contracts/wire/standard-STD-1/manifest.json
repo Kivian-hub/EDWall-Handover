@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "payloadVersion": "1.1.0",
+  "projectId": "PS-01",
+  "kind": "standard",
+  "packageId": "training-standard",
+  "revision": "STD-1",
+  "producer": {
+    "name": "tectum-standard",
+    "build": "demo-12"
+  },
+  "createdAt": "2026-01-01T00:00:00Z",
+  "inputs": [],
+  "files": [
+    {
+      "path": "data/payload.json",
+      "bytes": 660,
+      "sha256": "a793b6b40bca7726e0d07dad7bf95a6db4c9b2a93a8540cdf1e7e67b02d3f60f"
+    },
+    {
+      "path": "data/standard.json",
+      "bytes": 416,
+      "sha256": "05e9b27ccc8a6498fd3fc5abd43f33fbc3797b9640e6fda6a4dcca749cca38b1"
+    }
+  ],
+  "completeness": "complete",
+  "limitations": [],
+  "synthetic": true
+}

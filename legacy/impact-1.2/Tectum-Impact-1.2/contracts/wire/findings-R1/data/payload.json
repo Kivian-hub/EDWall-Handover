@@ -1,0 +1,41 @@
+{
+  "kind": "findings",
+  "meta": {
+    "asOf": "2026-01-01T00:00:00Z",
+    "engine": "1.0.0",
+    "profile": "PS-01",
+    "scope": "station",
+    "mode": "full",
+    "snapshot": null
+  },
+  "cases": [
+    {
+      "id": "pump-EQ-01-power",
+      "subject": "EQ-01",
+      "field": "power",
+      "rule": "pump",
+      "state": "new",
+      "severity": "block",
+      "owner": "unassigned",
+      "due": "2026-01-02T00:00:00Z",
+      "evidence": [
+        "equipment.csv#D2"
+      ]
+    },
+    {
+      "id": "pump-EQ-04-power",
+      "subject": "EQ-04",
+      "field": "power",
+      "rule": "pump",
+      "state": "new",
+      "severity": "block",
+      "owner": "unassigned",
+      "due": "2026-01-02T00:00:00Z",
+      "evidence": [
+        "equipment.csv#D5"
+      ]
+    }
+  ],
+  "decisions": [],
+  "attributes": []
+}

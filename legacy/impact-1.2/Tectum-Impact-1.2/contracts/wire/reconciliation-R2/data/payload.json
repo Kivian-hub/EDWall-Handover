@@ -1,0 +1,85 @@
+{
+  "kind": "reconciliation",
+  "meta": {
+    "asOf": "2026-01-01T00:00:00Z",
+    "engine": "1.0.0",
+    "profile": "PS-01",
+    "scope": "station",
+    "mode": "full",
+    "snapshot": null
+  },
+  "contributions": [
+    {
+      "id": "W-01",
+      "source": "100",
+      "unit": "CU",
+      "matches": 1,
+      "joined": "100",
+      "distribution": "unique",
+      "locators": [
+        "work.csv#B2",
+        "assignments.csv#B2"
+      ]
+    },
+    {
+      "id": "W-02",
+      "source": "80",
+      "unit": "CU",
+      "matches": 1,
+      "joined": "80",
+      "distribution": "unique",
+      "locators": [
+        "work.csv#B3",
+        "assignments.csv#B3"
+      ]
+    },
+    {
+      "id": "W-03",
+      "source": "35",
+      "unit": "CU",
+      "matches": 2,
+      "joined": "70",
+      "distribution": "ambiguous",
+      "locators": [
+        "work.csv#B4",
+        "assignments.csv#B4",
+        "assignments.csv#B5"
+      ]
+    },
+    {
+      "id": "W-04",
+      "source": "35",
+      "unit": "CU",
+      "matches": 0,
+      "joined": "0",
+      "distribution": "unassigned",
+      "locators": [
+        "work.csv#B5"
+      ]
+    },
+    {
+      "id": "W-05",
+      "source": "73",
+      "unit": "CU",
+      "matches": 1,
+      "joined": "73",
+      "distribution": "unique",
+      "locators": [
+        "work.csv#B6",
+        "assignments.csv#B6"
+      ]
+    }
+  ],
+  "totals": [
+    {
+      "id": "CU",
+      "source": "323",
+      "joined": "323",
+      "assigned": "253",
+      "ambiguous": "35",
+      "unassigned": "35"
+    }
+  ],
+  "decisions": [],
+  "attributes": []
+}

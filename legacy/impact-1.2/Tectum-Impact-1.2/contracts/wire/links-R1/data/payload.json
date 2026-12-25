@@ -1,0 +1,51 @@
+{
+  "kind": "links",
+  "meta": {
+    "asOf": "2026-01-01T00:00:00Z",
+    "engine": "1.0.0",
+    "profile": "PS-01",
+    "scope": "station",
+    "mode": "full",
+    "snapshot": "index-R1"
+  },
+  "matches": [
+    {
+      "id": "match-G-01",
+      "subject": "EQ-01",
+      "object": "G-01",
+      "state": "confirmed",
+      "evidence": "model-index.csv#B2"
+    },
+    {
+      "id": "match-G-02",
+      "subject": "EQ-02",
+      "object": "G-02",
+      "state": "confirmed",
+      "evidence": "model-index.csv#B3"
+    },
+    {
+      "id": "match-G-03",
+      "subject": "EQ-03",
+      "object": "G-03",
+      "state": "candidate",
+      "evidence": "model-index.csv#B4"
+    },
+    {
+      "id": "match-G-04",
+      "subject": "EQ-03",
+      "object": "G-04",
+      "state": "candidate",
+      "evidence": "model-index.csv#B5"
+    },
+    {
+      "id": "match-G-05",
+      "subject": "EQ-04",
+      "object": "G-05",
+      "state": "confirmed",
+      "evidence": "model-index.csv#B6"
+    }
+  ],
+  "anchors": [],
+  "decisions": [],
+  "attributes": []
+}

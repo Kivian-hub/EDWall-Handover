@@ -13,3 +13,5 @@
 *.png binary
 fixtures/ho-1-pre/*.json text eol=lf
 fixtures/register-prototype/*.json text eol=lf
+legacy/** -text
+LEGACY-MAP.json -text

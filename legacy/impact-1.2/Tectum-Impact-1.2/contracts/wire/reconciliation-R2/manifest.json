@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "payloadVersion": "1.1.0",
+  "projectId": "PS-01",
+  "kind": "reconciliation",
+  "packageId": "training-reconciliation",
+  "revision": "R2",
+  "producer": {
+    "name": "tectum-audit",
+    "build": "demo-12"
+  },
+  "createdAt": "2026-01-01T00:00:00Z",
+  "inputs": [
+    {
+      "kind": "delivery",
+      "projectId": "PS-01",
+      "packageId": "training-delivery",
+      "revision": "R2",
+      "manifestSha256": "d954b70a0406f1da122395d7edb82956cb71cac2a042c633e27fb397e06b7471"
+    }
+  ],
+  "files": [
+    {
+      "path": "data/payload.json",
+      "bytes": 1583,
+      "sha256": "1606d0110b854d7624949400a0d842c32906cb38a93f3448f5ad79b3743a2197"
+    }
+  ],
+  "completeness": "complete",
+  "limitations": [],
+  "synthetic": true
+}
