@@ -8,6 +8,8 @@ Local training-structural source candidate for the EDWall Handover workspace: en
 
 - `src/handover/` — Python standard-library code for register assembly, intake validation, readiness, decisions, Server (WSGI), collaboration, withdrawal protocol, local cookie auth and build tooling.
 - `src/tests/` — pytest suite (51 tests in the prepared candidate).
+- `scripts/fuzz_handover.py`, `scripts/generate_sbom.py` — offline bounded parser fuzz and SBOM tools.
+- [SBOM.json](SBOM.json), [LICENSES.md](LICENSES.md), [docs/THREAT-MODEL-HANDOVER.md](docs/THREAT-MODEL-HANDOVER.md), [docs/CLAIMS-MATRIX-HANDOVER.md](docs/CLAIMS-MATRIX-HANDOVER.md) — local security/supply-chain and claims review notes.
 - `fixtures/` — synthetic training fixtures and the CT-3 Server rehearsal packets.
 - `.github/workflows/ci.yml` — read-only test CI definition with no publishing or deployment steps.
 - [CHANGELOG.md](CHANGELOG.md), [RELEASE-NOTES.md](RELEASE-NOTES.md), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), [NOTICE](NOTICE), [LICENSE](LICENSE).
@@ -16,7 +18,7 @@ Local-only material is intentionally not in this repository: accepted EW-06 evid
 
 ## Requirements
 
-Python >=3.10 (the candidate was verified on Python 3.14.7). Runtime has no external Python dependencies. Tests use pytest 9.1.1 locally; CI installs only pytest.
+Python >=3.10 (the candidate was verified on Python 3.14.7). Runtime has no external Python dependencies. Tests use pytest 9.1.1 locally (see requirements-dev.txt); CI installs only pytest.
 
 ## Verify
 

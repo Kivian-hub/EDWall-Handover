@@ -1,6 +1,6 @@
 # Security notes
 
-Handover is a local training-structural / synthetic workspace, not a production security certification.
+Handover is a local training-structural / synthetic workspace, not a production security certification. See [docs/THREAT-MODEL-HANDOVER.md](docs/THREAT-MODEL-HANDOVER.md) for the module threat model.
 
 ## Trust boundaries
 - Server binds IPv4 loopback only (`127.0.0.1`) and stores state in local SQLite files selected by the operator.

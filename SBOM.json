@@ -1,0 +1,756 @@
+{
+  "bomFormat": "CycloneDX-style",
+  "specVersion": "1.5",
+  "serialNumber": "ew07-handover-local-sbom-1",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-25T06:53:45+00:00",
+    "component": {
+      "type": "application",
+      "name": "EDWall Handover",
+      "version": "0.6.0-ew06-release",
+      "license": "Apache-2.0"
+    },
+    "tools": [
+      "scripts/generate_sbom.py (stdlib only, no network)"
+    ]
+  },
+  "dependencies": {
+    "runtime": {
+      "python": ">=3.10",
+      "externalPackages": [],
+      "standardLibraryOnly": true,
+      "sourceImportNonStdlibNames": [
+        "edwall_contracts",
+        "tectum"
+      ],
+      "note": "edwall_contracts/tectum are bundled into the built Server archive from the pinned local CT-3 source; they are not present in this tracked source tree and are not included in this source SBOM."
+    },
+    "developmentTest": [
+      "pytest==9.1.1",
+      "pluggy==1.6.0",
+      "iniconfig==2.3.0",
+      "packaging==26.3",
+      "pygments==2.21.0",
+      "colorama==0.4.6"
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "pytest",
+      "version": "9.1.1",
+      "scope": "development-test",
+      "license": "MIT",
+      "localEnvironment": true
+    },
+    {
+      "type": "library",
+      "name": "pluggy",
+      "version": "1.6.0",
+      "scope": "development-test",
+      "license": "MIT",
+      "localEnvironment": true
+    },
+    {
+      "type": "library",
+      "name": "iniconfig",
+      "version": "2.3.0",
+      "scope": "development-test",
+      "license": "MIT",
+      "localEnvironment": true
+    },
+    {
+      "type": "library",
+      "name": "packaging",
+      "version": "26.3",
+      "scope": "development-test",
+      "license": "Apache-2.0 OR BSD-2-Clause",
+      "localEnvironment": true
+    },
+    {
+      "type": "library",
+      "name": "pygments",
+      "version": "2.21.0",
+      "scope": "development-test",
+      "license": "BSD-2-Clause",
+      "localEnvironment": true
+    },
+    {
+      "type": "library",
+      "name": "colorama",
+      "version": "0.4.6",
+      "scope": "development-test",
+      "license": "License :: OSI Approved :: BSD License",
+      "localEnvironment": true
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": ".gitattributes",
+      "bytes": 345,
+      "sha256": "3ef16567045dd428f53f6a67f727061a53282e02032b9d0068ebbcc38589c681"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 797,
+      "sha256": "4e0205888149f07584aef9b693234b2290aa570554c55d74e050a103eceeaea4"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 473,
+      "sha256": "d97b6081f764c4c9fdd0c1d0994f50d64d516f93da9a5fca04b60519e36b909e"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 1817,
+      "sha256": "d451e9eba3ffe249fbef3268b1302f14e394518570d4e94a262a2f1c7d370dc2"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "bytes": 831,
+      "sha256": "8a3e95165e14034ff8b6c4991ee9cf18f0cf6f94d893f4c5de62a5cad10c0093"
+    },
+    {
+      "path": "LEGACY-MAP.json",
+      "bytes": 8396,
+      "sha256": "efbfcf0ba24f96cd95267eaa0f0ed00b643d1a54c7c4491d34b2ffe78ebe9273"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "NOTICE",
+      "bytes": 1044,
+      "sha256": "c445038c0a149ba9bf65181e02a9e08e3f00f740c2fc976bded568742e0c247b"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5580,
+      "sha256": "47954cd413514a0756c961171e8c45d378d6fc9b7f0f1b00058a9f2a30036f22"
+    },
+    {
+      "path": "RELEASE-NOTES.md",
+      "bytes": 2263,
+      "sha256": "ad1e5c5ecae4cccfb04d982f41e33fbab50e77d88460e7e022d8af9d28297a6b"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 1808,
+      "sha256": "83360a95bdaf5acc03666ac40497f433b6cb261b188f7a4c23279b0dd43d5ba8"
+    },
+    {
+      "path": "docs/CLAIMS-MATRIX-HANDOVER.md",
+      "bytes": 3191,
+      "sha256": "b0d96a8f46b287491de60c01ca7a9e7ea51277f27fae4df4177f50bf7cdb8414"
+    },
+    {
+      "path": "docs/THREAT-MODEL-HANDOVER.md",
+      "bytes": 4572,
+      "sha256": "04be49967f441f8d3fcfe11f78dd0651473b10f6b4052a6d0d56ff990c82bada"
+    },
+    {
+      "path": "fixtures/ct3-server/packets.json",
+      "bytes": 24501,
+      "sha256": "bc4b0c7107c0de17201ce962ab7e70f6921e51fa1f4fe9e37e171f895ed1c76b"
+    },
+    {
+      "path": "fixtures/ho-1-pre/e04.json",
+      "bytes": 653,
+      "sha256": "d76aa9d986e3b6e912ee9b0f9db1d537ce2b261a95ad53b2e1e2851730504bda"
+    },
+    {
+      "path": "fixtures/ho-1-pre/e16.json",
+      "bytes": 1277,
+      "sha256": "fa844675897e6e3a963ff4fb09e21ca6525baca20d2b6365d7a8982a21687fbd"
+    },
+    {
+      "path": "fixtures/ho-1-pre/e17.json",
+      "bytes": 886,
+      "sha256": "1723d17d232ce3ac2e883723132da352b6ae5ce3c56d5c208c64825417d7c8bf"
+    },
+    {
+      "path": "fixtures/project-profile/approved-per-source.json",
+      "bytes": 1992,
+      "sha256": "a7894e542a789f682eeeafc301301b23f4c57087adc7f0832b355f68d713774d"
+    },
+    {
+      "path": "fixtures/register-prototype/e16.json",
+      "bytes": 1278,
+      "sha256": "793116e81636d95305db69755dffa5218d14b80ec3a58c3106cefd7178f38d8c"
+    },
+    {
+      "path": "fixtures/register-prototype/e17.json",
+      "bytes": 886,
+      "sha256": "faaae0a3fa13acb2bc195706dc5001badae9312e9423fb8f6f47b8b8ed04cd84"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/04-DECISIONS.md",
+      "bytes": 16557,
+      "sha256": "fe917a14517daeac3494b63f83ae6a5b2ec411d4f6aeb21c8b7d1bc89164e58e"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/08-LOGIC.md",
+      "bytes": 56323,
+      "sha256": "8e857571b738a9f86c370040206737574f2e0fc1e584f3549e36e4ade1286dc3"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/10-UI.md",
+      "bytes": 16530,
+      "sha256": "7b62a1d0de8392441737aab9966862cdb405e9f7fe1e7c9008b15d7a92ab640d"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/11-ACCEPTANCE.md",
+      "bytes": 15908,
+      "sha256": "9d223a2443aa02f4dc0e7bc021292c57b2490f8e127134caefabd8ffc275a2ed"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/TRACE.md",
+      "bytes": 5495,
+      "sha256": "39e9cd7671b3e75e941c3cb3ebb185af553cec4129a40bea195fc5ed9ad86f8e"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/manifest.schema.json",
+      "bytes": 3817,
+      "sha256": "17d4dd56573b66e3b30c4577d75fd96d0e84387d66c0c878c6e380c54ad8c667"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/profiles.json",
+      "bytes": 19951,
+      "sha256": "fbcf7bfe51ee8f2c3029323b2a670313eac620ffca1966d6324ca154ba3b45db"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/schemas/baseline.schema.json",
+      "bytes": 6201,
+      "sha256": "0ed4dc70bb9123094851cdb87b1fede81c2e00ced250de8b2653f59f58e04e2c"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/schemas/delivery.schema.json",
+      "bytes": 6186,
+      "sha256": "21db25babb298cf2072350881213ab95c2ee4071fa42cf3d125cfaa10cfb3d76"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/schemas/findings.schema.json",
+      "bytes": 5253,
+      "sha256": "d75afbad47d39cbe9fc43ab4020b6b36c1cb3185e582c1db888aa141b3e7dc90"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/schemas/impact.schema.json",
+      "bytes": 7359,
+      "sha256": "4178f2e3031df646da3c2be218e9ee4c8e4091e770b833d6762734ceaf345258"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/schemas/links.schema.json",
+      "bytes": 5358,
+      "sha256": "c35bd88db01acc5b0755da66d6aa5786310e60003d1df4395d2f551a3e30cdf2"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/schemas/readiness.schema.json",
+      "bytes": 5461,
+      "sha256": "2365d36213991879701e766370503c5970f549c8d617dea1d8ce5fcf87b0719a"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/schemas/reconciliation.schema.json",
+      "bytes": 5987,
+      "sha256": "4805aa514f593f19254ac091a02f42186fad94d36a9f27cf31d1df7d645b5f6d"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/schemas/standard.schema.json",
+      "bytes": 4811,
+      "sha256": "d825448b6de131f8cd9d4bd3c24dfe08a4bf75af453d52021f6cd1a623b3b435"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/baseline-R1/data/dependencies.csv",
+      "bytes": 226,
+      "sha256": "7e8512bca6146fdfe86d33d55d69d9cf6ce7e8c4059721cbeb7c33c7b423347d"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/baseline-R1/data/payload.json",
+      "bytes": 4137,
+      "sha256": "eaf1c1cc5c83f5e7f3151e9999babae497ca4ed83efb4beb68b71ea9b65e4a4c"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/baseline-R1/data/ready.csv",
+      "bytes": 135,
+      "sha256": "655ba770e7f9eeff2a1c5f5dd9ca1da88ae4508858a83634951df78329f41677"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/baseline-R1/manifest.json",
+      "bytes": 1955,
+      "sha256": "f86794a0f38b52003835a7fbaf65e0fe27f82369a2b82dee1c3d157e2d927f5c"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/baseline-R2/data/dependencies.csv",
+      "bytes": 226,
+      "sha256": "7e8512bca6146fdfe86d33d55d69d9cf6ce7e8c4059721cbeb7c33c7b423347d"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/baseline-R2/data/payload.json",
+      "bytes": 4137,
+      "sha256": "fa23dc9fe948e37e63dab28af4e86bf8ca0d96426610681ef6d31ab2d60ddd39"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/baseline-R2/data/ready.csv",
+      "bytes": 135,
+      "sha256": "655ba770e7f9eeff2a1c5f5dd9ca1da88ae4508858a83634951df78329f41677"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/baseline-R2/manifest.json",
+      "bytes": 1955,
+      "sha256": "38766647447c261ba8007df31290f7d0559a2ca3a9c1a1d9e02b436af1b906c1"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/delivery-R1/data/assignments.csv",
+      "bytes": 108,
+      "sha256": "81007eeb968363246044716ede5426afe84a5ac540aebf8e4c0c86be769388d3"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/delivery-R1/data/equipment.csv",
+      "bytes": 120,
+      "sha256": "f2a21265b30d5436652cfdbc4dd4c8bfa9c5fa145f11961e1b941eaafed78cca"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/delivery-R1/data/loads.csv",
+      "bytes": 66,
+      "sha256": "feb5f4fd5aefbcc3977ce2290029b4ff43e9c0c6d464dfd01259cc67da865860"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/delivery-R1/data/payload.json",
+      "bytes": 14399,
+      "sha256": "fddb93e97e8c7266b8cc81cfe2bde276f70c42b81ebbab28ce91571c3639a114"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/delivery-R1/data/work.csv",
+      "bytes": 78,
+      "sha256": "50940aae73b4a4b514d8882cb10cdbfa3609081cc479e811375c7e34b7b9743b"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/delivery-R1/manifest.json",
+      "bytes": 1133,
+      "sha256": "d74a3e4af9dd087b51250c70f2ac4153affcc0b5080824634d52fd68beef3c5c"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/delivery-R2/data/assignments.csv",
+      "bytes": 108,
+      "sha256": "61087ef778a01164ed48ee575f6834dda96a20b92be5dfbdc2dbbe05f01b3753"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/delivery-R2/data/equipment.csv",
+      "bytes": 101,
+      "sha256": "5d0b1a39ca1439aaa9c04e4c4af2f0f3a03d397448b75256ed1e85b7f89ed36b"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/delivery-R2/data/loads.csv",
+      "bytes": 66,
+      "sha256": "feb5f4fd5aefbcc3977ce2290029b4ff43e9c0c6d464dfd01259cc67da865860"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/delivery-R2/data/payload.json",
+      "bytes": 13163,
+      "sha256": "e503df4601a2fbcd1a8853824cd3ee184aac3be05255e926ec25d097adfad5bb"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/delivery-R2/data/work.csv",
+      "bytes": 78,
+      "sha256": "50940aae73b4a4b514d8882cb10cdbfa3609081cc479e811375c7e34b7b9743b"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/delivery-R2/manifest.json",
+      "bytes": 1133,
+      "sha256": "d954b70a0406f1da122395d7edb82956cb71cac2a042c633e27fb397e06b7471"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/findings-R1/data/payload.json",
+      "bytes": 820,
+      "sha256": "d5ab19ea2ab7befb8aa978ebe17500aaab6615401b29c0a0bbd9fd08c83a5475"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/findings-R1/manifest.json",
+      "bytes": 1215,
+      "sha256": "046c8ae80ac157d97127a8278406aec31c9e863fe1ae43d4b253595401aaca93"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/findings-R2/data/payload.json",
+      "bytes": 1157,
+      "sha256": "d3cfaf684a89496fc0416c340a8c3080162650a2f2fc7a62e1e88dc3bd211a6d"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/findings-R2/manifest.json",
+      "bytes": 1438,
+      "sha256": "d4eaadf23156e8b2ec93ba29d2de496443b247f3c622d5c2acb06c240b49e980"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/links-R1/data/model-index.csv",
+      "bytes": 75,
+      "sha256": "7ca1118ddcbe02b45784724f0ead1390e22d6fd040395feb49e8185ff7900b5d"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/links-R1/data/payload.json",
+      "bytes": 1048,
+      "sha256": "53364cf29fdabf013f8a92918b29cecc3617ba14902b6ca0e75773bc2aab1838"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/links-R1/manifest.json",
+      "bytes": 902,
+      "sha256": "822413c7959a37904d50d4dd125c8c519a6c1eb17c40d68f2013d34abedc63fc"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/links-R2/data/model-index.csv",
+      "bytes": 75,
+      "sha256": "7ca1118ddcbe02b45784724f0ead1390e22d6fd040395feb49e8185ff7900b5d"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/links-R2/data/payload.json",
+      "bytes": 1045,
+      "sha256": "d1a11c839760f564dfabd1e3e481042d244fd1efb6db36fd24944ef3e341714e"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/links-R2/manifest.json",
+      "bytes": 902,
+      "sha256": "b3310a342c3decbf3e1905fadfafbaa2e308bf19d7723a057c17649a49826b8b"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/reconciliation-R1/data/payload.json",
+      "bytes": 1575,
+      "sha256": "a9d80d114bfabd8bb4f20aa7b774bc969be550e14c6e20ca9258d6055e3de830"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/reconciliation-R1/manifest.json",
+      "bytes": 766,
+      "sha256": "f0394a0e9fad90b92a61aee4af66166649afa89025ad3d224dbcdb09455ceba8"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/reconciliation-R2/data/payload.json",
+      "bytes": 1583,
+      "sha256": "1606d0110b854d7624949400a0d842c32906cb38a93f3448f5ad79b3743a2197"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/reconciliation-R2/manifest.json",
+      "bytes": 766,
+      "sha256": "bd8779925f549af4cab194be1c49be61b19b7c161414afca0f4deef63af38b0a"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/standard-STD-1/data/payload.json",
+      "bytes": 660,
+      "sha256": "a793b6b40bca7726e0d07dad7bf95a6db4c9b2a93a8540cdf1e7e67b02d3f60f"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/standard-STD-1/data/standard.json",
+      "bytes": 416,
+      "sha256": "05e9b27ccc8a6498fd3fc5abd43f33fbc3797b9640e6fda6a4dcca749cca38b1"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/wire/standard-STD-1/manifest.json",
+      "bytes": 687,
+      "sha256": "497607d6f50cc12b24da14619935f98720c580c7eacfd7d27d6bc66283da6bfa"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/plan/cards/H03.md",
+      "bytes": 4071,
+      "sha256": "ad6e513cc03466fb435a1302e44f6a8cc0b17683c4a1427ee40bac0686ec0f34"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/plan/cards/I04.md",
+      "bytes": 4074,
+      "sha256": "0b1ef1f2b469aa6a0f1eec0f4a8b033c6e4092c4ab1997ba88363ee902b68280"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/plan/cards/Q01.md",
+      "bytes": 3972,
+      "sha256": "c499bf37cd68bdc42e5a35995d0b73403789cae5c2af2ae23c7e6399b9289fcc"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/plan/cards/Q02.md",
+      "bytes": 3882,
+      "sha256": "5924c4a1061cd9c0787d8bad1c827103a253cf13424b1c5d48c6c5b60e5fa081"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/sample/README.md",
+      "bytes": 3832,
+      "sha256": "75b5552e86159246ec768b642acf5b0a90d2e3f232a51ad629a170adadb6bede"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/sample/inputs/R1/assignments.csv",
+      "bytes": 108,
+      "sha256": "81007eeb968363246044716ede5426afe84a5ac540aebf8e4c0c86be769388d3"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/sample/inputs/R1/equipment.csv",
+      "bytes": 120,
+      "sha256": "f2a21265b30d5436652cfdbc4dd4c8bfa9c5fa145f11961e1b941eaafed78cca"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/sample/inputs/R1/loads.csv",
+      "bytes": 66,
+      "sha256": "feb5f4fd5aefbcc3977ce2290029b4ff43e9c0c6d464dfd01259cc67da865860"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/sample/inputs/R2/assignments.csv",
+      "bytes": 108,
+      "sha256": "61087ef778a01164ed48ee575f6834dda96a20b92be5dfbdc2dbbe05f01b3753"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/sample/inputs/R2/equipment.csv",
+      "bytes": 101,
+      "sha256": "5d0b1a39ca1439aaa9c04e4c4af2f0f3a03d397448b75256ed1e85b7f89ed36b"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/sample/inputs/R2/loads.csv",
+      "bytes": 66,
+      "sha256": "feb5f4fd5aefbcc3977ce2290029b4ff43e9c0c6d464dfd01259cc67da865860"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/sample/inputs/dependencies.csv",
+      "bytes": 226,
+      "sha256": "7e8512bca6146fdfe86d33d55d69d9cf6ce7e8c4059721cbeb7c33c7b423347d"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/sample/inputs/manifest.json",
+      "bytes": 1019,
+      "sha256": "f0008b4f015260900aab80ae7968c9c96d2e46853522bcac5c7463d7e688d77d"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/sample/inputs/model-index.csv",
+      "bytes": 75,
+      "sha256": "7ca1118ddcbe02b45784724f0ead1390e22d6fd040395feb49e8185ff7900b5d"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/sample/inputs/ready.csv",
+      "bytes": 135,
+      "sha256": "655ba770e7f9eeff2a1c5f5dd9ca1da88ae4508858a83634951df78329f41677"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/sample/inputs/standard.json",
+      "bytes": 416,
+      "sha256": "05e9b27ccc8a6498fd3fc5abd43f33fbc3797b9640e6fda6a4dcca749cca38b1"
+    },
+    {
+      "path": "legacy/impact-1.2/Tectum-Impact-1.2/sample/inputs/work.csv",
+      "bytes": 78,
+      "sha256": "50940aae73b4a4b514d8882cb10cdbfa3609081cc479e811375c7e34b7b9743b"
+    },
+    {
+      "path": "legacy/impact-1.2/manifest.json",
+      "bytes": 13034,
+      "sha256": "b034e495f7dfeddaab77def951c6ea2d65bd9c7f55a6d85ecf9bb0dd919df5bd"
+    },
+    {
+      "path": "pytest.ini",
+      "bytes": 115,
+      "sha256": "42867133e4983b7c5326b6cf28a06242792287cc8c9e8f177eafd4173dfa25e8"
+    },
+    {
+      "path": "requirements-dev.txt",
+      "bytes": 84,
+      "sha256": "ed94df05881d45416bdc41603e31b8f255625bf85b644e534cddd2a1a74a3e8c"
+    },
+    {
+      "path": "scripts/fuzz_handover.py",
+      "bytes": 3976,
+      "sha256": "78bbd1dea33efc23d90b623ce8a5f454e4a58120cd5c9c3ea4845d7e4b9f1774"
+    },
+    {
+      "path": "scripts/generate_sbom.py",
+      "bytes": 4366,
+      "sha256": "5bcab8b47ac0393272cb9324e859ea8c8a846b699798960fa4efa0d766c22fb8"
+    },
+    {
+      "path": "src/handover/activation.py",
+      "bytes": 3815,
+      "sha256": "f872c72fe9625c371cae00ce03e4543312e32d9af658da0dbf84c1fb42d2e67e"
+    },
+    {
+      "path": "src/handover/auth.py",
+      "bytes": 7207,
+      "sha256": "42c01c7dd4d22eb94f5ce149509f19d60e882efc1397009fb224c401141dd989"
+    },
+    {
+      "path": "src/handover/build_pair.py",
+      "bytes": 3444,
+      "sha256": "2e6b9400f54f96e460ab55e03146dac5d5f62c1064787be9d9f911e5c961d15d"
+    },
+    {
+      "path": "src/handover/build_prototype.py",
+      "bytes": 2252,
+      "sha256": "375a1bc56a4bdf7923fb60f4f6a8e4e5f7fa11cfce6fe1dbb0cbac135cd97143"
+    },
+    {
+      "path": "src/handover/build_server_bundle.py",
+      "bytes": 7474,
+      "sha256": "1b44bbed8796925a620748e1d9cc800bd233d1c110999c39b653acffe407f03a"
+    },
+    {
+      "path": "src/handover/collaboration.py",
+      "bytes": 24927,
+      "sha256": "d6f5f19567fcaac73b3a198be05805445622ce662fea34dcfa092e337aad5dff"
+    },
+    {
+      "path": "src/handover/decision_entry.py",
+      "bytes": 11716,
+      "sha256": "d323c211b2b6e3f688f72f644476c4ee0b141611acc9da4a6b8bcac91d3a6062"
+    },
+    {
+      "path": "src/handover/decision_server.py",
+      "bytes": 8161,
+      "sha256": "b26511d7889ba8d43c38cfa23df4169ee5c31166b4d35289c5ca0e2d54fac934"
+    },
+    {
+      "path": "src/handover/decision_store.py",
+      "bytes": 12206,
+      "sha256": "fd903687cd9ca2a1b54e72c085f81c0115ea71dc08babd05f5fe254526896e1a"
+    },
+    {
+      "path": "src/handover/decisions.py",
+      "bytes": 6185,
+      "sha256": "02cec3b3bfba1c3e006ff28e4c80dcd6918ec92b3234d748b7a9667977fbe95c"
+    },
+    {
+      "path": "src/handover/demo_decisions.py",
+      "bytes": 2514,
+      "sha256": "67c5e6f1cf69fe35c68b5cde881762a8fd5b6d754b1123f71e189e5ac65998b6"
+    },
+    {
+      "path": "src/handover/dispatch.py",
+      "bytes": 6372,
+      "sha256": "63e63529ba50decb4aefec83a1d8d0dda2b22aed9ede1a6a03403f3d2e5b6f47"
+    },
+    {
+      "path": "src/handover/e04_draft.py",
+      "bytes": 5264,
+      "sha256": "efc473ef60811041b897ea3d69e3a94e71e33d9bd56e860d6f9bef3ddb0d66bc"
+    },
+    {
+      "path": "src/handover/intake.py",
+      "bytes": 7431,
+      "sha256": "21d9f31518ddbd9ac95278f29ae8a3ce7ae059c4d03a47d1e4ad56416243344c"
+    },
+    {
+      "path": "src/handover/portable/prototype.css",
+      "bytes": 5635,
+      "sha256": "434b12e06b92e51b97ca53765d17c905281112cb183c50fd3e7dcfd8c776d603"
+    },
+    {
+      "path": "src/handover/portable/prototype.html",
+      "bytes": 4186,
+      "sha256": "53d09abc28975a70c3baa71ce72d59ed9688fe8b617bd2dfee239d3a27bf85ee"
+    },
+    {
+      "path": "src/handover/portable/prototype.js",
+      "bytes": 15360,
+      "sha256": "e110c56e6fb2e85b9f19a8502e32709f30a81c7d5921b1ec22acb8eb6921f636"
+    },
+    {
+      "path": "src/handover/portable/tokens.css",
+      "bytes": 1202,
+      "sha256": "390bb235a45ea3b773201c25dc37b1b3d02f7139c027a30825136da2f447bb33"
+    },
+    {
+      "path": "src/handover/portable/translations.js",
+      "bytes": 6572,
+      "sha256": "f8188bc505192e7c1d76b23328120c750d92722bfe0a8556318b731d483025b7"
+    },
+    {
+      "path": "src/handover/profile_assessment.py",
+      "bytes": 6960,
+      "sha256": "19b1d360647241d9608cdcefb2b50db8f4eb3baa53b1647d663680b8cb46b3fe"
+    },
+    {
+      "path": "src/handover/profile_relations.py",
+      "bytes": 6262,
+      "sha256": "10f1156edb0f3c8e032f563c8fde471a64649e78bc1619351eefb6a28708f466"
+    },
+    {
+      "path": "src/handover/readiness.py",
+      "bytes": 2995,
+      "sha256": "85429fbad623d7c7f2d0557b584f0a91169654fb9f10a39b42f08c373e9b3f66"
+    },
+    {
+      "path": "src/handover/register.py",
+      "bytes": 2695,
+      "sha256": "c0afcbc118fb5072e33fb610d210d4df4f88dddde3d062498431db921dbc05ec"
+    },
+    {
+      "path": "src/handover/server_local.py",
+      "bytes": 16464,
+      "sha256": "7779990b4d90c2e82561b6246e57ed6a7fddd5e821bb2049d1a8f84d25bbe80f"
+    },
+    {
+      "path": "src/handover/server_transfer.py",
+      "bytes": 5641,
+      "sha256": "78d217ad9a0c3d021e7b911191ee6b50ebb9dc8df1c2addf09ca5cd490ae2a9b"
+    },
+    {
+      "path": "src/handover/staging.py",
+      "bytes": 7226,
+      "sha256": "e740b8e4a63dad2eae406ddc0df88ffa29527fe259b98257b92aac9c3490d67a"
+    },
+    {
+      "path": "src/handover/ui_theme.py",
+      "bytes": 2088,
+      "sha256": "3bd008144d39155fa9a46c2c85f3c7477de560a779f3e2873ade70042794cf8d"
+    },
+    {
+      "path": "src/tests/test_atlas_features.py",
+      "bytes": 3984,
+      "sha256": "ef9f5b05f29a35897733ef048ee0631fc43f3abd7c669f89118411eb0c52eb16"
+    },
+    {
+      "path": "src/tests/test_auth.py",
+      "bytes": 7316,
+      "sha256": "77ff892c03390b1687705e59a1f7c1478b4a31d01bc635936413a6d8dc1cc861"
+    },
+    {
+      "path": "src/tests/test_build_pair.py",
+      "bytes": 1355,
+      "sha256": "b64d29969b6e625be87f445c62201ae11cd496cfa6a191b676e9b7a8bccb0227"
+    },
+    {
+      "path": "src/tests/test_decision_store.py",
+      "bytes": 1707,
+      "sha256": "beb066b90cd175a6a3cc487bbbaf86b8f90f224a673974929eee2a535f8e17fe"
+    },
+    {
+      "path": "src/tests/test_decisions.py",
+      "bytes": 2022,
+      "sha256": "0e655f42306e656f1738e39d8d90f5374aa17d2ae674de5285ecf206fcbec710"
+    },
+    {
+      "path": "src/tests/test_dispatch.py",
+      "bytes": 2585,
+      "sha256": "9072d735edca633df59679574ea8ffcb42c03b4e4d752b3e3ec6cec4f05dff19"
+    },
+    {
+      "path": "src/tests/test_inputs.py",
+      "bytes": 1778,
+      "sha256": "33a481574dbb25950c039d28fd6854ca57eb546f9fc4210dc138cc20e0cc06cc"
+    },
+    {
+      "path": "src/tests/test_intake.py",
+      "bytes": 5090,
+      "sha256": "7c90a26c16ecdd322c9bdea5959f2bf172744f00cca675dd56ee79e6233f3c3e"
+    },
+    {
+      "path": "src/tests/test_profile_assessment.py",
+      "bytes": 6270,
+      "sha256": "5738f162c250a4e59935be46ff36a7bd034c15533d31a887f08ab0602941245b"
+    },
+    {
+      "path": "src/tests/test_readiness.py",
+      "bytes": 1181,
+      "sha256": "cf894a6e9dff6515c08ce131dc0ba910ec0d50cec01f66e06136002c7e7d73b7"
+    },
+    {
+      "path": "src/tests/test_register.py",
+      "bytes": 2886,
+      "sha256": "086c42c749989928685a6b02f053bacc6f9b4808c27919437ab790ef54f6707b"
+    },
+    {
+      "path": "src/tests/test_withdrawal.py",
+      "bytes": 7396,
+      "sha256": "1e7c2ab23fc23aec55e822f10aa7ebd529462558f9c334b86a1901d7fd02e0ba"
+    }
+  ],
+  "boundary": "Offline local inventory. No network/license database. Not a legal or vulnerability certification."
+}

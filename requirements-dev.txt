@@ -1,0 +1,2 @@
+# Development/test only. Runtime has no external Python dependencies.
+pytest==9.1.1
