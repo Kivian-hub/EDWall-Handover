@@ -1,0 +1,33 @@
+name: ci
+
+# Read-only source CI. No deploy/publish jobs or credentials are defined.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python-version: ['3.12']
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install test runner (pytest only)
+        run: python -m pip install --disable-pip-version-check pytest==9.1.1
+      - name: Byte-compile
+        run: python -B -m compileall -q src/handover src/tests
+      - name: Tests
+        run: python -B -m pytest -q src/tests

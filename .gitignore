@@ -1,0 +1,41 @@
+# Local evidence, delivered archives and internal imports: never tracked
+.local/
+release/
+legacy/
+AGENTS.md
+START.md
+PLAN.md
+LEGACY-MAP.json
+
+# Local runtime state / build output
+local-state/
+build/
+*.sqlite
+*.sqlite-*
+*.db
+
+# Python cache and tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local secrets must never be added
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+auth*.sqlite

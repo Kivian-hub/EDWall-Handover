@@ -1,0 +1,77 @@
+{
+  "templateVersion": "1.0.0",
+  "profile": {
+    "id": "HO-SYN-PROFILE",
+    "version": "1",
+    "state": "approved",
+    "projectId": "HO-SYN-01",
+    "stage": "delivery",
+    "recipientId": "SYN-CUSTOMER",
+    "scopeId": "SYN-AREA",
+    "standardPublicationRef": {
+      "flow": "E04",
+      "projectId": "HO-SYN-01",
+      "packageId": "requirements",
+      "revision": "STD-01",
+      "sha256": "d76aa9d986e3b6e912ee9b0f9db1d537ce2b261a95ad53b2e1e2851730504bda"
+    },
+    "approvedBy": "fixture-authority",
+    "decisionRef": "fixture-approval-1"
+  },
+  "relationRules": [
+    {
+      "id": "example-pump-drive",
+      "sourceRole": "example-pump",
+      "targetRole": "example-motor",
+      "typeId": "example-drive",
+      "direction": "source-to-target",
+      "mandatory": true,
+      "counting": {
+        "mode": "per-source-object",
+        "minimumConfirmed": 1
+      },
+      "applicability": {
+        "state": "applicable",
+        "basisRef": "fixture-basis"
+      },
+      "requirementRef": "fixture-drive"
+    }
+  ],
+  "criteria": [
+    {
+      "category": "data",
+      "mandatory": true,
+      "criterionRef": "all-required-v1",
+      "evidenceRef": "fixture-pass-conditions"
+    },
+    {
+      "category": "documents",
+      "mandatory": true,
+      "criterionRef": "all-required-v1",
+      "evidenceRef": "fixture-pass-conditions"
+    },
+    {
+      "category": "relations",
+      "mandatory": true,
+      "criterionRef": "all-required-v1",
+      "evidenceRef": "fixture-pass-conditions"
+    },
+    {
+      "category": "geometry",
+      "mandatory": true,
+      "criterionRef": "all-required-v1",
+      "evidenceRef": "fixture-pass-conditions"
+    },
+    {
+      "category": "critical-findings",
+      "mandatory": true,
+      "criterionRef": "all-required-v1",
+      "evidenceRef": "fixture-pass-conditions"
+    }
+  ],
+  "assessment": {
+    "unknownMandatory": "requires-clarification",
+    "zeroApplicable": "not-applicable",
+    "pinProfileInBaseline": true
+  }
+}

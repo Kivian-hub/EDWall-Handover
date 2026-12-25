@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.sqlite binary
+*.zip binary
+*.png binary
+fixtures/ho-1-pre/*.json text eol=lf
+fixtures/register-prototype/*.json text eol=lf

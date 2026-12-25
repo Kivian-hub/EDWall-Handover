@@ -1,0 +1,296 @@
+"""Launch the Handover Server rehearsal on IPv4 loopback with synthetic inputs."""
+
+import argparse
+from datetime import datetime, timedelta, timezone
+from html import escape
+from http import HTTPStatus
+import json
+from pathlib import Path
+from socketserver import ThreadingMixIn
+from wsgiref.simple_server import WSGIRequestHandler, WSGIServer
+
+from .auth import AuthStore
+from .collaboration import CollabApplication, CollabWorkspace
+
+from .decision_entry import DecisionEntry
+from .decision_server import Case, DecisionServer, response
+from .decision_store import DecisionStore
+from .decisions import Assessment, ExceptionGrant, Scope, require_aware
+from .intake import IntakeError, reference_data, validate_inputs
+from .readiness import Position, model_link_positions
+from .register import materialize_register
+from .ui_theme import AUTO_DARK_CSS, parse_preferences, theme_suffix, theme_links
+
+
+HOST = "127.0.0.1"
+VERSION = "0.6.0-ew06-release"
+PERMISSIONS = {
+    "reader": frozenset({"read"}),
+    "proposer": frozenset({"read", "decide", "approve-exception"}),
+    "reviewer": frozenset({"read", "decide", "approve-exception", "withdraw"}),
+}
+TRANSFER_PERMISSIONS = {
+    "publisher": frozenset({"stage"}),
+    "observer": frozenset({"status", "preview"}),
+    "activator": frozenset({"activate"}),
+}
+TRANSFER_ROUTE = "/rehearsal/ct3"
+TRANSFER_ROUTES = {f"{TRANSFER_ROUTE}/{action}": action
+                   for actions in TRANSFER_PERMISSIONS.values() for action in sorted(actions)}
+
+
+class ThreadingWSGIServer(ThreadingMixIn, WSGIServer):
+    """Local training server: each request runs independently (fixes single-connection timeout)."""
+
+    daemon_threads = True
+    allow_reuse_address = True
+
+
+def read_identities(path):
+    """Read training-only user -> role map; reloaded per request for live revocation."""
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError("identities file must be a JSON object of user -> role")
+    unknown = sorted(set(raw.values()) - set(PERMISSIONS) - {"anonymous"})
+    if unknown:
+        raise ValueError("unknown roles in identities file: " + ", ".join(map(str, unknown)))
+    return raw
+
+
+def _session_token(environ):
+    for piece in environ.get("HTTP_COOKIE", "").split(";"):
+        name, sep, value = piece.strip().partition("=")
+        if sep and name == "ew05_session":
+            return value
+    return None
+
+
+_LOGIN_TEXT = {
+    "en": {"title": "Handover sign in", "username": "Username", "password": "Password", "signin": "Sign in",
+           "invalid": "Invalid username or password.", "language": "Language", "theme": "Theme", "component": "Collaboration workspace"},
+    "ru": {"title": "Вход в Handover", "username": "Имя пользователя", "password": "Пароль", "signin": "Войти",
+           "invalid": "Неверное имя пользователя или пароль.", "language": "Язык", "theme": "Тема", "component": "Рабочее место сотрудничества"},
+}
+
+
+def _login_html(message="", lang="en", theme="auto"):
+    T = _LOGIN_TEXT[lang]; tparam = theme_suffix(theme)
+    tokens = (Path(__file__).with_name("portable") / "tokens.css").read_text(encoding="utf-8")
+    language_nav = ('<a href="/login?lang=en' + tparam + '" lang="en">English</a> · '
+                    '<a href="/login?lang=ru' + tparam + '" lang="ru">Русский</a>')
+    theme_nav = theme_links("/login", lang, theme)
+    nav = ('<nav class="global-nav" aria-label="EDWall Handover"><strong>EDWall · Handover</strong> '
+           '<span>' + escape(T["component"]) + '</span></nav>')
+    body = ('<!doctype html><html lang="' + lang + '" data-theme="' + theme + '"><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            '<title>' + T["title"] + '</title><style>' + tokens + AUTO_DARK_CSS
+            + 'body{font:16px/1.5 var(--sans);background:var(--paper);color:var(--ink);margin:0}'
+            + 'main{max-width:32rem;margin:auto;padding:1.5rem}label{display:block;margin:.5rem 0}'
+            + 'input{font:inherit;width:100%;min-height:44px;background:var(--surface);color:var(--ink);border:1px solid var(--rule)}'
+            + 'button{font:inherit;min-height:44px;background:var(--surface);color:var(--ink);border:1px solid var(--rule)}'
+            + 'a{color:var(--link)}.global-nav{display:flex;gap:12px;flex-wrap:wrap;padding:12px 24px;background:var(--wash);border-bottom:1px solid var(--line)}'
+            + '.prefs{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}[role=alert]{color:var(--bad)}'
+            + ':focus-visible{outline:3px solid var(--focus);outline-offset:2px}</style>'
+            + nav + '<main><div class="prefs"><nav aria-label="' + escape(T["language"]) + '">' + language_nav + '</nav>'
+            + '<nav aria-label="' + escape(T["theme"]) + '">' + theme_nav + '</nav></div>'
+            + '<h1>' + T["title"] + '</h1>')
+    if message:
+        body += '<p role="alert">' + escape(T["invalid"] if message == "Invalid username or password." else message) + '</p>'
+    return body + ('<form method="post" action="/login?lang=' + lang + tparam + '"><label>' + T["username"]
+                   + ' <input name="username" autocomplete="username" required></label>'
+                   + '<label>' + T["password"] + ' <input name="password" type="password" autocomplete="current-password" required></label>'
+                   + '<button>' + T["signin"] + '</button></form></main></html>')
+
+
+def build_case(snapshot):
+    scope = Scope("SERVER-HO3", snapshot["revision"], snapshot["sources"][0]["revision"])
+    rows = [Assessment(item, item.key, "met" if item.met else "unknown")
+            for item in model_link_positions(snapshot)]
+    equipment = next((row for row in rows if row.position.met), None)
+    if equipment is None:
+        raise ValueError("The rehearsal requires a confirmed equipment binding.")
+    issue = Assessment(Position("L-101", "criticalIssues", "required", False),
+                       equipment.object_key, "unmet", True)
+    rows.append(issue)
+    expires = datetime.fromisoformat("2026-12-24T12:00:00+00:00")
+    proposal = ExceptionGrant(scope, "SERVER-DEMO", frozenset({issue.key}),
+                              "Temporary exception for an open synthetic observation.",
+                              "proposer", expires - timedelta(days=1), expires)
+    return Case(snapshot["projectId"], scope, tuple(rows), proposal, "SERVER-DEMO")
+
+
+def serve(args):
+    at = datetime.fromisoformat(args.at)
+    require_aware(at)
+    snapshot = materialize_register(*(args.fixtures.joinpath(name).read_bytes()
+                                      for name in ("e04.json", "e16.json", "e17.json")))
+    case = build_case(snapshot)
+    identities_file = getattr(args, "identities_file", None)
+    auth_db = getattr(args, "auth_db", None)
+    if auth_db is not None and identities_file is not None:
+        raise ValueError("use --auth-db or --identities-file, not both")
+    auth_store = AuthStore(auth_db) if auth_db is not None else None
+    identities = read_identities(identities_file) if identities_file else None
+    if auth_store is not None:
+        permissions = {user: auth_store.capabilities(user) for user in auth_store.list_usernames()}
+    elif identities is not None:
+        permissions = {user: PERMISSIONS.get(role, frozenset()) for user, role in identities.items()}
+    else:
+        permissions = dict(PERMISSIONS)
+    decisions = DecisionServer(DecisionStore(args.data_dir / "decisions.sqlite"), case,
+                               permissions, lambda: at)
+    workspace = CollabWorkspace(args.data_dir / "collab.sqlite")
+
+    def stats():
+        hist = decisions.store.history(case.project, case.scope)
+        statuses = {}
+        for e in hist:
+            statuses[e.decision.status] = statuses.get(e.decision.status, 0) + 1
+        return {"decisions": len(hist), "statuses": statuses,
+                "attachments": len(workspace.list_attachments())}
+
+    workspace.stats_provider = stats
+    collab = CollabApplication(decisions, workspace, lambda: at)
+    transfer = None
+    if args.ct3_rehearsal:
+        from .server_transfer import TransferRehearsal
+
+        timestamp = at.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+        fixture = Path("fixtures/ct3-server/packets.json")
+        transfer = TransferRehearsal(args.data_dir / "ct3-rehearsal.sqlite", fixture,
+                                     TRANSFER_PERMISSIONS, lambda: timestamp)
+    with ThreadingWSGIServer((HOST, args.port), WSGIRequestHandler) as server:
+        authority = f"{HOST}:{server.server_port}"
+        origin = "http://" + authority
+        entry = DecisionEntry(decisions, origin=origin)
+
+        def local_app(environ, start_response):
+            path = environ.get("PATH_INFO", "")
+            if environ.get("HTTP_HOST") != authority:
+                return response(start_response, HTTPStatus.BAD_REQUEST, {"error": "invalid-host"})
+            if environ.get("REQUEST_METHOD") == "POST":
+                request_origin = environ.get("HTTP_ORIGIN")
+                if request_origin is not None and request_origin != origin:
+                    return response(start_response, HTTPStatus.FORBIDDEN, {"error": "invalid-origin"})
+                if path == case.path and environ.get("CONTENT_TYPE") != "application/json":
+                    return response(start_response, HTTPStatus.UNSUPPORTED_MEDIA_TYPE,
+                                    {"error": "json-required"})
+            if auth_store is not None and path in ("/login", "/logout"):
+                if path == "/logout":
+                    token = _session_token(environ)
+                    if token:
+                        auth_store.revoke_session(token, at=at)
+                    start_response("303 See Other", [("Location", "/login"),
+                        ("Set-Cookie", "ew05_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax"),
+                        ("Content-Length", "0")])
+                    return [b""]
+                login_lang, login_theme = parse_preferences(environ)
+                if environ.get("REQUEST_METHOD") == "GET":
+                    body = _login_html(lang=login_lang, theme=login_theme).encode("utf-8")
+                    start_response("200 OK", [("Content-Type", "text/html; charset=utf-8"),
+                        ("Content-Length", str(len(body))), ("Cache-Control", "no-store")])
+                    return [body]
+                fields = CollabApplication.read_form(environ) or {}
+                username = fields.get("username", "")
+                if auth_store.authenticate(username, fields.get("password", "")):
+                    token = auth_store.create_session(username, at=at, ttl_seconds=3600)
+                    start_response("303 See Other", [("Location", "/collab?lang=" + login_lang + theme_suffix(login_theme)),
+                        ("Set-Cookie", "ew05_session=" + token + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=3600"),
+                        ("Content-Length", "0")])
+                    return [b""]
+                body = _login_html("Invalid username or password.", login_lang, login_theme).encode("utf-8")
+                start_response("401 Unauthorized", [("Content-Type", "text/html; charset=utf-8"),
+                    ("Content-Length", str(len(body))), ("Cache-Control", "no-store")])
+                return [body]
+            environ.pop("REMOTE_USER", None)
+            if auth_store is not None:
+                token = _session_token(environ)
+                who = auth_store.resolve_session(token, at=at) if token else None
+                if who:
+                    environ["REMOTE_USER"] = who
+                    decisions.permissions[who] = auth_store.capabilities(who)
+            elif identities_file is not None:
+                # Training-only identity map is re-read per request so a revocation is immediate.
+                try:
+                    current = read_identities(identities_file)
+                except (OSError, ValueError):
+                    current = {}
+                who = environ.get("HTTP_X_EW05_PRINCIPAL")
+                if who in current:
+                    environ["REMOTE_USER"] = who
+                    decisions.permissions[who] = PERMISSIONS.get(current[who], frozenset())
+            elif args.principal != "anonymous":
+                environ["REMOTE_USER"] = args.principal
+            if path == "/collab" or path.startswith("/collab/"):
+                if not environ.get("REMOTE_USER"):
+                    return response(start_response, HTTPStatus.UNAUTHORIZED,
+                                    {"error": "authentication-required"})
+                return collab(environ, start_response)
+            if path.startswith(TRANSFER_ROUTE + "/"):
+                if transfer is not None and path in TRANSFER_ROUTES:
+                    return transfer(environ, start_response, TRANSFER_ROUTES[path])
+                return response(start_response, HTTPStatus.NOT_FOUND, {"error": "not-found"})
+            return entry(environ, start_response)
+
+        server.set_app(local_app)
+        print(json.dumps({
+            "version": VERSION, "origin": origin, "form": entry.path, "decisions": case.path,
+            "principal": args.principal, "identityMode": "auth-db" if auth_store is not None else ("identities-file" if identities_file else "pinned"),
+            "login": "/login" if auth_store is not None else None,
+            "project": case.project, "revision": case.scope.revision, "collab": "/collab",
+            "ct3Rehearsal": ({action: path for path, action in TRANSFER_ROUTES.items()}
+                             if transfer is not None else None),
+        }), flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    launch = commands.add_parser("serve")
+    launch.add_argument("--data-dir", type=Path, required=True)
+    launch.add_argument("--fixtures", type=Path, default=Path("fixtures/ho-1-pre"))
+    launch.add_argument("--port", type=int, default=0)
+    launch.add_argument("--principal", choices=("anonymous", *PERMISSIONS, *TRANSFER_PERMISSIONS),
+                        default="anonymous")
+    launch.add_argument("--identities-file", type=Path,
+                        help="training-only JSON user->role map, re-read per request")
+    launch.add_argument("--auth-db", type=Path,
+                        help="SQLite users/sessions database; enables cookie login and capability ACL")
+    launch.add_argument("--ct3-rehearsal", action="store_true")
+    launch.add_argument("--at", default="2026-12-24T11:59:59+00:00")
+    auth_add = commands.add_parser("auth-add")
+    auth_add.add_argument("--auth-db", type=Path, required=True)
+    auth_add.add_argument("--username", required=True)
+    auth_add.add_argument("--password", required=True)
+    auth_add.add_argument("--role", choices=("reader", "proposer", "reviewer", "admin"), default="reader")
+    auth_add.add_argument("--capability", action="append", default=[])
+    validate = commands.add_parser("validate-inputs")
+    validate.add_argument("standard", type=Path)
+    validate.add_argument("audit", type=Path)
+    validate.add_argument("model", type=Path, nargs="?")
+
+    args = parser.parse_args()
+    try:
+        if args.command == "serve":
+            serve(args)
+        elif args.command == "auth-add":
+            from .auth import AuthStore
+            store = AuthStore(args.auth_db)
+            store.add_user(args.username, args.password, role=args.role, capabilities=args.capability)
+            print(json.dumps({"added": args.username, "role": args.role, "capabilities": sorted(store.capabilities(args.username))}))
+        else:
+            model = args.model.read_bytes() if args.model else None
+            refs = validate_inputs(args.standard.read_bytes(), args.audit.read_bytes(), model)
+            print(json.dumps([reference_data(ref) for ref in refs]))
+    except IntakeError as error:
+        parser.exit(2, json.dumps({"code": error.code, "location": error.location}) + "\n")
+    except (OSError, ValueError) as error:
+        parser.exit(2, str(error) + "\n")
+
+
+if __name__ == "__main__":
+    main()

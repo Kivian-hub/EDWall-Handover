@@ -1,0 +1,37 @@
+{
+  "format": "handover-rehearsal/1",
+  "synthetic": true,
+  "flow": "E17",
+  "kind": "model-release",
+  "producer": "3D",
+  "state": "published",
+  "projectId": "HO-SYN-01",
+  "packageId": "confirmed-model",
+  "revision": "3D-04",
+  "inputs": [
+    {
+      "flow": "E04",
+      "projectId": "HO-SYN-01",
+      "packageId": "requirements",
+      "revision": "STD-01",
+      "sha256": "d76aa9d986e3b6e912ee9b0f9db1d537ce2b261a95ad53b2e1e2851730504bda"
+    },
+    {
+      "flow": "E16",
+      "projectId": "HO-SYN-01",
+      "packageId": "approved-set",
+      "revision": "AU-03",
+      "sha256": "793116e81636d95305db69755dffa5218d14b80ec3a58c3106cefd7178f38d8c"
+    }
+  ],
+  "modelRevision": "M04",
+  "bindings": [
+    {
+      "objectId": "EQ-031",
+      "objectRevision": "R01",
+      "elementId": "mesh-031",
+      "status": "confirmed",
+      "evidenceId": "MODEL-EV-31"
+    }
+  ]
+}

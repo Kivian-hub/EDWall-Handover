@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-density="compact">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>EDWall Handover</title>
+<style><!--STYLES--></style>
+</head>
+<body>
+<header class="masthead">
+  <div class="brand"><strong>EDWall</strong><span>Handover</span></div>
+  <div class="settings">
+    <label><span data-text="language">Language</span>
+      <select id="language"><option value="en">English</option><option value="ru">Русский</option></select>
+    </label>
+    <label><span data-text="theme">Theme</span>
+      <select id="theme"><option value="light" data-text="light">Light</option><option value="dark" data-text="dark">Dark</option></select>
+    </label>
+  </div>
+</header>
+<nav class="global-nav" id="global-nav" aria-label="EDWall Handover views">
+  <strong>EDWall · Handover</strong>
+  <a href="#register-view" data-text="navRegister">Register</a>
+  <a href="#issuance-readiness" data-text="navReadiness">Issuance readiness</a>
+  <a href="#passport" data-text="navPassport">Passport</a>
+  <span class="nav-note" data-text="navStandalone">Autonomous training module · other modules not connected</span>
+</nav>
+<div class="io-bar">
+  <button id="export" type="button" data-text="exportView">Export view</button>
+  <label><span data-text="importView">Import view</span> <input id="import" type="file" accept="application/json"></label>
+  <button id="restore" type="button" data-text="restoreView">Restore saved view</button>
+  <output id="io-status" aria-live="polite"></output>
+</div>
+<main>
+  <div class="page-heading">
+    <div><p id="project" class="identifier"></p><h1 data-text="title">Engineering register</h1></div>
+    <p class="stamp" data-text="demo">Synthetic data · Prototype</p>
+  </div>
+  <section class="readiness" id="issuance-readiness" aria-labelledby="readiness-title">
+    <div class="panel-heading"><h2 id="readiness-title" data-text="readinessTitle">Issuance readiness</h2><p class="stamp" id="readiness-stamp"></p></div>
+    <p id="readiness-context" class="muted"></p>
+    <div class="table-wrap"><table><thead><tr><th scope="col" data-text="readinessGroup">Obligation group</th><th scope="col" data-text="readinessMet">Met / applicable</th></tr></thead><tbody id="readiness-rows"></tbody></table></div>
+    <div id="readiness-exclusions"><h3 data-text="outsideSet">Outside the set</h3><ul id="readiness-excluded"></ul></div>
+    <p class="muted readiness-basis" data-text="readinessBasis">Demo readiness is derived from the embedded register positions; it is not an approved profile assessment.</p>
+  </section>
+  <div class="workspace">
+    <section class="ledger" id="register-view" aria-labelledby="register-title">
+      <div class="panel-heading"><h2 id="register-title" data-text="entries">Register entries</h2><output id="count" aria-live="polite"></output></div>
+      <div class="filters">
+        <label><span data-text="snapshot">Snapshot</span><select id="snapshot"></select></label>
+        <label><span data-text="search">Search tag or object ID</span><input id="search" type="search"></label>
+        <label><span data-text="class">Class</span><select id="class"></select></label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col" data-text="tag">Tag</th><th scope="col" data-text="class">Class</th><th scope="col" data-text="object">Object ID</th><th scope="col" data-text="revision">Revision</th></tr></thead>
+          <tbody id="entries"></tbody>
+        </table>
+      </div>
+      <p id="empty" class="panel-heading" data-text="empty" hidden>No matching entries.</p>
+      <details class="sources"><summary data-text="sources">Source publications</summary><ul id="sources"></ul></details>
+    </section>
+    <section class="sheet" id="passport" aria-labelledby="passport-title"></section>
+  </div>
+</main>
+<script id="snapshot-data" type="application/json"><!--DATA--></script>
+<script><!--SCRIPT--></script>
+</body>
+</html>

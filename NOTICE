@@ -1,0 +1,13 @@
+EDWall · Handover
+Copyright 2026 EDWall contributors
+
+This repository is part of the local EDWall training-structural candidate preparation (EW-07).
+It contains synthetic demonstration fixtures and source code. No real project or working data is included.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+The license choice aligns Handover with the EDWall Standard project; it does not assert ownership of third-party material.
+
+Design tokens and Atlas visual reference: EDWall Atlas 1.0 (internal project document, not included).
+EDWall and Handover names identify this synthetic project; no separate trademark claim is made.
+
+Accepted EW-06 evidence, delivered archives, the frozen legacy import and internal coordination notes remain outside the tracked repository.

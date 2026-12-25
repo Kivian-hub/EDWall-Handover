@@ -1,0 +1,58 @@
+{
+  "format": "handover-rehearsal/1",
+  "synthetic": true,
+  "flow": "E16",
+  "kind": "validated",
+  "producer": "Audit",
+  "state": "published",
+  "projectId": "HO-SYN-01",
+  "packageId": "approved-set",
+  "revision": "AU-03",
+  "inputs": [
+    {
+      "flow": "E04",
+      "projectId": "HO-SYN-01",
+      "packageId": "requirements",
+      "revision": "STD-01",
+      "sha256": "d76aa9d986e3b6e912ee9b0f9db1d537ce2b261a95ad53b2e1e2851730504bda"
+    }
+  ],
+  "objects": [
+    {
+      "objectId": "EQ-031",
+      "objectRevision": "R01",
+      "classId": "motor",
+      "tag": "M-007",
+      "values": [
+        {
+          "attributeId": "power",
+          "value": 110,
+          "unit": "kW",
+          "status": "approved",
+          "decisionId": "D-031",
+          "evidenceId": "EV-031"
+        }
+      ]
+    },
+    {
+      "objectId": "DOC-014",
+      "objectRevision": "R01",
+      "classId": "load-sheet",
+      "tag": "L-014",
+      "values": []
+    }
+  ],
+  "relations": [
+    {
+      "relationId": "REL-02",
+      "relationTypeId": "described-by",
+      "sourceId": "EQ-031",
+      "sourceRevision": "R01",
+      "targetId": "DOC-014",
+      "targetRevision": "R01",
+      "status": "approved",
+      "decisionId": "D-032",
+      "evidenceId": "EV-032"
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+"""Validate local HO-1 rehearsal inputs before materializing a register."""
+
+import json
+from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
+from hashlib import sha256
+
+
+class IntakeError(ValueError):
+    def __init__(self, code, location):
+        self.code = code
+        self.location = location
+        super().__init__(f"{code}: {location}")
+
+
+@dataclass(frozen=True)
+class InputReference:
+    flow: str
+    project_id: str
+    package_id: str
+    revision: str
+    sha256: str
+
+
+@dataclass(frozen=True)
+class NativePublicationReference:
+    e04: InputReference
+    package_id: str
+    publication_sha256: str
+
+    def profile_fields(self):
+        return dict(packageId=self.package_id, revision=self.e04.revision,
+                    sha256=self.publication_sha256)
+
+
+def require(condition, code, location):
+    if not condition:
+        raise IntakeError(code, location)
+
+
+def exact_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def unique_members(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, "DUPLICATE_MEMBER", key)
+        result[key] = value
+    return result
+
+
+def reject_constant(value):
+    raise IntakeError("INVALID_JSON", value)
+
+
+def read(raw, flow, kind, producer):
+    require(type(raw) is bytes, "INVALID_INPUT", flow)
+    try:
+        data = json.loads(raw, object_pairs_hook=unique_members, parse_float=Decimal,
+                          parse_constant=reject_constant)
+    except IntakeError:
+        raise
+    except (ValueError, InvalidOperation, RecursionError) as error:
+        raise IntakeError("INVALID_JSON", flow) from error
+    require(isinstance(data, dict), "INVALID_INPUT", flow)
+    require(data.get("kind") != "delivery", "DELIVERY_BELONGS_TO_AUDIT", flow)
+    require(data.get("flow") == flow and data.get("kind") == kind, "WRONG_FLOW", flow)
+    require(data.get("format") == "handover-rehearsal/1" and data.get("synthetic") is True,
+            "UNSUPPORTED_FORMAT", flow)
+    require(data.get("producer") == producer and data.get("state") == "published",
+            "WRONG_PROJECTION", flow)
+    require(all(exact_text(data.get(key)) for key in ("projectId", "packageId", "revision")),
+            "MISSING_IDENTITY", flow)
+    ref = InputReference(flow, data["projectId"], data["packageId"], data["revision"],
+                         sha256(raw).hexdigest())
+    return data, ref
+
+
+def reference_data(ref):
+    return dict(flow=ref.flow, projectId=ref.project_id, packageId=ref.package_id,
+                revision=ref.revision, sha256=ref.sha256)
+
+
+def check_parents(data, ref, *parents):
+    require(all(ref.project_id == parent.project_id for parent in parents),
+            "PROJECT_MISMATCH", ref.flow)
+    require(data.get("inputs") == [reference_data(parent) for parent in parents],
+            "INPUT_MISMATCH", ref.flow)
+
+
+def records(data, name, identity):
+    rows = data.get(name)
+    require(isinstance(rows, list), "MISSING_RECORDS", name)
+    index = {}
+    for row in rows:
+        require(isinstance(row, dict), "INVALID_RECORD", name)
+        key = tuple(row.get(field) for field in identity)
+        require(all(exact_text(value) for value in key), "MISSING_IDENTITY", name)
+        require(key not in index, "DUPLICATE_RECORD", (name, key))
+        index[key] = row
+    return index
+
+
+def check_approval(row, location):
+    require(row.get("status") == "approved", "NOT_APPROVED", location)
+    require(all(exact_text(row.get(key)) for key in ("decisionId", "evidenceId")),
+            "MISSING_APPROVAL_EVIDENCE", location)
+
+
+def validate_inputs(standard_raw: bytes, audit_raw: bytes,
+                    model_raw: bytes | None = None) -> tuple[InputReference, ...]:
+    """Pin the validated byte snapshots. The rehearsal format cannot authorize an issue."""
+    refs, _, _, _ = checked_snapshot(standard_raw, audit_raw, model_raw)
+    return refs
+
+
+def checked_snapshot(standard_raw, audit_raw, model_raw):
+    standard, standard_ref = read(standard_raw, "E04", "standard", "Standard")
+    audit, audit_ref = read(audit_raw, "E16", "validated", "Audit")
+    check_parents(standard, standard_ref)
+    check_parents(audit, audit_ref, standard_ref)
+
+    classes = records(standard, "classes", ("classId",))
+    attributes = {key: records(row, "attributes", ("attributeId",))
+                  for key, row in classes.items()}
+    relation_types = records(standard, "relationTypes", ("relationTypeId",))
+    objects = records(audit, "objects", ("objectId", "objectRevision"))
+    require(bool(objects), "EMPTY_SCOPE", "E16.objects")
+    model_objects = set()
+    model_applicability = {}
+    for key, row in objects.items():
+        class_key = (row.get("classId"),)
+        require(exact_text(class_key[0]) and class_key in classes, "UNKNOWN_CLASS", key)
+        require(exact_text(row.get("tag")), "MISSING_TAG", key)
+        requirement = classes[class_key]
+        if requirement.get("model") == "required":
+            model_objects.add(key)
+            model_applicability[key] = {"status": "required"}
+        else:
+            require(requirement.get("model") == "not-applicable"
+                    and exact_text(requirement.get("modelReason")),
+                    "UNKNOWN_MODEL_APPLICABILITY", key)
+            model_applicability[key] = {
+                "status": "not-applicable", "reason": requirement["modelReason"],
+            }
+        values = records(row, "values", ("attributeId",))
+        for field, value in values.items():
+            require(field in attributes[class_key], "UNKNOWN_ATTRIBUTE", (key, field))
+            check_approval(value, (key, field))
+            approved_value = value.get("value")
+            require(type(approved_value) in (int, Decimal, bool) or exact_text(approved_value),
+                    "MISSING_OR_INVALID_VALUE", (key, field))
+
+    relations = records(audit, "relations", ("relationId",))
+    for key, row in relations.items():
+        check_approval(row, key)
+        relation_type = row.get("relationTypeId")
+        require(exact_text(relation_type) and (relation_type,) in relation_types,
+                "UNKNOWN_RELATION_TYPE", key)
+        for endpoint in ("source", "target"):
+            object_key = (row.get(endpoint + "Id"), row.get(endpoint + "Revision"))
+            require(all(exact_text(part) for part in object_key) and object_key in objects,
+                    "UNKNOWN_OBJECT_REVISION", (key, endpoint))
+
+    if model_raw is None:
+        require(not model_objects, "REQUIRED_MODEL_MISSING", "E17")
+        return (standard_ref, audit_ref), audit, None, model_applicability
+
+    model, model_ref = read(model_raw, "E17", "model-release", "3D")
+    check_parents(model, model_ref, standard_ref, audit_ref)
+    require(exact_text(model.get("modelRevision")), "MISSING_MODEL_REVISION", "E17")
+    bindings = records(model, "bindings", ("objectId", "objectRevision", "elementId"))
+    covered = set()
+    for key, row in bindings.items():
+        object_key = key[:2]
+        require(object_key in model_objects, "UNEXPECTED_MODEL_OBJECT", key)
+        require(row.get("status") == "confirmed" and exact_text(row.get("evidenceId")),
+                "UNCONFIRMED_BINDING", key)
+        covered.add(object_key)
+    require(model_objects == covered, "MODEL_COVERAGE_GAP", sorted(model_objects - covered))
+    return (standard_ref, audit_ref, model_ref), audit, model, model_applicability
