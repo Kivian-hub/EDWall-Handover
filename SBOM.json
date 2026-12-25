@@ -4,7 +4,7 @@
   "serialNumber": "ew08-handover-local-sbom-3",
   "version": 3,
   "metadata": {
-    "timestamp": "2026-12-25T17:05:42+00:00",
+    "timestamp": "2026-12-25T17:21:01+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
@@ -395,8 +395,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6470,
-      "sha256": "2bc872b7fe02dcdb6b2ae49353ca3260d138dd158c57c42fc143de66f10207b5"
+      "bytes": 6645,
+      "sha256": "c01b05e6f4f5c60a45a82e6f2be92bf9ad02e1585d984fee3760675e0d7b10f0"
     },
     {
       "path": "RELEASE-NOTES.md",
@@ -422,6 +422,11 @@
       "path": "docs/EW-08-HANDOVER.md",
       "bytes": 3550,
       "sha256": "be57fe6fbb349d6f11393add7984ab16490f89cd87e3f08ac276bb5a5fd4f3d2"
+    },
+    {
+      "path": "docs/REGISTERED-RECEIVE.md",
+      "bytes": 2775,
+      "sha256": "7d2d7389d55c9b9f2ac71f1fbed443bb0ac45a907b661b6f62a770fcbb205471"
     },
     {
       "path": "docs/THREAT-MODEL-HANDOVER.md",
@@ -840,13 +845,13 @@
     },
     {
       "path": "src/handover/activation.py",
-      "bytes": 3815,
-      "sha256": "f872c72fe9625c371cae00ce03e4543312e32d9af658da0dbf84c1fb42d2e67e"
+      "bytes": 3876,
+      "sha256": "2d8425ae2b4b231c78807592e79b9b28a88c8dab81bcc4f890daa3a101361e7d"
     },
     {
       "path": "src/handover/auth.py",
-      "bytes": 7277,
-      "sha256": "d124b78bcdca0002cbb8820389c4886314ed274bcd6d3b0b5accf933ba2ae3a4"
+      "bytes": 7356,
+      "sha256": "1faf85aeddd7e6a9d15dd52929ed2279b17b79cc417d37bc64f21c044b215bea"
     },
     {
       "path": "src/handover/build_pair.py",
@@ -860,8 +865,8 @@
     },
     {
       "path": "src/handover/build_server_bundle.py",
-      "bytes": 7474,
-      "sha256": "1b44bbed8796925a620748e1d9cc800bd233d1c110999c39b653acffe407f03a"
+      "bytes": 8129,
+      "sha256": "846a098d4b47e57272127e0bca7f3198c0d22f8b411bb1b90b4c46054a394cad"
     },
     {
       "path": "src/handover/collaboration.py",
@@ -960,8 +965,13 @@
     },
     {
       "path": "src/handover/server_local.py",
-      "bytes": 17335,
-      "sha256": "ab133806326108fbbdb94afb93ebc148cb8854d9d63f9f3685a0fd5c6799f145"
+      "bytes": 18558,
+      "sha256": "e90d282e558ffd64dd4e7bf5395aecccca8a3f390ffd23672bb55fffc739f647"
+    },
+    {
+      "path": "src/handover/server_receive.py",
+      "bytes": 8370,
+      "sha256": "73f9a32a9dd32cbcaca79b17db96d64bf53fb8177af5553310bbd04a5f68b4fb"
     },
     {
       "path": "src/handover/server_transfer.py",
@@ -970,8 +980,8 @@
     },
     {
       "path": "src/handover/staging.py",
-      "bytes": 7383,
-      "sha256": "94995fc2e76671fbf17ace8a0c086f9a28848d7ca350b16da83d05bf8c1fec41"
+      "bytes": 7667,
+      "sha256": "972c1d049f97d691f95bc0c8f493c17fa8f260119790990e341b689eeee096cf"
     },
     {
       "path": "src/handover/ui_theme.py",

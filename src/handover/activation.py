@@ -10,8 +10,8 @@ from .staging import BoundTransaction, Envelope, PURPOSES, Staging, reference_da
 class Activation:
     """Use CT-3 preview, activation and resume with Handover's original staged bytes."""
 
-    def __init__(self, path, *, authorize, clock):
-        self.staging = Staging(path, authorize=authorize, clock=clock)
+    def __init__(self, path, *, authorize, clock, permits_reference=None):
+        self.staging = Staging(path, authorize=authorize, clock=clock, permits_reference=permits_reference)
 
     def preview(self, *, expected: PackageReference, purpose: str, transfer_id: str, actor: str):
         return self._operate("preview", expected, purpose, transfer_id, actor)

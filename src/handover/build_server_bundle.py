@@ -15,7 +15,7 @@ CT3_SHA256 = "4f6b276b701b814a44e58d1d64f4bd37289d320bed5ce82db949097e37dc0656"
 SOURCES = (
     "server_local.py", "decision_entry.py", "decision_server.py", "decision_store.py",
     "decisions.py", "intake.py", "readiness.py", "register.py", "portable/tokens.css",
-    "server_transfer.py", "staging.py", "activation.py", "collaboration.py",
+    "server_transfer.py", "server_receive.py", "staging.py", "activation.py", "collaboration.py",
     "auth.py", "dispatch.py", "build_pair.py", "ui_theme.py",
 )
 FIXTURES = ("e04.json", "e16.json", "e17.json")
@@ -51,8 +51,10 @@ local listener. Cookie authentication is available as a local training mode:
 
 Then open /login in the browser (or POST the username/password form). The session
 cookie is HttpOnly; capabilities are re-read on every request. --auth-db cannot be
-combined with --identities-file. This is not SSO/product identity acceptance;
-publish/receive remain open work.
+combined with --identities-file. To enable the registered synthetic receiver,
+pass --receive-policy with an operator-controlled handover-local-receive/1 policy.
+The startup descriptor lists the enabled paths and policy digest. Production
+exchange requires an approved publication profile and supported identity service.
 """
 
 
@@ -69,6 +71,7 @@ def build(output):
             if not name.endswith("/") and name.startswith(("src/edwall_contracts/", "src/tectum/")):
                 files[name.removeprefix("src/")] = archive.read(name)
     files["README.md"] = USAGE.encode("utf-8")
+    files["REGISTERED-RECEIVE.md"] = (ROOT / "docs/REGISTERED-RECEIVE.md").read_bytes()
     manifest = {
         "moduleId": "handover", "edition": "Server", "version": VERSION,
         "status": "synthetic-local-rehearsal", "registeredReceiver": False,
@@ -98,6 +101,11 @@ def build(output):
         ],
         "receive": {"available": False, "productionFormats": [], "reason":
                     "Production publications and an approved receive profile are pending."},
+        "registeredSyntheticReceive": {
+            "enabledByDefault": False, "flag": "--receive-policy", "requires": "--auth-db",
+            "policySchema": "handover-local-receive/1", "descriptor": "startup.registeredReceive",
+            "paths": ["/receive", "/receive/status", "/receive/preview", "/receive/activate"],
+        },
         "ct3Rehearsal": {
             "mode": "bundled-synthetic-only", "enabledByDefault": False, "flag": "--ct3-rehearsal",
             "identitySource": "operator-pinned synthetic principal at process startup",

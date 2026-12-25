@@ -73,6 +73,7 @@ Open `/login` (EN/RU, light/dark) and use the account. `/collab` and the decisio
 - Optional local cookie auth with PBKDF2-HMAC-SHA256 passwords, hashed session tokens, HttpOnly SameSite=Lax cookie, capability ACL (read, decide, approve-exception, withdraw, admin) and live grant/revoke.
 - Offline build scripts: `handover.build_prototype`, `handover.build_server_bundle`, `handover.build_pair`.
 - Optional bundled synthetic CT-3 rehearsal with `--ct3-rehearsal`.
+- Optional authenticated [registered receiver](docs/REGISTERED-RECEIVE.md) for pinned synthetic E04, E16 and E17 packages. Enable it with `--receive-policy` and `--auth-db`.
 
 ## Limits and non-claims
 

@@ -129,8 +129,11 @@ def serve(args):
     case = build_case(snapshot)
     identities_file = getattr(args, "identities_file", None)
     auth_db = getattr(args, "auth_db", None)
+    receive_policy = getattr(args, "receive_policy", None)
     if auth_db is not None and identities_file is not None:
         raise ValueError("use --auth-db or --identities-file, not both")
+    if receive_policy is not None and auth_db is None:
+        raise ValueError("--receive-policy requires --auth-db")
     auth_store = AuthStore(auth_db) if auth_db is not None else None
     identities = read_identities(identities_file) if identities_file else None
     if auth_store is not None:
@@ -159,6 +162,17 @@ def serve(args):
 
     workspace.stats_provider = stats
     collab = CollabApplication(decisions, workspace, lambda: at)
+    receiver = None
+    receive_routes = {}
+    if receive_policy is not None:
+        from .server_receive import ROUTES, RegisteredReceiver
+
+        receive_routes = ROUTES
+        receiver = RegisteredReceiver(
+            args.data_dir / "registered-receive.sqlite", policy_path=receive_policy,
+            project_id=case.project, capabilities=auth_store.capabilities,
+            clock=lambda: session_now().astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        )
     transfer = None
     if args.ct3_rehearsal:
         from .server_transfer import TransferRehearsal
@@ -237,6 +251,8 @@ def serve(args):
                         decisions.permissions[who] = PERMISSIONS.get(current[who], frozenset())
             elif args.principal != "anonymous":
                 environ["REMOTE_USER"] = args.principal
+            if path in receive_routes:
+                return receiver(environ, start_response, receive_routes[path])
             if path == "/collab" or path.startswith("/collab/"):
                 if not environ.get("REMOTE_USER"):
                     return response(start_response, HTTPStatus.UNAUTHORIZED,
@@ -254,6 +270,9 @@ def serve(args):
             "principal": args.principal, "identityMode": "auth-db" if auth_store is not None else ("identities-file" if identities_file else "pinned"),
             "login": "/login" if auth_store is not None else None,
             "project": case.project, "revision": case.scope.revision, "collab": "/collab",
+            "registeredReceive": ({"syntheticOnly": True, "policySha256": receiver.policy_sha256,
+                                   "routes": {action: path for path, action in receive_routes.items()}}
+                                  if receiver is not None else None),
             "ct3Rehearsal": ({action: path for path, action in TRANSFER_ROUTES.items()}
                              if transfer is not None else None),
         }), flush=True)
@@ -276,6 +295,8 @@ def main():
                         help="training-only JSON user->role map, re-read per request")
     launch.add_argument("--auth-db", type=Path,
                         help="SQLite users/sessions database; enables cookie login and capability ACL")
+    launch.add_argument("--receive-policy", type=Path,
+                        help="register pinned synthetic publications for the loopback receiver (requires --auth-db)")
     launch.add_argument("--ct3-rehearsal", action="store_true")
     launch.add_argument("--at", default="2026-12-24T11:59:59+00:00")
     auth_add = commands.add_parser("auth-add")
