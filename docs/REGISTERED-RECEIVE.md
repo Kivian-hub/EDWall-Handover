@@ -10,6 +10,7 @@ Use a local session from /login. Assign only the capability needed for each acco
 | --- | --- | --- |
 | GET /receive | receive-stage | Registered project, scope, policy hash, and synthetic boundary |
 | POST /receive | receive-stage | Technical staging receipt for the verified bytes |
+| GET /receive/status | receive-read | Receiver descriptor for an independent status reader |
 | POST /receive/status | receive-read | Current transfer status and any existing receipt |
 | POST /receive/preview | receive-read | Staged revision, active revision and generation |
 | POST /receive/activate | receive-activate | Activation receipt for the expected generation |

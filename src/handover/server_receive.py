@@ -94,7 +94,7 @@ class RegisteredReceiver:
             return response(start_response, HTTPStatus.UNAUTHORIZED, {"error": "authentication-required"})
         if CAPABILITY[action] not in self.capabilities(actor):
             return response(start_response, HTTPStatus.FORBIDDEN, {"error": "forbidden"})
-        if action == "stage" and environ.get("REQUEST_METHOD") == "GET":
+        if action in ("stage", "status") and environ.get("REQUEST_METHOD") == "GET":
             return response(start_response, HTTPStatus.OK,
                             {"schema": "handover-local-receive/1", "projectId": self.project_id,
                              "scope": self.scope, "policySha256": self.policy_sha256, "syntheticOnly": True})
