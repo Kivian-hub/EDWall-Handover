@@ -23,6 +23,16 @@ def sha256_file(path):
     return sha256(Path(path).read_bytes()).hexdigest()
 
 
+def canonical_lf(data):
+    """Stable source hash input: CRLF or lone CR become LF, independent of checkout EOL."""
+    return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+
+
+def source_record(relative_path):
+    data = canonical_lf((ROOT / relative_path).read_bytes())
+    return {"path": str(relative_path).replace("\\", "/"), "bytes": len(data), "sha256": sha256(data).hexdigest()}
+
+
 def normalized_license(name, dist):
     meta = dist.metadata
     expression = meta.get("License-Expression")
@@ -89,8 +99,8 @@ def main():
         if c["name"] == "pytest":
             deps = [refs[n] for n in ("pluggy", "iniconfig", "packaging", "pygments", "colorama") if n in refs]
         graph.append({"ref": c["bom-ref"], "dependsOn": deps})
-    sbom = {"bomFormat": "CycloneDX-inspired", "specVersion": "1.5", "serialNumber": "ew08-handover-local-sbom-2",
-            "version": 2, "metadata": {"timestamp": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+    sbom = {"bomFormat": "CycloneDX-inspired", "specVersion": "1.5", "serialNumber": "ew08-handover-local-sbom-3",
+            "version": 3, "metadata": {"timestamp": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
               "component": {"type": "application", "name": "EDWall Handover", "version": "0.6.0-ew06-release",
                             "bom-ref": "pkg:generic/edwall-handover@0.6.0-ew06-release", "license": "Apache-2.0"},
               "tools": ["scripts/generate_sbom.py (stdlib only, no network)"]},
@@ -101,7 +111,8 @@ def main():
                 "graph": graph,
                 "transitiveLimits": "Closure covers pytest and its declared installed test dependencies on this local Windows/Python 3.14 environment. Optional extras and non-installed platforms are not exhaustive. No upstream wheel/index integrity was checked."},
             "components": components,
-            "sourceFiles": [{"path": p, "bytes": (ROOT/p).stat().st_size, "sha256": sha256((ROOT/p).read_bytes()).hexdigest()} for p in files],
+            "sourceFilesHash": {"algorithm": "sha256", "canonicalization": "LF: CRLF and lone CR normalized to LF before hashing; bytes is the canonical byte count", "note": "Stable across Git LF checkouts, CRLF working trees and platforms; equals Git blob bytes for tracked LF-normalized files."},
+            "sourceFiles": [source_record(p) for p in files],
             "knownGaps": ["No upstream index/wheel/signature hash verified (offline).", "CT-3 bundled edwall_contracts/tectum source is outside this tracked source tree and absent from this SBOM; full built Server bundle closure needs a separate CT-3 license inventory.", "No vulnerability database consulted.", "Colorama normalized from its local BSD 3-clause LICENSE text because metadata exposes only a generic BSD classifier."],
             "licenseSummaryFile": "LICENSES.md",
             "boundary": "Offline local inventory. No network/license database. Not a legal or vulnerability certification; no clean-license claim."}
@@ -115,6 +126,6 @@ def main():
     lines += ["", "The non-stdlib import names in source are edwall_contracts and tectum; these are supplied only to the built Server archive from the pinned local CT-3 source, not to the tracked source tree or its clean-copy tests.", "",
               "Known gaps: local metadata only, no upstream wheel/signature verification, no CT-3 bundled-code license inventory, no network/license database or legal review. Not a clean-license claim."]
     (ROOT/"LICENSES.md").write_text("\n".join(lines)+"\n", encoding="utf-8")
-    print(json.dumps({"schema":"ew08-handover-sbom-2","sourceFiles":len(files),"devComponents":len(components),"nonStdlibImports":nonstd,"sbomSha256":sha256((ROOT/'SBOM.json').read_bytes()).hexdigest()}))
+    print(json.dumps({"schema":"ew08-handover-sbom-3","sourceFiles":len(files),"devComponents":len(components),"nonStdlibImports":nonstd,"sbomSha256":sha256((ROOT/'SBOM.json').read_bytes()).hexdigest()}))
 
 if __name__ == "__main__": main()

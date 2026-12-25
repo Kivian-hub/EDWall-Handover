@@ -1,5 +1,9 @@
 # Changelog · Handover release line
 
+## EW-08 F-01 remediation r2 (local, 2026-12-25)
+- Reviewer HIGH F-01: SBOM source hashes were raw working-tree bytes; 3 CRLF worktree files did not match clean-clone LF. SBOM v3 now hashes canonical LF bytes and reports canonical byte counts; all 145 sourceFiles match clean clone.
+- Added 2 cross-EOL/SBOM regression tests → 58 passed; no runtime/UI change. New candidate tag handover-ew08-candidate-0.6.0-r2; earlier tags remain.
+
 ## EW-08 candidate (local, 2026-12-25)
 - Repository hardening only, runtime/UI code unchanged from 0.6.0-ew06-release.
 - Added 5 security regression tests (56 total): cookie-auth Origin CSRF rejection, traversal-like attachment/job IDs, malformed/oversize/ZIP-like import rejection, count mismatch, pinned CT-3 ZIP digest check before ZipFile open.

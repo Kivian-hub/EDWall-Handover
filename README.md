@@ -7,7 +7,7 @@ Local training-structural source candidate for the EDWall Handover workspace: en
 ## What is here
 
 - `src/handover/` — Python standard-library code for register assembly, intake validation, readiness, decisions, Server (WSGI), collaboration, withdrawal protocol, local cookie auth and build tooling.
-- `src/tests/` — pytest suite (56 tests in the prepared candidate, including five EW-08 security regression cases).
+- `src/tests/` — pytest suite (58 tests in the prepared candidate: 5 EW-08 security regression cases and 2 SBOM cross-EOL reproducibility tests added to the earlier 51).
 - `scripts/fuzz_handover.py`, `scripts/generate_sbom.py` — offline bounded parser fuzz and SBOM tools.
 - [SBOM.json](SBOM.json), [LICENSES.md](LICENSES.md), [docs/THREAT-MODEL-HANDOVER.md](docs/THREAT-MODEL-HANDOVER.md), [docs/CLAIMS-MATRIX-HANDOVER.md](docs/CLAIMS-MATRIX-HANDOVER.md) — local security/supply-chain and claims review notes.
 - `fixtures/` — synthetic training fixtures and the CT-3 Server rehearsal packets.
@@ -36,7 +36,7 @@ $env:PYTHONPATH = 'src'
 python -B -m pytest -q src/tests
 ```
 
-Expected: 56 passed. A network-independent clean-clone build/CI run of the same suite is documented in the EW-08 evidence (outside this repository).
+Expected: 58 passed. A network-independent clean-clone build/CI run of the same suite is documented in the EW-08/F-01 evidence (outside this repository).
 
 ## Portable build
 

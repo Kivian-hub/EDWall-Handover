@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX-inspired",
   "specVersion": "1.5",
-  "serialNumber": "ew08-handover-local-sbom-2",
-  "version": 2,
+  "serialNumber": "ew08-handover-local-sbom-3",
+  "version": 3,
   "metadata": {
-    "timestamp": "2026-12-25T07:47:48+00:00",
+    "timestamp": "2026-12-25T08:34:26+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
@@ -312,6 +312,11 @@
       "requiresDist": []
     }
   ],
+  "sourceFilesHash": {
+    "algorithm": "sha256",
+    "canonicalization": "LF: CRLF and lone CR normalized to LF before hashing; bytes is the canonical byte count",
+    "note": "Stable across Git LF checkouts, CRLF working trees and platforms; equals Git blob bytes for tracked LF-normalized files."
+  },
   "sourceFiles": [
     {
       "path": ".gitattributes",
@@ -355,8 +360,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 2552,
-      "sha256": "a5afab406783610156b8c6e0fe3ce153d2a50072b86ddedb936b089230f050df"
+      "bytes": 2988,
+      "sha256": "4b2382638e243360cc4a4ae85401152d1b6fc2ad2ec6432ea8176fa15ddcea22"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -366,12 +371,12 @@
     {
       "path": "CONTRIBUTING.md",
       "bytes": 1225,
-      "sha256": "12081de116885a9629b30c093f65cbda419e0c51fd5fb7031a37b141a0630d50"
+      "sha256": "cb4e1ecfe147eaaaf49d97a1d5330841f67e8d92872eb963b52d42164862a592"
     },
     {
       "path": "LEGACY-MAP.json",
-      "bytes": 8396,
-      "sha256": "efbfcf0ba24f96cd95267eaa0f0ed00b643d1a54c7c4491d34b2ffe78ebe9273"
+      "bytes": 8119,
+      "sha256": "a4918a53a4d27409c8d2dbc98aa6a1d0fcf6a3457ac95f344bc37855af5fa6a5"
     },
     {
       "path": "LICENSE",
@@ -390,13 +395,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 6411,
-      "sha256": "e0fe9c8f695e8cf23ff5f14ff134b1c52e531a4d000cb30cfd4a44398f15a6cd"
+      "bytes": 6470,
+      "sha256": "2bc872b7fe02dcdb6b2ae49353ca3260d138dd158c57c42fc143de66f10207b5"
     },
     {
       "path": "RELEASE-NOTES.md",
-      "bytes": 2681,
-      "sha256": "a63207c4a50a2b1c24444072ff61bfab7808d33778499862c4f09fce43dfc762"
+      "bytes": 2928,
+      "sha256": "a7cf486f4160d0db2b8132cf42099b7448abde02a5e667275ce42d7764474e56"
     },
     {
       "path": "SECURITY.md",
@@ -410,13 +415,13 @@
     },
     {
       "path": "docs/CLAIMS-MATRIX-HANDOVER.md",
-      "bytes": 4998,
-      "sha256": "76b7fc30aeb17fe8d1719978658aa31a4049bac459ed5c69f054543fe3d7afcf"
+      "bytes": 5383,
+      "sha256": "e5b3a4417f355d688d9ea57947c1cb93bdbf10b991365a0def2c874292c70297"
     },
     {
       "path": "docs/EW-08-HANDOVER.md",
-      "bytes": 3054,
-      "sha256": "d9f38215f5583bb26657aec16750c3db7de64bf0f70fcb5722b4a0a6b7590f0d"
+      "bytes": 3489,
+      "sha256": "f0dc35f486626865b6abbaf3c3b305dd98c8dd2877b2a7ff70a14c3bafe186da"
     },
     {
       "path": "docs/THREAT-MODEL-HANDOVER.md",
@@ -460,8 +465,8 @@
     },
     {
       "path": "legacy/impact-1.2/Tectum-Impact-1.2/04-DECISIONS.md",
-      "bytes": 16557,
-      "sha256": "fe917a14517daeac3494b63f83ae6a5b2ec411d4f6aeb21c8b7d1bc89164e58e"
+      "bytes": 16478,
+      "sha256": "c0935e23e55ed7ad1ff7809e2034384a7185d998a0bda73bdc9118712b5b20c8"
     },
     {
       "path": "legacy/impact-1.2/Tectum-Impact-1.2/08-LOGIC.md",
@@ -810,8 +815,8 @@
     },
     {
       "path": "pytest.ini",
-      "bytes": 115,
-      "sha256": "42867133e4983b7c5326b6cf28a06242792287cc8c9e8f177eafd4173dfa25e8"
+      "bytes": 110,
+      "sha256": "506e0b9c3ea2f410aee865e0f370abab4eea366ec7234e2c88588fd8f693afb1"
     },
     {
       "path": "requirements-dev.txt",
@@ -830,8 +835,8 @@
     },
     {
       "path": "scripts/generate_sbom.py",
-      "bytes": 8553,
-      "sha256": "3581901582313127726b47cec995a85db1d366e3bb026dd4ede17b35108948da"
+      "bytes": 9162,
+      "sha256": "b8fabee439a1c2a768c0778997a95e1d549058d66aef59a89d6aac9bbb3f40fd"
     },
     {
       "path": "src/handover/activation.py",
@@ -1027,6 +1032,11 @@
       "path": "src/tests/test_register.py",
       "bytes": 2886,
       "sha256": "086c42c749989928685a6b02f053bacc6f9b4808c27919437ab790ef54f6707b"
+    },
+    {
+      "path": "src/tests/test_sbom_reproducibility.py",
+      "bytes": 2425,
+      "sha256": "9d15d9530f58d01248d932f2f9f052e519d41475b9b0340d15c6fdecdea74dc5"
     },
     {
       "path": "src/tests/test_withdrawal.py",
