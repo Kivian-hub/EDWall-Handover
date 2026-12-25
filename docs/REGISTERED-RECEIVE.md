@@ -29,7 +29,10 @@ Add --delivery-plan to register an operator-controlled handover-local-delivery/1
 | --- | --- | --- |
 | POST /delivery/issue | delivery-issue | Freeze E20 once all three inputs are active |
 | GET /delivery/package | delivery-respond, exact recipient ID | Download the issued ZIP |
+| GET/POST /delivery/customer | delivery-respond, exact recipient ID | Open the customer form and submit E21 |
 | POST /delivery/response | delivery-respond, exact recipient ID | Store one customer decision E21 |
 | GET /delivery | delivery-read | Read the issued package evidence and any customer response |
 
 Send JSON with packageSha256 to issue. To respond, send packageSha256, requestId, outcome and notes. The decision endpoints accept accepted, accepted_with_comments or rejected. Retrying the same response returns the original evidence. The E30 prepared status points to the ZIP hash, while the E30 acceptance status points to the independent E21 hash. The server records both in the receiver SQLite state.
+
+After local sign-in, the named recipient can open /delivery/customer to download the protected archive and record one E21 decision in the browser. The route accepts a form bound to the exact E20 hash. On success it renders the recorded decision on the same page.

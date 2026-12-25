@@ -110,7 +110,7 @@ def build(output):
         "registeredSyntheticDelivery": {
             "enabledByDefault": False, "flag": "--delivery-plan",
             "requires": ["--receive-policy", "--auth-db"], "planSchema": "handover-local-delivery/1",
-            "paths": ["/delivery", "/delivery/issue", "/delivery/package", "/delivery/response"],
+            "paths": ["/delivery", "/delivery/customer", "/delivery/issue", "/delivery/package", "/delivery/response"],
         },
         "ct3Rehearsal": {
             "mode": "bundled-synthetic-only", "enabledByDefault": False, "flag": "--ct3-rehearsal",

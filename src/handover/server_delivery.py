@@ -1,10 +1,12 @@
 """Issue a pinned synthetic E20 archive and receive a separate E21 outcome."""
 
 from hashlib import sha256
+from html import escape
 from http import HTTPStatus
 from io import BytesIO
 import json
 from pathlib import Path
+from urllib.parse import parse_qs
 from zipfile import BadZipFile, ZipFile
 import zlib
 
@@ -16,9 +18,10 @@ from .decision_server import response
 from .exchange_out import E21_OUTCOMES, build_e30_status, record_e21_response
 from .server_receive import reference
 from .staging import reference_data
+from .ui_theme import parse_preferences
 
 
-DELIVERY_PATHS = {"/delivery", "/delivery/issue", "/delivery/package", "/delivery/response"}
+DELIVERY_PATHS = {"/delivery", "/delivery/issue", "/delivery/package", "/delivery/response", "/delivery/customer"}
 INPUTS = {"E04", "E16", "E17"}
 MAX_PACKAGE = 16 * 1024 * 1024
 MAX_MANIFEST = 128 * 1024
@@ -157,10 +160,13 @@ class RegisteredDelivery:
             return response(start_response, HTTPStatus.UNAUTHORIZED, {"error": "authentication-required"})
         path, method = environ["PATH_INFO"], environ.get("REQUEST_METHOD")
         capability = {"/delivery": "delivery-read", "/delivery/issue": "delivery-issue",
-                      "/delivery/package": "delivery-respond", "/delivery/response": "delivery-respond"}[path]
+                      "/delivery/package": "delivery-respond", "/delivery/response": "delivery-respond",
+                      "/delivery/customer": "delivery-respond"}[path]
         customer = capability == "delivery-respond"
         if capability not in self.capabilities(actor) or (customer and actor != self.release["recipientId"]):
             return response(start_response, HTTPStatus.FORBIDDEN, {"error": "forbidden"})
+        if path == "/delivery/customer":
+            return self.customer_page(environ, start_response, actor, method)
         expected_method = "POST" if path in ("/delivery/issue", "/delivery/response") else "GET"
         if method != expected_method:
             return response(start_response, HTTPStatus.METHOD_NOT_ALLOWED, {"error": "method-not-allowed"})
@@ -181,17 +187,23 @@ class RegisteredDelivery:
             return [self.archive]
         return response(start_response, HTTPStatus.OK, result)
 
-    def read_request(self, environ, path):
-        require(environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower() == "application/json",
-                "request.media", "application/json", "MEDIA_TYPE")
+    @staticmethod
+    def request_bytes(environ, media):
+        require(environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower() == media,
+                "request.media", media, "MEDIA_TYPE")
         length = environ.get("CONTENT_LENGTH", "")
         require(length.isascii() and length.isdecimal() and 0 < len(length) <= 5,
                 "request.length", "decimal content length")
         size = int(length)
         limit(size, 4096, "request.length")
         raw = environ["wsgi.input"].read(size)
-        require(size > 0 and len(raw) == size, "request.length", "complete JSON")
-        data = parse(raw)
+        require(size > 0 and len(raw) == size, "request.length", "complete body")
+        return raw
+
+    def read_request(self, environ, path):
+        return self.validate_request(parse(self.request_bytes(environ, "application/json")), path)
+
+    def validate_request(self, data, path):
         keys = {"packageSha256"} if path == "/delivery/issue" else {"packageSha256", "requestId", "outcome", "notes"}
         require(type(data) is dict and data.keys() == keys, "request", "exact operation fields")
         require(data["packageSha256"] == self.release["packageSha256"], "request.packageSha256", "exact E20 pin",
@@ -203,6 +215,69 @@ class RegisteredDelivery:
                                                        and len(note) <= 512 for note in data["notes"]),
                     "request", "customer decision")
         return data
+
+    def customer_page(self, environ, start_response, actor, method):
+        language, theme = parse_preferences(environ)
+        if method not in ("GET", "POST"):
+            return response(start_response, HTTPStatus.METHOD_NOT_ALLOWED, {"error": "method-not-allowed"})
+        error = None
+        if method == "POST":
+            try:
+                raw = self.request_bytes(environ, "application/x-www-form-urlencoded")
+                fields = parse_qs(raw.decode("ascii"), keep_blank_values=True, strict_parsing=True, max_num_fields=3)
+                require(fields.keys() == {"packageSha256", "outcome", "notes"}
+                        and all(len(values) == 1 for values in fields.values()), "customer.form", "exact form fields")
+                data = {key: row[0] for key, row in fields.items()}
+                data["requestId"] = "E21-FORM-" + self.release["packageSha256"][:16]
+                data["notes"] = [data["notes"].strip()] if data["notes"].strip() else []
+                self.validate_request(data, "/delivery/response")
+                self.receiver.store.transact(self.receiver.project_id, "Handover", lambda state: self.operation(
+                    state, "/delivery/response", actor, data))
+                start_response("303 See Other", [("Location", f"/delivery/customer?lang={language}&theme={theme}"),
+                                                  ("Cache-Control", "no-store"), ("Content-Length", "0")])
+                return [b""]
+            except ValueError as problem:
+                error = problem.code if isinstance(problem, ContractError) else "INVALID_FORM"
+        view = self.receiver.store.transact(self.receiver.project_id, "Handover",
+                                            lambda state: self.operation(state, "/delivery", actor, None))
+        ru = language == "ru"
+        title = "Приёмка комплекта" if ru else "Handover set acceptance"
+        labels = {"accepted": "Принято" if ru else "Accepted",
+                  "accepted_with_comments": "Принято с замечаниями" if ru else "Accepted with comments",
+                  "rejected": "Отклонено" if ru else "Rejected"}
+        action = f"/delivery/customer?lang={language}&amp;theme={theme}"
+        package_sha = escape(self.release["packageSha256"])
+        body = (f'<h1>{title}</h1><p>{escape(self.release["releaseId"])} / {escape(self.release["releaseRevision"])}</p>'
+                f'<p><code>{package_sha}</code></p>')
+        if view["issue"] is None:
+            body += "<p>" + ("Комплект ожидает выдачи." if ru else "The handover set awaits issue.") + "</p>"
+        else:
+            body += '<p><a href="/delivery/package">' + ("Скачать комплект E20" if ru else "Download E20 set") + "</a></p>"
+            if view["decision"] is not None:
+                decision = view["decision"]
+                body += f'<h2>E21 · {labels[decision["response"]["outcome"]]}</h2><p><code>{decision["sha256"]}</code></p>'
+            else:
+                options = "".join(f'<option value="{value}">{label}</option>' for value, label in labels.items())
+                notice = f'<p role="alert">{escape(error)}</p>' if error else ""
+                body += (notice + f'<form method="post" action="{action}">'
+                         f'<input type="hidden" name="packageSha256" value="{package_sha}">'
+                         + ('<label>Решение' if ru else '<label>Decision') + f'<select name="outcome">{options}</select></label>'
+                         + ('<label>Замечания' if ru else '<label>Comments') + '<textarea name="notes" maxlength="512"></textarea></label>'
+                         + ('<button>Записать решение E21</button>' if ru else '<button>Record E21 decision</button>') + '</form>')
+        notice = "Учебный комплект · синтетические данные" if ru else "Training handover · synthetic data"
+        colors = "light dark" if theme == "auto" else theme
+        html = (f'<!doctype html><html lang="{language}"><meta charset="utf-8"><meta name="viewport" '
+                f'content="width=device-width, initial-scale=1"><title>{title}</title>'
+                f'<style>:root{{color-scheme:{colors};font:16px system-ui}}body{{max-width:50rem;margin:2rem auto;'
+                'padding:0 1rem}h1,h2{font-family:Georgia,serif}code{overflow-wrap:anywhere}'
+                'label,select,textarea{display:block;margin:.5rem 0}textarea{width:min(35rem,95%);min-height:6rem}'
+                'button{padding:.5rem .8rem}</style><main>'
+                f'<p>{notice}</p>{body}</main></html>').encode()
+        start_response("400 Bad Request" if error else "200 OK",
+                       [("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(html))),
+                        ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
+                        ("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'")])
+        return [html]
 
     def operation(self, state, path, actor, data):
         deliveries = state.get("handoverDeliveries", {})
