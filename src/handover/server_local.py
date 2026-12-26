@@ -21,7 +21,7 @@ from .decisions import Assessment, ExceptionGrant, Scope, require_aware
 from .intake import IntakeError, reference_data, validate_inputs
 from .readiness import Position, model_link_positions
 from .register import materialize_register
-from .ui_theme import PAGE_CSP, AUTO_DARK_CSS, parse_preferences, theme_suffix, theme_links
+from .ui_theme import PAGE_CSP, AUTO_DARK_CSS, display_query, parse_preferences, theme_suffix, theme_links
 
 
 HOST = "127.0.0.1"
@@ -234,7 +234,8 @@ def serve(args):
                     token = _session_token(environ)
                     if token:
                         auth_store.revoke_session(token, at=session_now())
-                    start_response("303 See Other", [("Location", "/login"),
+                    suffix = display_query(environ) if environ.get("QUERY_STRING") else ""
+                    start_response("303 See Other", [("Location", "/login" + suffix),
                         ("Set-Cookie", "ew05_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict"),
                         ("Content-Length", "0")])
                     return [b""]
@@ -250,7 +251,7 @@ def serve(args):
                 username = fields.get("username", "")
                 if auth_store.authenticate(username, fields.get("password", "")):
                     token = auth_store.create_session(username, at=session_now(), ttl_seconds=3600)
-                    start_response("303 See Other", [("Location", "/collab?lang=" + login_lang + theme_suffix(login_theme)),
+                    start_response("303 See Other", [("Location", "/collab" + display_query(environ)),
                         ("Set-Cookie", "ew05_session=" + token + "; Path=/; HttpOnly; SameSite=Strict; Max-Age=3600"),
                         ("Content-Length", "0"),
                         ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer")])

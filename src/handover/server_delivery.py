@@ -21,7 +21,7 @@ from .register import materialize_register
 from .exchange_out import E21_OUTCOMES, build_e30_status, record_e21_response
 from .server_receive import reference
 from .staging import Envelope, reference_data
-from .ui_theme import PAGE_CSP, AUTO_DARK_CSS, parse_preferences, theme_links, theme_suffix
+from .ui_theme import PAGE_CSP, AUTO_DARK_CSS, display_query, parse_preferences, theme_links, theme_suffix
 
 
 _ERROR_TEXT = {
@@ -304,7 +304,7 @@ class RegisteredDelivery:
                 self.validate_request(data, "/delivery/response")
                 self.receiver.store.transact(self.receiver.project_id, "Handover", lambda state: self.operation(
                     state, "/delivery/response", actor, data))
-                start_response("303 See Other", [("Location", f"/delivery/customer?lang={language}{theme_suffix(theme)}"),
+                start_response("303 See Other", [("Location", "/delivery/customer" + display_query(environ)),
                                                   ("Cache-Control", "no-store"), ("Referrer-Policy", "no-referrer"),
                                                   ("Content-Length", "0")])
                 return [b""]

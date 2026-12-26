@@ -43,12 +43,25 @@ def theme_suffix(theme):
     return "" if theme == "light" else "&theme=" + theme
 
 
+def display_query(environ):
+    """Forward only validated display choices after a POST, including explicit Light."""
+    language, theme = parse_preferences(environ)
+    fields = parse_qs(environ.get("QUERY_STRING", ""), keep_blank_values=True)
+    ui = fields.get("ui", [""])[0]
+    query = "?lang=" + language
+    if "theme" in fields:
+        query += "&theme=" + theme
+    if ui in ("atlas", "eims"):
+        query += "&ui=" + ui
+    return query
+
+
 def theme_links(path, language, theme):
     """Query-based theme selector links (no script required)."""
     labels = THEME_LABELS[language]
     out = []
     for option in ("light", "dark", "auto"):
-        href = path + "?lang=" + language + ("&theme=" + option if option != "light" else "")
+        href = path + "?lang=" + language + "&theme=" + option
         out.append('<a href="' + href + '"' + (' aria-current="true"' if option == theme else "")
                    + ">" + labels[option] + "</a>")
     title = "Интерфейс" if language == "ru" else "Interface"
@@ -76,6 +89,17 @@ _PREFERENCES = '''(() => {
       else link.removeAttribute("aria-current");
     }
     for (const field of document.querySelectorAll('input[type=hidden][name=theme]')) field.value = root.dataset.theme;
+    for (const field of document.querySelectorAll('form[method=get] input[type=hidden][name=ui]')) field.value = control.value;
+    // The POST body is a strict business contract. Update only the local URL.
+    for (const form of document.querySelectorAll("form[method=post][action]")) {
+      // The decision form has a control named "action" that shadows form.action.
+      const url = new URL(form.getAttribute("action"), location.href);
+      if (url.origin !== location.origin || (!url.searchParams.has("lang") && url.pathname !== "/logout")) continue;
+      url.searchParams.set("lang",root.lang);
+      url.searchParams.set("theme",root.dataset.theme);
+      url.searchParams.set("ui",control.value);
+      form.setAttribute("action", url.pathname + url.search);
+    }
     for (const link of document.querySelectorAll("a[href]")) {
       const url = new URL(link.href);
       if (url.origin !== location.origin || !url.searchParams.has("lang")) continue;

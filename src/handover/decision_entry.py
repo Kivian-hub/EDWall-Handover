@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from urllib.parse import parse_qs
 
-from .ui_theme import PAGE_CSP, AUTO_DARK_CSS, parse_preferences, theme_suffix, theme_links
+from .ui_theme import PAGE_CSP, AUTO_DARK_CSS, THEME_LABELS, parse_preferences, theme_suffix, theme_links
 
 
 TEXT = {
@@ -186,7 +186,7 @@ class DecisionEntry:
             '@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}</style></head><body>'
             f'<a class="skip-link" href="#main-content">{escape(labels["skip"])}</a>'
             + header +
-            f'<main id="main-content"><div class="prefs"><nav aria-label="{escape(labels["themeLanguage"])}">{language_nav}</nav><nav aria-label="{escape(theme_nav.split(":",1)[0])}">{theme_nav}</nav></div>'
+            f'<main id="main-content"><div class="prefs"><nav aria-label="{escape(labels["themeLanguage"])}">{language_nav}</nav><nav aria-label="{escape(THEME_LABELS[language]["label"])}">{theme_nav}</nav></div>'
             f'<h1>{labels["title"]}</h1>{context}{notice}{content}</main></body></html>'
         ).encode("utf-8")
         start_response(f"{status.value} {status.phrase}", [

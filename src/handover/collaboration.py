@@ -431,7 +431,8 @@ class CollabApplication:
                 '<div><dt>' + escape(T["jobs"]) + '</dt><dd>' + str(totals["jobs"]) + '</dd></div>'
                 '<div><dt>' + escape(T["active"]) + '</dt><dd>' + str(totals["activeDecisions"]) + '</dd></div>'
                 '<div><dt>' + escape(T["withdrawnCount"]) + '</dt><dd>' + str(totals["withdrawn"]) + '</dd></div></dl>'
-                '<form method="get" action="/collab"><input type="hidden" name="lang" value="' + lang + '"><input type="hidden" name="theme" value="' + theme + '">'
+                '<form method="get" action="/collab"><input type="hidden" name="ui" value="">'
+                '<input type="hidden" name="lang" value="' + lang + '"><input type="hidden" name="theme" value="' + theme + '">'
                 '<label>' + escape(T["search"]) + ' <input name="q" value="' + escape(q) + '"></label>'
                 '<button>' + escape(T["find"]) + '</button></form>'
                 '<h2>' + escape(T["links"]) + ' · ' + str(len(rows)) + ' ' + escape(T["matching"]) + '</h2>' + links_section +

@@ -4,7 +4,7 @@
   "serialNumber": "ew08-handover-local-sbom-3",
   "version": 3,
   "metadata": {
-    "timestamp": "2026-12-26T20:32:12+00:00",
+    "timestamp": "2026-12-26T20:41:40+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
@@ -970,13 +970,13 @@
     },
     {
       "path": "src/handover/collaboration.py",
-      "bytes": 30030,
-      "sha256": "096f8bbbd520b44bf1be49f31265959a75366f89939fd351487cda55c06c10c7"
+      "bytes": 30089,
+      "sha256": "8949f5c627e1fba35faec676c759e47e2e21e58e99d4f2f61c0fc6e507b98acd"
     },
     {
       "path": "src/handover/decision_entry.py",
-      "bytes": 13409,
-      "sha256": "dde4944c9bcf0c5d4603aa8c3bab71a852037ae18b79fff9916f7899f6a9081c"
+      "bytes": 13429,
+      "sha256": "95307b540248d0b3f895f16719c1754babede46384bf4f0c8e109f3b92d0c2d5"
     },
     {
       "path": "src/handover/decision_server.py",
@@ -1075,8 +1075,8 @@
     },
     {
       "path": "src/handover/portable/prototype.js",
-      "bytes": 22623,
-      "sha256": "47db86e5faaab81b4a5477349406bb9e75b9f7a84ab82e405015fd6a430d12f6"
+      "bytes": 23281,
+      "sha256": "56322c5ab99a6add42625154e5d2f87a8fdadff92a3090286d6683ecca27646e"
     },
     {
       "path": "src/handover/portable/review_thread.js",
@@ -1115,13 +1115,13 @@
     },
     {
       "path": "src/handover/server_delivery.py",
-      "bytes": 32366,
-      "sha256": "ce15c5db28d9df0e02cf5b3f26d933041724fa658d1b485642d0436ef3572036"
+      "bytes": 32368,
+      "sha256": "b3bec9b53659f0fbdea9fa0eaac793063c97faf7d4379ac3dda8291b7ad93258"
     },
     {
       "path": "src/handover/server_local.py",
-      "bytes": 21954,
-      "sha256": "7d864bd2ccc579ea33370cf499498633d1acb741d5678ca650eb6262cea35e63"
+      "bytes": 22047,
+      "sha256": "fc835a62f30c2b9cc02d351381b8421bfac9b0b63e42779908d51563d6245fe3"
     },
     {
       "path": "src/handover/server_receive.py",
@@ -1140,8 +1140,8 @@
     },
     {
       "path": "src/handover/ui_theme.py",
-      "bytes": 5353,
-      "sha256": "ae7fa3990aabbedd2bae16804b3b5ec7766fa7960f37573eb32bfc270d2fafe2"
+      "bytes": 6551,
+      "sha256": "4c6f9bb9da85f7e19be83f622e22a735e9de43c54e22a141b2430f43bad22188"
     },
     {
       "path": "src/tests/conftest.py",
@@ -1252,6 +1252,11 @@
       "path": "src/tests/test_sbom_reproducibility.py",
       "bytes": 2473,
       "sha256": "c0817e8df7ee6ea4a6eefc049069644700fffd1eca328c9096275390c7232607"
+    },
+    {
+      "path": "src/tests/test_server_appearance.py",
+      "bytes": 2540,
+      "sha256": "44a8ed1ab0a6cc269f00858e3edf156aba4544abf034aa74c62ca03d657e7376"
     },
     {
       "path": "src/tests/test_server_delivery_smoke.py",

@@ -407,7 +407,8 @@ function addressFor(row) {
 
 function replaceSelection() {
   const selected = activeSnapshot().entries.find(row => key(row) === selectedKey);
-  history.replaceState(null, "", selected ? addressFor(selected) : "#register-view");
+  history.replaceState({register: captureState(), top: scrollY, origin: {selected: true}},
+    "", selected ? addressFor(selected) : "#register-view");
 }
 
 function refreshSelection() {
@@ -433,6 +434,11 @@ function navigate(row, origin) {
   } else {
     byId("passport-title").focus();
   }
+  // The forward entry also needs the filtered register, not only the object URL.
+  history.replaceState({
+    register: captureState(), top: scrollY,
+    origin: origin.entry === undefined ? {passport:true} : {entry:origin.entry}
+  }, "");
 }
 
 function applyObjectLink() {
@@ -475,7 +481,9 @@ window.addEventListener("popstate", event => {
   applyViewState({...prior, language: byId("language").value, theme: byId("theme").value});
   saveState();
   const origin = event.state.origin;
-  const control = origin.link
+  const control = origin.passport ? byId("passport-title")
+    : origin.selected ? byId("entries").querySelector('[aria-pressed="true"]')
+    : origin.link
     ? [...byId("readiness-excluded").querySelectorAll("a")].find(item => item.getAttribute("href") === origin.link)
     : origin.related !== undefined
       ? byId("passport").querySelectorAll("[data-link]")[origin.related]
@@ -489,7 +497,11 @@ window.addEventListener("popstate", event => {
 window.addEventListener("hashchange", () => {
   if (!history.state?.register) applyObjectLink();
 });
-applyObjectLink();
+if (history.state?.register) {
+  const prior = normalizeViewState(history.state.register);
+  if (prior) applyViewState({...prior, language:byId("language").value, theme:byId("theme").value});
+  else applyObjectLink();
+} else applyObjectLink();
 
 document.addEventListener("keydown", event => {
   if (event.code !== "KeyK" || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return;
