@@ -1,5 +1,9 @@
 # Changelog · Handover release line
 
+## 0.6.5 · 2026-12-27
+
+Browse the engineering register in pages of 100. Selecting another row updates its passport without rebuilding all entries. The View menu contains export, import and restore. Incoming Audit review packets stay separate from the sample register and from registered customer decisions.
+
 ## 0.6.4 · Atlas and EIMS
 
 - Choose Atlas or EIMS independently of light, dark or automatic mode. Keep the current selection and search when switching.

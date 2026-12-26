@@ -1,10 +1,6 @@
 const snapshots = JSON.parse(document.getElementById("snapshot-data").textContent);
 const byId = id => document.getElementById(id);
 const text = key => messages[byId("language").value][key];
-const escape = value => String(value).replace(/[&<>"']/g, char => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-})[char]);
-const code = value => "<code>" + escape(value) + "</code>";
 const activeSnapshot = () => snapshots[Number(byId("snapshot").value)];
 const key = row => JSON.stringify([row.objectId, row.objectRevision]);
 const print = () => window.print();
@@ -171,7 +167,9 @@ function readinessMetrics(snapshot) {
 }
 
 function renderReadiness(snapshot) {
-  const metrics = readinessMetrics(snapshot);
+  // Each embedded snapshot is immutable. Keep translated labels out of the cache.
+  if (!summaries.has(snapshot)) summaries.set(snapshot, readinessMetrics(snapshot));
+  const metrics = summaries.get(snapshot);
   byId("readiness-rows").replaceChildren(...metrics.map(row => el("tr", null,
     el("td", null, text(row.label)),
     el("td", null, row.total === 0 ? text("notApplicable") : row.met + " / " + row.total))));
@@ -193,27 +191,74 @@ function renderReadiness(snapshot) {
     + " · " + text("readinessDecision") + ": " + (latest ? latest.decisionId + " · " + state : text("noDecision"));
 }
 
+const registerLimit = 100;
+let filteredRows = [];
+let pageStart = 0;
+let activeButton;
+const summaries = new WeakMap();
 function render() {
   validateSearch();
   const snapshot = activeSnapshot();
   const entries = filteredEntries();
-  const selection = entries.find(row => key(row) === selectedKey) ?? defaultEntry(entries);
+  filteredRows = entries;
+  const selectedIndex = entries.findIndex(row => key(row) === selectedKey);
+  const selection = selectedIndex >= 0 ? entries[selectedIndex] : defaultEntry(entries);
   selectedKey = selection ? key(selection) : "";
   byId("project").textContent = snapshot.projectId;
   renderReadiness(snapshot);
   byId("count").textContent = entries.length + " / " + snapshot.entries.length;
   byId("empty").hidden = entries.length !== 0;
   byId("sources").replaceChildren(...sourceNodes(snapshot.sources));
-  byId("entries").replaceChildren(...entries.map((row, index) => {
+  const index = selectedIndex >= 0 ? selectedIndex : entries.indexOf(selection);
+  pageStart = Math.floor(Math.max(0, index) / registerLimit) * registerLimit;
+  renderRegisterPage(selection);
+}
+
+function renderRegisterPage(selection) {
+  activeButton = null;
+  const rows = filteredRows.slice(pageStart, pageStart + registerLimit);
+  byId("register-pager").hidden = filteredRows.length <= registerLimit;
+  byId("register-prev").disabled = !pageStart;
+  byId("register-next").disabled = pageStart + rows.length >= filteredRows.length;
+  byId("register-range").textContent = rows.length ? (pageStart + 1) + "–" + (pageStart + rows.length) : "";
+  byId("entries").replaceChildren(...rows.map((row, index) => {
     const active = key(row) === selectedKey;
     const btn = el("button", { "data-entry": index, "aria-pressed": active ? "true" : "false" }, row.tag);
-    btn.addEventListener("click", () => navigate(row, {entry: index}));
+    if (active) activeButton = btn;
+    btn.addEventListener("click", () => {
+      if (btn.isConnected) navigate(row, {entry: index});
+    });
     return el("tr", { class: active ? "selected" : "" },
       el("td", null, btn), el("td", null, codeNode(row.classId)),
       el("td", null, codeNode(row.objectId)), el("td", null, codeNode(row.objectRevision)));
   }));
   renderPassport(selection);
 }
+
+function selectEntry(row, button) {
+  for (const item of [activeButton, button]) {
+    if (!item) continue;
+    const current = item === button;
+    item.setAttribute("aria-pressed", String(current));
+    item.closest("tr").classList.toggle("selected", current);
+  }
+  activeButton = button;
+  renderPassport(row);
+}
+
+function turnPage(delta) {
+  const first = pageStart + delta * registerLimit;
+  const row = filteredRows[first];
+  if (!row) return;
+  pageStart = first;
+  selectedKey = key(row);
+  renderRegisterPage(row);
+  replaceSelection();
+  saveState();
+  activeButton.focus();
+}
+byId("register-prev").addEventListener("click", () => turnPage(-1));
+byId("register-next").addEventListener("click", () => turnPage(1));
 
 function updateClasses() {
   const selected = byId("class").value;
@@ -285,7 +330,10 @@ function applyViewState(state) {
 
 function saveState() {
   if (!validSearch(byId("search").value)) return;
-  try { localStorage.setItem(VIEW_STORAGE, JSON.stringify(captureState())); } catch (error) {}
+  try {
+    const state = JSON.stringify(captureState());
+    if (localStorage.getItem(VIEW_STORAGE) !== state) localStorage.setItem(VIEW_STORAGE, state);
+  } catch (error) {}
 }
 function storedState() {
   try { return normalizeViewState(JSON.parse(localStorage.getItem(VIEW_STORAGE) || "null")); }
@@ -367,11 +415,10 @@ byId("import").addEventListener("change", async () => {
 byId("restore").addEventListener("click", () => {
   const state = storedState();
   if (!state) { notifyView("stateNone"); return; }
-  applyViewState(state); replaceSelection(); notifyView("stateRestored");
+  applyViewState(state); replaceSelection(); saveState(); notifyView("stateRestored");
 });
-document.addEventListener("change", saveState);
-document.addEventListener("input", saveState);
-document.addEventListener("click", () => setTimeout(saveState, 0));
+for (const id of ["language", "theme", "snapshot", "class"]) byId(id).addEventListener("change", saveState);
+byId("search").addEventListener("input", saveState);
 const initial = storedState();
 let linkedTheme = null, linkedLang = null;
 try {
@@ -406,7 +453,7 @@ function addressFor(row) {
 }
 
 function replaceSelection() {
-  const selected = activeSnapshot().entries.find(row => key(row) === selectedKey);
+  const selected = activeButton ? filteredRows[pageStart + Number(activeButton.dataset.entry)] : undefined;
   history.replaceState({register: captureState(), top: scrollY, origin: {selected: true}},
     "", selected ? addressFor(selected) : "#register-view");
 }
@@ -427,10 +474,13 @@ function navigate(row, origin) {
     byId("class").value = "";
   }
   selectedKey = key(row);
-  render();
+  if (origin.entry !== undefined) {
+    const button = byId("entries").children[origin.entry].querySelector("button");
+    selectEntry(row, button);
+  } else render();
   saveState();
   if (origin.entry !== undefined) {
-    byId("entries").querySelector('[aria-pressed="true"]').focus();
+    activeButton.focus();
   } else {
     byId("passport-title").focus();
   }

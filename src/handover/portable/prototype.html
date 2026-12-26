@@ -24,7 +24,7 @@
   </div>
 </header>
 <nav class="global-nav" id="global-nav" aria-label="EDWall Handover views" data-aria-label="navAriaLabel">
-  <strong>EDWall · Handover</strong>
+  <strong class="nav-brand">EDWall · Handover</strong>
   <a href="#register-view" data-text="navRegister">Register</a>
   <a href="#issuance-readiness" data-text="navReadiness">Issuance readiness</a>
   <a href="#passport" data-text="navPassport">Passport</a>
@@ -129,13 +129,14 @@
     <div><p id="project" class="identifier"></p><h1 data-text="title">Engineering register</h1></div>
     <p class="stamp" data-text="demo">Synthetic data · Prototype</p>
   </div>
+  <details class="view-menu"><summary data-text="viewMenu">View</summary>
   <div class="io-bar">
     <button id="export" type="button" data-text="exportView">Export view</button>
     <button id="import-trigger" type="button" data-text="importView">Import view</button>
     <input id="import" hidden type="file" accept="application/json" tabindex="-1" aria-hidden="true">
     <button id="restore" type="button" data-text="restoreView">Restore saved view</button>
-    <output id="io-status" aria-live="polite"></output>
-  </div>
+  </div></details>
+  <output id="io-status" aria-live="polite"></output>
   <div class="workspace">
     <section class="ledger" id="register-view" aria-labelledby="register-title">
       <div class="panel-heading"><h2 id="register-title" data-text="entries">Register entries</h2><output id="count" aria-live="polite"></output></div>
@@ -149,6 +150,11 @@
           <thead><tr><th scope="col" data-text="tag">Tag</th><th scope="col" data-text="class">Class</th><th scope="col" data-text="object">Object ID</th><th scope="col" data-text="revision">Revision</th></tr></thead>
           <tbody id="entries"></tbody>
         </table>
+      </div>
+      <div class="actions" id="register-pager" hidden>
+        <button type="button" id="register-prev" data-text="auditPrev">Previous</button>
+        <output aria-live="polite" id="register-range"></output>
+        <button type="button" id="register-next" data-text="auditNext">Next</button>
       </div>
       <p id="empty" class="panel-heading" data-text="empty" hidden>No matching entries.</p>
       <details class="sources"><summary data-text="sources">Source publications</summary><ul id="sources"></ul></details>

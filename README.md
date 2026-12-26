@@ -33,6 +33,10 @@
 
 <a id="why-edwall-handover"></a>
 
+## 0.6.5 · Working with this update
+
+Browse the engineering register in pages of 100. Selecting another row updates its passport without rebuilding all entries. The View menu contains export, import and restore. Incoming Audit review packets stay separate from the sample register and from registered customer decisions.
+
 ## Quickstart
 
 For direct offline exchange, place **Handover.html** beside Audit Portable or use the verified suite. Calculate in Audit and choose **Send to Handover**. Review the register and exchange row comments and save their history or use [the file fallback](docs/AUDIT-PORTABLE.md). Save the packet before closing. Receipts and local notes do not approve E16.
@@ -102,7 +106,7 @@ Portable passport links include the source snapshot and object revision. Saving 
 
 ## Walkthrough
 
-[Open the Handover 0.6.4 release](https://github.com/Kivian-hub/EDWall-Handover/releases/tag/v0.6.4) · [Download the complete offline Suite](https://github.com/Kivian-hub/EDWall-Hub/releases/download/v0.3.4/EDWall-Hub-0.3.4-Portable-Suite.zip)
+[Open the Handover 0.6.5 release](https://github.com/Kivian-hub/EDWall-Handover/releases/tag/v0.6.5) · [Download the complete offline Suite](https://github.com/Kivian-hub/EDWall-Hub/releases/download/v0.3.5/EDWall-Hub-0.3.5-Portable-Suite.zip)
 
 **Atlas** uses document headings, precise identifiers and ruled sections. **EIMS** groups tools around the working data and uses a sidebar on wide displays. Choose a light or dark theme independently, or use **Auto** to follow the device. The selection is local when browser storage is available.
 

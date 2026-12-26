@@ -25,7 +25,7 @@ from .ui_theme import PAGE_CSP, AUTO_DARK_CSS, display_query, parse_preferences,
 
 
 HOST = "127.0.0.1"
-VERSION = "0.6.4"
+VERSION = "0.6.5"
 PERMISSIONS = {
     "reader": frozenset({"read"}),
     "proposer": frozenset({"read", "decide", "approve-exception"}),
