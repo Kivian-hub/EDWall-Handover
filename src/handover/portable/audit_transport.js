@@ -8,9 +8,10 @@
   let busy = false;
   function lock(value) {
     busy = value;
+    AuditHub.lock(value);
     for (const id of ["audit-open", "audit-save", "audit-receipt", "audit-toggle"]) byId(id).disabled = value;
   }
-  async function receive(packet, nonce, port) {
+  async function receive(packet, nonce, port, discussion) {
     lock(true);
     AuditReview.message("auditBusy");
     let response;
@@ -28,7 +29,7 @@
       try {
         port.postMessage(response);
         if (response.status === "rejected") port.close();
-        else AuditComment.connect(port, response);
+        else AuditComment.connect(port, response, discussion);
       } catch { port.close(); }
     }
   }
@@ -78,9 +79,9 @@
     port1.onmessage = null;
     const data = event.data;
     const valid = data?.type === "edwall.audit.send.v1" && data.nonce === nonce;
-    receive(valid ? data.packet : null, nonce, port1);
+    receive(valid ? data.packet : null, nonce, port1, valid && data.comments === 2);
   };
   try {
-    sender.postMessage({type:"edwall.audit.ready.v1", nonce}, "*", [port2]);
+    sender.postMessage({type:"edwall.audit.ready.v1", nonce, comments:2}, "*", [port2]);
   } catch { end(); }
 })();

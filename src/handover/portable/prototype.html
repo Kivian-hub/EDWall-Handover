@@ -47,6 +47,13 @@
         <div><p class="identifier" id="audit-profile"></p><p id="audit-reviewer"></p><p id="audit-issues"></p></div>
         <details><summary data-text="auditSources"></summary><p data-text="auditLocal"></p><code id="audit-sha"></code><ol id="audit-inputs"></ol></details>
       </div>
+      <section class="audit-tools">
+        <p class="muted" data-text="hubHint"></p>
+        <div class="audit-controls">
+          <button type="button" id="audit-hub-send" data-text="hubSend" disabled></button>
+          <output id="audit-hub-status" aria-live="polite"></output>
+        </div>
+      </section>
       <section class="audit-totals">
         <h2 data-text="auditTotals"></h2>
         <div class="table-wrap" tabindex="0">
@@ -92,6 +99,23 @@
               <button id="audit-comment-save" data-text="auditCommentSave" disabled></button>
             </div>
             <output id="audit-comment-status" aria-live="polite"></output>
+          <section id="audit-history-panel" class="review-thread" hidden>
+            <h3 id="audit-history-title"></h3>
+            <p id="audit-history-hint"></p>
+            <div class="audit-controls">
+              <button type="button" id="audit-history-add" disabled></button>
+              <button type="button" id="audit-history-save" disabled></button>
+            </div>
+            <label><span id="audit-history-load-label"></span>
+              <input type="file" id="audit-history-load" accept=".json,application/json">
+            </label>
+            <output role="status" id="audit-history-status"></output>
+            <ol id="audit-history"></ol>
+            <div class="audit-controls">
+              <button type="button" id="audit-history-older" disabled></button>
+              <button type="button" id="audit-history-newer" disabled></button>
+            </div>
+          </section>
           </section>
         </div>
       </div>

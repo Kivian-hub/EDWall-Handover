@@ -101,6 +101,63 @@ async function test() {
     await sender.evaluate(() => window.confirmComment());
     await page.waitForSelector("#audit-comment-status:text('confirmed receipt')");
     assert.ok(await page.isDisabled("#audit-comment-send"));
+    // A second sender negotiates v2 and records all frames on a private port.
+    const peer = path.join(output, "discussion.html");
+    fs.writeFileSync(peer, "<button>Start</button><script>let child;window.framesSeen=[];" +
+      "addEventListener('message',e=>{if(e.source!==child||e.data.comments!==2)return;" +
+      "const p=window.channel=e.ports[0];p.onmessage=m=>framesSeen.push(m.data);" +
+      "p.postMessage({type:'edwall.audit.send.v1',comments:2,nonce:e.data.nonce,packet:" +
+      JSON.stringify(delivered).replaceAll("<","\\u003c") + "});});" +
+      "document.querySelector('button').onclick=()=>child=open(" + JSON.stringify(url+"?lang=en#audit="+nonce) +
+      ");</script>");
+    const source = await context.newPage();
+    await source.goto(pathToFileURL(peer).href);
+    const [review] = await Promise.all([source.waitForEvent("popup"),source.click("button")]);
+    await source.waitForFunction(() => window.framesSeen.length === 1);
+    const send = event => source.evaluate(data => channel.postMessage(data),event);
+    const frame = {type:"edwall.audit.comment.v2",sha256:delivered.sha256,nonce,seq:1,
+      item:{from:"Audit",id:"001-A-1",key:"a".repeat(32),clock:1,comment:"<img> instruction"}};
+    for (const patch of [{nonce:""},{sha256:"b".repeat(64)},{seq:2},{item:{...frame.item,id:"unknown"}},
+      {item:{...frame.item,from:"Handover"}}]) await send({...frame,...patch});
+    await send(frame);
+    await send(frame);
+    await send({...frame,item:{...frame.item,comment:"altered"}});
+    await source.waitForFunction(() => window.framesSeen.length === 3);
+    await review.click("#audit-history button");
+    assert.equal(await review.textContent("#audit-comment-id"),"001-A-1");
+    assert.equal(await review.locator("#audit-history img").count(),0);
+    for (let i=0; i<3; i++) {
+      if (i === 2) await review.locator("#audit-rows button").first().click();
+      await review.fill("#audit-comment","Same text");
+      await review.click("#audit-comment-send");
+    }
+    await source.waitForFunction(() => window.framesSeen.length >= 6);
+    const [,firstAck,repeatAck,...replies] = await source.evaluate(() => window.framesSeen);
+    assert.deepEqual(firstAck,repeatAck);
+    assert.equal(firstAck.key,frame.item.key);
+    assert.deepEqual(replies.map(item => item.seq),[1,2,3]);
+    assert.equal(new Set(replies.map(item => item.item.key)).size,3);
+    assert.deepEqual(replies.map(item => item.item.id),["001-A-1","001-A-1","001-A-0"]);
+    for (const {item,seq} of replies.reverse()) {
+      const confirmed = {type:"edwall.audit.comment-receipt.v2",sha256:delivered.sha256,nonce,
+        id:item.id,key:item.key,seq,status:"received"};
+      await send({...confirmed,seq:99});
+      await send(confirmed);
+    }
+    await review.waitForFunction(() => Array.from(document.querySelectorAll("#audit-history li"))
+      .filter(li => li.textContent.includes("Receipt confirmed")).length === 3);
+    const history = await download(review,"#audit-history-save","history");
+    const data = JSON.parse(fs.readFileSync(history));
+    assert.equal(data.comments.length,4);
+    await review.setInputFiles("#audit-history-load",history);
+    await review.waitForSelector("#audit-history-status:text('Imported')");
+    assert.equal(await review.locator("#audit-history li").count(),4);
+    await review.setInputFiles("#audit-history-load",save("invalid-order",{...data,comments:data.comments.reverse()}));
+    await review.waitForSelector("#audit-history-status:text('rejected')");
+    assert.equal(await review.locator("#audit-history li").count(),4);
+    await review.close();
+    await source.close();
+    console.log("v2 discussion, duplicate replay, ordering, stale frames and reverse acknowledgments passed");
     async function read(file, pattern) {
       await page.setInputFiles("#audit-file",file);
       await page.waitForFunction(() => !document.querySelector("#audit-open").disabled);
@@ -156,6 +213,45 @@ async function test() {
       assert.equal(await page.textContent("#audit-count"),"1 / "+size);
       await page.screenshot({path:path.join(output,"review-"+width+".png"),fullPage:true});
     }
+    // Test an extracted Suite in isolation. Never overwrite the user's Hub.
+    const root = path.join(output, "suite"), folder = path.join(root,"Apps","Handover");
+    fs.mkdirSync(folder,{recursive:true});
+    const senderFile = path.join(folder,"Handover.html");
+    fs.copyFileSync(html,senderFile);
+    const hub = path.join(root,"EDWall.html");
+    function receiver(malformed) {
+      fs.writeFileSync(hub, "<script>const sender=opener;window.opener=null;" +
+        "const nonce=location.hash.split('=')[1],ch=new MessageChannel();" +
+        "sender.postMessage({type:'edwall.portable.ready.v1',nonce:'wrong',receiver:'Hub'},'*',[new MessageChannel().port2]);" +
+        "ch.port1.onmessage=({data})=>{window.received=data;window.payload=JSON.parse(new TextDecoder().decode(data.bytes));" +
+        "ch.port1.postMessage({type:'edwall.portable.receipt.v1',nonce,status:'received',count:data.count,sha256:" +
+        (malformed ? "'bad'" : "data.sha256") + "});};" +
+        "sender.postMessage({type:'edwall.portable.ready.v1',nonce,receiver:'Hub'},'*',[ch.port2]);</script>");
+    }
+    const app = await context.newPage();
+    await app.goto(pathToFileURL(senderFile).href+"?lang=en&theme=dark");
+    assert(await app.isHidden("#audit-hub-send"));
+    await app.setInputFiles("#audit-file",file);
+    await app.waitForSelector("#audit-hub-send:enabled");
+    await app.fill("#audit-search","CTR-"+(size-1));
+    for (const malformed of [true,false]) {
+      receiver(malformed);
+      const [target] = await Promise.all([app.waitForEvent("popup"),app.click("#audit-hub-send")]);
+      assert(target.url().startsWith(pathToFileURL(hub).href+"?lang=en&theme=dark#edwall-handover="));
+      await app.locator("#audit-hub-status").filter({hasText:malformed?"unconfirmed":"confirmed receipt"}).waitFor();
+      const result = await target.evaluate(() => ({body:payload, count:received.count,
+        sha256:received.sha256, sender:received.sender, receiver:received.receiver, standard:received.standard}));
+      assert.equal(result.count,size);
+      assert.equal(result.sender,"Handover");
+      assert.equal(result.receiver,"Hub");
+      assert.equal(result.standard,null);
+      assert.equal(result.sha256,hash(result.body));
+      assert.deepEqual(result.body,{schema:"edwall.handover.catalog.v1",scope:large.scope,asOf:large.asOf,
+        sha256:hash(large),tags:large.rows.map(r => r.id)});
+      await target.close();
+    }
+    await app.close();
+    console.log("Hub verified all IDs in source order, privacy, scope and receipt binding",size);
     await page.click("#audit-toggle");
     assert.equal(await page.locator("#audit-review").isVisible(),false);
     assert.equal(await page.locator("#passport").isVisible(),true);

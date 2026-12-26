@@ -14,7 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 START = """Open Handover.html locally in Edge or Chrome.
 For direct transfer, place the verified Handover.html beside the matching Audit Portable HTML
 or use the supplied suite layout. In Audit, calculate and select Send to Handover.
-Keep the Audit window open to return one comment on a selected row.
+Keep both windows open. Select a row, send comments in either direction and check each receipt.
+Save history before leaving. Use Add locally and Open history for offline file exchanges.
+For optional ID search choose Send register to Hub in the Suite or place EDWall.html alongside.
 If pop-ups are blocked, save the packet in Audit and use Open Audit packet here.
 Save the packet before closing this window. Reopen it to continue review.
 A receipt confirms transport only. Exchange files are unsigned. Use trusted files only.
@@ -23,7 +25,9 @@ The example is separate. No Audit review authorizes E16 or a customer issue.
 Откройте Handover.html в Edge или Chrome.
 Поместите проверенный Handover.html рядом с HTML Audit Portable либо используйте комплект.
 Рассчитайте сверку в Audit и выберите «Передать в Handover».
-Для возврата одного замечания по выбранной строке оставьте окно Audit открытым.
+Оставьте оба окна открытыми. Обменивайтесь замечаниями к любым строкам и проверяйте подтверждения.
+Перед выходом сохраните историю. Для обмена файлами выберите «Добавить локально» и «Открыть историю».
+Для поиска кодов выберите «Передать реестр в Hub» в комплекте или поместите EDWall.html рядом.
 Если открытие окна недоступно, сохраните пакет в Audit и нажмите «Открыть пакет Audit».
 Перед закрытием сохраните пакет, чтобы продолжить сверку в другой раз.
 Квитанция подтверждает получение. Файлы без подписи, открывайте только доверенные пакеты.

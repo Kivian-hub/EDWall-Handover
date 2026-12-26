@@ -25,7 +25,7 @@ from .ui_theme import AUTO_DARK_CSS, parse_preferences, theme_suffix, theme_link
 
 
 HOST = "127.0.0.1"
-VERSION = "0.6.2-ew08.1"
+VERSION = "0.6.3-ew08.1"
 PERMISSIONS = {
     "reader": frozenset({"read"}),
     "proposer": frozenset({"read", "decide", "approve-exception"}),

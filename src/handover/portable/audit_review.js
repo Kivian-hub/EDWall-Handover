@@ -129,6 +129,16 @@ const AuditReview = (() => {
     page = 0;
     draw();
   }
+  function selectRow(id) {
+    const index = data().rows.findIndex(item => item.id === id);
+    if (index < 0) return;
+    byId("audit-search").value = byId("audit-filter").value = "";
+    rows = data().rows;
+    selected = rows[index];
+    page = Math.floor(index / pageSize);
+    draw();
+    byId("audit-detail").focus();
+  }
   function load(item) {
     if (item.packet.sha256 !== active?.packet.sha256) {
       byId("audit-search").value = byId("audit-filter").value = "";
@@ -137,6 +147,7 @@ const AuditReview = (() => {
       page = 0;
     }
     active = item;
+    AuditHub.bind(item.packet);
     show(true);
     context();
     draw();
@@ -169,5 +180,5 @@ const AuditReview = (() => {
     message(notice, problem);
     if (active) { context(); draw(); }
   });
-  return {show, message, load, save};
+  return {show, message, load, save, selectRow};
 })();

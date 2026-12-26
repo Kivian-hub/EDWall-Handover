@@ -40,6 +40,14 @@
 
 .audit-sheet:has(#audit-detail[hidden]):has(#audit-comment-panel[hidden]) { display: none; }
 .audit-sheet #audit-detail { margin-top: 0; scroll-margin-top: 16px; }
+.review-thread { margin-block: 16px; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
+.review-thread input { max-width: 100%; }
+.review-thread output { display: block; margin-block: 8px; font-weight: 600; }
+.review-thread ol { list-style: none; padding: 0; max-height: 25rem; overflow-y: auto; }
+.review-thread li { border-top: 1px solid var(--rule); padding-block: 8px; }
+.review-thread li p, .review-thread li button { white-space: pre-wrap; unicode-bidi: plaintext; }
+.review-thread li button { max-width: 100%; overflow-wrap: anywhere; }
+@media print { .review-thread { display: none; } }
 #audit-comment-panel { border-top: 1px solid var(--rule); }
 #audit-comment-panel label { display: block; margin-top: 12px; }
 #audit-comment { display: block; resize: vertical; width: 100%; font: inherit; padding: 8px; margin-block: 6px; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); }

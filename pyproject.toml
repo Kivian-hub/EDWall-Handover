@@ -1,6 +1,6 @@
 [project]
 name = "edwall-handover"
-version = "0.6.2"
+version = "0.6.3"
 description = "EDWall Handover: engineering registers, equipment passports, readiness scoring, and registered E20/E21/E30 delivery (private training-structural candidate)."
 readme = "README.md"
 license = { text = "Apache-2.0" }

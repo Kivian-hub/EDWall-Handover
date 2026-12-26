@@ -1,5 +1,12 @@
 # Changelog · Handover release line
 
+## 0.6.3-ew08.1 • 2026-12-26
+
+- Exchange multiple comments per row with Audit Portable 0.1.0rc6. See receipts, select a message to inspect its source and save the packet-specific history.
+- Send the complete ordered list of source IDs to Hub for search, with scope, date and packet digest only.
+- Merge discussion files without duplicate IDs. Older peers retain the original single-comment return path.
+- Review 3D tag counts or supplied costs in the existing register. Training, signed-in workflows and E16 remain separate. See the [offline guide](docs/AUDIT-PORTABLE.md).
+
 ## 0.6.2-ew08.1 • 2026-12-26
 
 - Open Audit review packets directly from Audit Portable or from a saved JSON file. A separate bilingual review register shows exact amounts, recipients, evidence and blocked calculations.

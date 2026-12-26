@@ -35,7 +35,7 @@
 
 ## Quickstart
 
-For direct offline exchange, place **Handover.html** beside Audit Portable or use the verified suite. Calculate in Audit and choose **Send to Handover**. Review the register and return a row comment or use [the file fallback](docs/AUDIT-PORTABLE.md). Save the packet before closing. Receipts and local notes do not approve E16.
+For direct offline exchange, place **Handover.html** beside Audit Portable or use the verified suite. Calculate in Audit and choose **Send to Handover**. Review the register and exchange row comments and save their history or use [the file fallback](docs/AUDIT-PORTABLE.md). Save the packet before closing. Receipts and local notes do not approve E16.
 
 **Requirements:** Python ≥ 3.10 (verified on 3.14). Core runtime has **no external Python dependencies**. Note that registered E20/E21/E30 server delivery routes import `edwall_contracts` and `tectum` (bundled from the pinned local CT-3 source outside this tracked tree).
 

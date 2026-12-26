@@ -1,4 +1,4 @@
-// A single return comment is bound to the port that delivered this packet.
+// v2 discussions and the original single-comment fallback share a row editor.
 // There is no BroadcastChannel, ambient window listener or stored project data.
 const AuditComment = (() => {
   const input = byId("audit-comment");
@@ -6,6 +6,14 @@ const AuditComment = (() => {
   const save = byId("audit-comment-save");
   const drafts = new Map();
   let packet, row, port, nonce = "", sent, timer, status = "auditManual";
+  const thread = reviewThread({prefix:"audit", role:"Handover",
+    select:id => AuditReview.selectRow(id), incoming:() => {},
+    fresh:() => !!packet, save:value => AuditReview.save("handover-history", value),
+    change:value => {
+      status = ({ready:"auditReady", sent:"auditSending", confirmed:"auditConfirmed",
+        unconfirmed:"auditUnconfirmed"})[value] ?? (thread.connected() ? "auditReady" : "auditManual");
+      update();
+    }});
   function candidate() {
     if (sent) return sent;
     const comment = input.value.trim();
@@ -16,7 +24,8 @@ const AuditComment = (() => {
     byId("audit-comment-panel").hidden = !row && !sent;
     byId("audit-comment-id").textContent = sent?.id ?? row?.id ?? "";
     input.readOnly = !!sent;
-    send.disabled = !port || !!sent || !candidate();
+    send.disabled = (!thread.connected() && !port) || !!sent || !candidate();
+    byId("audit-history-add").disabled = !!sent || !candidate();
     save.disabled = !candidate();
     const label = !sent && input.value.trim().length > 1000 ? "auditLong" : status;
     byId("audit-comment-status").textContent = text(label);
@@ -31,11 +40,14 @@ const AuditComment = (() => {
     update();
   }
   function detach() {
+    thread.detach();
+    status = "auditManual";
     if (port) finish(sent ? "auditUnconfirmed" : "auditManual");
     nonce = "";
   }
-  function connect(channel, receipt) {
+  function connect(channel, receipt, discussion) {
     detach();
+    if (discussion) return thread.connect(channel, receipt.nonce);
     port = channel;
     nonce = receipt.nonce;
     status = "auditReady";
@@ -50,13 +62,15 @@ const AuditComment = (() => {
     update();
   }
   function select(current, selected) {
-    if (current !== packet) {
+    if (current?.sha256 !== packet?.sha256) {
       detach();
       packet = current;
       drafts.clear();
       sent = null;
       status = "auditManual";
     }
+    thread.bind(current);
+    thread.paint();
     row = selected;
     input.value = sent?.comment ?? drafts.get(row?.id) ?? "";
     update();
@@ -68,7 +82,15 @@ const AuditComment = (() => {
     }
     update();
   });
+  function submit(transmit) {
+    if (sent || !row || !thread.add(row.id, input.value, transmit)) return;
+    drafts.delete(row.id);
+    input.value = "";
+    update();
+  }
+  byId("audit-history-add").onclick = () => submit(false);
   send.addEventListener("click", () => {
+    if (thread.connected()) return submit(true);
     if (!port || sent) return;
     sent = candidate();
     if (!sent) return;
