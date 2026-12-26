@@ -1,6 +1,6 @@
 # Audit to Handover offline review
 
-Use a verified pair of EDWall Audit Portable 0.1.0rc6 and Handover Portable 0.6.3 in a current Edge or Chrome browser. Open the HTML files locally. No web server or background connection is required.
+Use a verified pair of EDWall Audit Portable 0.1.0rc7 and Handover Portable 0.6.4 in a current Edge or Chrome browser. Open the HTML files locally. No web server or background connection is required.
 
 1. Use the supplied suite layout or place `Handover.html` beside the Audit HTML file. In Audit calculate the reconciliation. Add a local note only after checking a clean result.
 2. Click **Send to Handover**. Allow the new local window to open and keep Audit open. Audit sends the full calculation, including rows outside the current search. The receiving tab returns a receipt for the digest and row count. A receipt confirms transfer only.

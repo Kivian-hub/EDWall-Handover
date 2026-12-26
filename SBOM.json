@@ -4,12 +4,12 @@
   "serialNumber": "ew08-handover-local-sbom-3",
   "version": 3,
   "metadata": {
-    "timestamp": "2026-12-26T19:52:30+00:00",
+    "timestamp": "2026-12-26T20:32:12+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
-      "version": "0.6.3-ew08.1",
-      "bom-ref": "pkg:generic/edwall-handover@0.6.3-ew08.1",
+      "version": "0.6.4",
+      "bom-ref": "pkg:generic/edwall-handover@0.6.4",
       "license": "Apache-2.0"
     },
     "tools": [
@@ -365,8 +365,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 6990,
-      "sha256": "51cafdbbf0845cde4cf97e10b6410b170d51ef09212209c8c66d9a665dd669c4"
+      "bytes": 7514,
+      "sha256": "bdee11cc2aea1db09a768f1da106de76d75f0ce0ce0e7ce890f63c7dc765adb5"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -400,8 +400,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 12136,
-      "sha256": "d878abb82116451024025543bbcd3e93f0cc40baf01cf7430558d0f250f2faa3"
+      "bytes": 12010,
+      "sha256": "e063e842857d231781ee8567151c85f39fefc0eb979a2c8e1179481edfaae1cd"
     },
     {
       "path": "RELEASE-NOTES.md",
@@ -421,7 +421,7 @@
     {
       "path": "docs/AUDIT-PORTABLE.md",
       "bytes": 8868,
-      "sha256": "72887b3c99f9b287ad329209584781e510621df1468872e609d6b06b8d4fda11"
+      "sha256": "56af5a03084a12eea916a18e599ba8a2f38aa43c1a0c0270e5e27499f0e0ebec"
     },
     {
       "path": "docs/CLAIMS-MATRIX-HANDOVER.md",
@@ -455,33 +455,58 @@
     },
     {
       "path": "docs/images/demo-walkthrough.gif",
-      "bytes": 252063,
-      "sha256": "6c120f0aa56fd8d897c3a5cfc5669bd0c2e49e5610e32e55f27c1ac4ad322539"
+      "bytes": 517777,
+      "sha256": "b1d65c316ac8f4c04c70ea54a8abb640a65ce746763c9d42f1ecaefa3e3e77c5"
+    },
+    {
+      "path": "docs/images/handover-atlas-dark.png",
+      "bytes": 67921,
+      "sha256": "b35127b7b028d55c10f8c22b27205be0c21d73e93e5f8eb544b13b83dbeac39b"
     },
     {
       "path": "docs/images/handover-dark.png",
-      "bytes": 55875,
-      "sha256": "4fa68052689cf0beab8c7d77a3b6d94f20439f04573dc1908c50b69928ba1ddb"
+      "bytes": 73304,
+      "sha256": "c05ce16c561d4d6ab5963647027fb9e3305bb7fb74eef6462e7331d831e95cf7"
     },
     {
       "path": "docs/images/handover-e21-dark.png",
-      "bytes": 26497,
-      "sha256": "9ca31dd5299ac0186163bc404c2f471e8034656953e1d081aec9199b1afe4cea"
+      "bytes": 33813,
+      "sha256": "6b508be6600b18921b283d55ac81589522e29928a6a27053804e3343cbf58479"
     },
     {
       "path": "docs/images/handover-e21-light.png",
-      "bytes": 26488,
-      "sha256": "a3a84560c8a9f2b910f4845c0055d09ec591512997c81d64c1eb723d052bcd62"
+      "bytes": 32004,
+      "sha256": "3a85987c84278e0b484d38e647f62002a9c95f87b4531d7b309018672e6f373b"
+    },
+    {
+      "path": "docs/images/handover-eims-light.png",
+      "bytes": 73869,
+      "sha256": "0e5a8f18b45c0a39c001e5a106dc923b452a51b1864ab401fb50a646d71aca6b"
     },
     {
       "path": "docs/images/handover-light.png",
-      "bytes": 99473,
-      "sha256": "6adaed0908368ab31db0aa6c57ba8f3a405be3bfba7d7e8bb27765c2e0937d97"
+      "bytes": 67307,
+      "sha256": "86b124f2aa6798552c39fd422d0ae9a3eac2e12103d8e849b93a7746297c5570"
+    },
+    {
+      "path": "docs/images/handover-mobile.png",
+      "bytes": 29837,
+      "sha256": "ad2abfca87346d228494fdce8ae6f6980e6c43a72ce7c72b26ef578d5a9a8a3e"
+    },
+    {
+      "path": "docs/images/handover-readiness.png",
+      "bytes": 60388,
+      "sha256": "b98efb100eb6409bab21070c9d1f049110c519d0378c5331aa1011fc117a4d1a"
     },
     {
       "path": "docs/images/handover-ru.png",
-      "bytes": 56536,
-      "sha256": "4e9df0b42eb1ad69bfd7ec51ce176bdb69b88de7b90d47bd690c3d6a1ca3014d"
+      "bytes": 77335,
+      "sha256": "460eb599181dddba84bfc330f662ecef5eb2eeab9edded7009530c3d3f9d0608"
+    },
+    {
+      "path": "docs/images/handover-search.png",
+      "bytes": 80428,
+      "sha256": "ca44872fb2c8753507c2e3570b750f33c2828354623c99d9d74f6670be8e3ad2"
     },
     {
       "path": "fixtures/contracts/README.md",
@@ -886,7 +911,7 @@
     {
       "path": "pyproject.toml",
       "bytes": 326,
-      "sha256": "afa892736e03d7c42ba6b1bdc94c430d2df875a05dfb1bd784d3305c89b94b49"
+      "sha256": "19c59f16f34b3713e7d562f7d61a07b30c02304a579719092ccc8760f7fdbbed"
     },
     {
       "path": "pytest.ini",
@@ -915,8 +940,8 @@
     },
     {
       "path": "scripts/generate_sbom.py",
-      "bytes": 9769,
-      "sha256": "878ea503cc89c8569b7297d63e38ddaaac6443e1fd8271a509ef9ea46d06873e"
+      "bytes": 9755,
+      "sha256": "ecce66590a953abee34d238bbd55966e594e201c3929c2b4b5c2e0a5c9b0cb20"
     },
     {
       "path": "src/handover/activation.py",
@@ -945,13 +970,13 @@
     },
     {
       "path": "src/handover/collaboration.py",
-      "bytes": 30103,
-      "sha256": "d489c53a6faa9bf5ae3fc3e78a04004c029e3c6ba3dbb3597629f7321fa34dda"
+      "bytes": 30030,
+      "sha256": "096f8bbbd520b44bf1be49f31265959a75366f89939fd351487cda55c06c10c7"
     },
     {
       "path": "src/handover/decision_entry.py",
-      "bytes": 13482,
-      "sha256": "e8bc275672041d8d26c0fb6c5bb4d04b88f431f05a57ada6777ac62182d73a19"
+      "bytes": 13409,
+      "sha256": "dde4944c9bcf0c5d4603aa8c3bab71a852037ae18b79fff9916f7899f6a9081c"
     },
     {
       "path": "src/handover/decision_server.py",
@@ -1015,8 +1040,8 @@
     },
     {
       "path": "src/handover/portable/audit_hub.js",
-      "bytes": 4074,
-      "sha256": "13c82187c9073869b9fa56f6cc1b5c1d244becfd9a163f68ec75db530e45e8ae"
+      "bytes": 4183,
+      "sha256": "99483d0083485ab299b72708047b9641a28f96840de1255c4ad4897ca47cfb48"
     },
     {
       "path": "src/handover/portable/audit_packet.js",
@@ -1040,18 +1065,18 @@
     },
     {
       "path": "src/handover/portable/prototype.css",
-      "bytes": 7145,
-      "sha256": "d87b009e4aaf0279a400dd8be8b590c12b9019aefea70520f1d0beabb97d4001"
+      "bytes": 10665,
+      "sha256": "7f8e95e860e873ad8d3f840372ba361085c93efcec946e3c9adad37a7e378fe4"
     },
     {
       "path": "src/handover/portable/prototype.html",
-      "bytes": 9977,
-      "sha256": "b72bba7c7ef8b53f482d5cca083403b4de1a8faebbc179cef2d7bc0eb38d1b85"
+      "bytes": 10203,
+      "sha256": "b9b306803b9aa194a45954768fb24b889542369eaa34e7e0429563ad7aa37420"
     },
     {
       "path": "src/handover/portable/prototype.js",
-      "bytes": 21120,
-      "sha256": "64495c4d35a948020cd1f6f5d90ab09fc6e4960b16d9ac1d4fb66f5e87b84711"
+      "bytes": 22623,
+      "sha256": "47db86e5faaab81b4a5477349406bb9e75b9f7a84ab82e405015fd6a430d12f6"
     },
     {
       "path": "src/handover/portable/review_thread.js",
@@ -1060,13 +1085,13 @@
     },
     {
       "path": "src/handover/portable/tokens.css",
-      "bytes": 1202,
-      "sha256": "390bb235a45ea3b773201c25dc37b1b3d02f7139c027a30825136da2f447bb33"
+      "bytes": 3988,
+      "sha256": "1392212ca629c01cfb00f0adbacefc87a3cdb4aee8719c08b60dbaa340d0cab4"
     },
     {
       "path": "src/handover/portable/translations.js",
-      "bytes": 7071,
-      "sha256": "57ea19a302e13a5c7d2d64818877547e492a8083657475b09b0bf6db2e4ae818"
+      "bytes": 7138,
+      "sha256": "9b215a171004667bd5313ba6b752a1b5fc86c7956fe41008e5fc191088e41b8b"
     },
     {
       "path": "src/handover/profile_assessment.py",
@@ -1090,13 +1115,13 @@
     },
     {
       "path": "src/handover/server_delivery.py",
-      "bytes": 32439,
-      "sha256": "3a4088b436eb70e7e4866500d167c6da3be18a50e4b5271b56b5b30048495bdc"
+      "bytes": 32366,
+      "sha256": "ce15c5db28d9df0e02cf5b3f26d933041724fa658d1b485642d0436ef3572036"
     },
     {
       "path": "src/handover/server_local.py",
-      "bytes": 22034,
-      "sha256": "464918566eed6c316e19336b7ea34375bccab85e0073db0d1b8784e80c4fc9db"
+      "bytes": 21954,
+      "sha256": "7d864bd2ccc579ea33370cf499498633d1acb741d5678ca650eb6262cea35e63"
     },
     {
       "path": "src/handover/server_receive.py",
@@ -1115,8 +1140,8 @@
     },
     {
       "path": "src/handover/ui_theme.py",
-      "bytes": 2088,
-      "sha256": "7336570dcf04e1ca2e3ea1b7e89f45c13ba84bb4a14f3bb4ff31a442eeac0306"
+      "bytes": 5353,
+      "sha256": "ae7fa3990aabbedd2bae16804b3b5ec7766fa7960f37573eb32bfc270d2fafe2"
     },
     {
       "path": "src/tests/conftest.py",
@@ -1125,8 +1150,8 @@
     },
     {
       "path": "src/tests/portable_audit.cjs",
-      "bytes": 16435,
-      "sha256": "f4373ef8db872a7db88da99b6e77fa2657abb85dc525c1d6fbed72cb56b14edf"
+      "bytes": 16625,
+      "sha256": "1342b185596ef4d3364e411c51b7be8e8722ff0b5ecb9629251399aaf5d7cd14"
     },
     {
       "path": "src/tests/portable_audit_packet.cjs",
@@ -1230,8 +1255,8 @@
     },
     {
       "path": "src/tests/test_server_delivery_smoke.py",
-      "bytes": 4362,
-      "sha256": "9093b9dba2ff1a0e7ca078ea60c9754bbeb530e13013ca730b195a332057fa2f"
+      "bytes": 4780,
+      "sha256": "e661adeba1477cbcd57c665f0701ced44b783d58036bb3d99185a1eca20351a1"
     },
     {
       "path": "src/tests/test_withdrawal.py",

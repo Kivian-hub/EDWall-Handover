@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from urllib.parse import parse_qs
 
-from .ui_theme import AUTO_DARK_CSS, parse_preferences, theme_suffix, theme_links
+from .ui_theme import PAGE_CSP, AUTO_DARK_CSS, parse_preferences, theme_suffix, theme_links
 
 
 TEXT = {
@@ -192,6 +192,6 @@ class DecisionEntry:
         start_response(f"{status.value} {status.phrase}", [
             ("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(body))),
             ("Cache-Control", "no-store"),
-            ("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"),
+            ("Content-Security-Policy", PAGE_CSP),
         ])
         return [body]

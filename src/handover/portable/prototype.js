@@ -294,8 +294,26 @@ function storedState() {
 
 byId("snapshot").replaceChildren(...snapshots.map((snapshot, index) =>
   option(index, snapshot.revision + " · " + snapshot.effectiveOn)));
-byId("theme").value = "light";
-document.documentElement.dataset.theme = "light";
+// Appearance changes never replace the working register or reset a draft.
+const workspaceSelector = byId("interface");
+const uiParameter = new URLSearchParams(location.search).get("ui");
+function readPreference(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function rememberPreference(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* Restricted file origin. */ }
+}
+const preferredInterface = ["atlas","eims"].includes(uiParameter) ? uiParameter : readPreference("edwall.interface.v1");
+workspaceSelector.value = preferredInterface === "eims" ? "eims" : "atlas";
+document.documentElement.dataset.interface = workspaceSelector.value;
+workspaceSelector.addEventListener("change", () => {
+  document.documentElement.dataset.interface = workspaceSelector.value;
+  rememberPreference("edwall.interface.v1", workspaceSelector.value);
+});
+const savedScheme = readPreference("edwall.handover.scheme.v1");
+byId("theme").value = ["light", "dark"].includes(savedScheme) ? savedScheme : "auto";
+document.documentElement.dataset.theme = resolveTheme(byId("theme").value);
+byId("theme").addEventListener("change", () => rememberPreference("edwall.handover.scheme.v1", byId("theme").value));
 byId("theme").addEventListener("change", () => document.documentElement.dataset.theme = resolveTheme(byId("theme").value));
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
   if (byId("theme").value === "auto") document.documentElement.dataset.theme = resolveTheme("auto");
@@ -472,3 +490,12 @@ window.addEventListener("hashchange", () => {
   if (!history.state?.register) applyObjectLink();
 });
 applyObjectLink();
+
+document.addEventListener("keydown", event => {
+  if (event.code !== "KeyK" || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return;
+  const search = byId("audit-review").hidden ? byId("search") : byId("audit-search");
+  if (!search.getClientRects().length) return;
+  event.preventDefault();
+  search.focus();
+  search.select();
+});

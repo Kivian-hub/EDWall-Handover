@@ -1,6 +1,6 @@
 const messages = {
   en: {
-    language: "Language", theme: "Theme", light: "Light", dark: "Dark", auto: "Auto (OS)",
+    language: "Language", workspaceStyle: "Interface", theme: "Theme", light: "Light", dark: "Dark", auto: "Auto (OS)",
     skipToContent: "Skip to main content", navAriaLabel: "EDWall Handover views",
     title: "Engineering register", demo: "Synthetic data · Prototype",
     entries: "Register entries", snapshot: "Snapshot", search: "Search tag or object ID",
@@ -30,7 +30,7 @@ const messages = {
     readinessProfile: "Profile", readinessDecision: "Decision", noDecision: "No decision recorded",
   },
   ru: {
-    language: "Язык", theme: "Тема", light: "Светлая", dark: "Тёмная", auto: "Авто (ОС)",
+    language: "Язык", workspaceStyle: "Интерфейс", theme: "Тема", light: "Светлая", dark: "Тёмная", auto: "Авто (ОС)",
     skipToContent: "Перейти к содержимому", navAriaLabel: "Представления EDWall Handover",
     title: "Инженерный реестр", demo: "Синтетические данные · Прототип",
     entries: "Записи реестра", snapshot: "Срез", search: "Поиск по тегу или ID объекта",

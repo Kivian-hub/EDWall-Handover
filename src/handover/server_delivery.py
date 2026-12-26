@@ -21,7 +21,7 @@ from .register import materialize_register
 from .exchange_out import E21_OUTCOMES, build_e30_status, record_e21_response
 from .server_receive import reference
 from .staging import Envelope, reference_data
-from .ui_theme import AUTO_DARK_CSS, parse_preferences, theme_links, theme_suffix
+from .ui_theme import PAGE_CSP, AUTO_DARK_CSS, parse_preferences, theme_links, theme_suffix
 
 
 _ERROR_TEXT = {
@@ -391,7 +391,7 @@ class RegisteredDelivery:
                        [("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(html))),
                         ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
                         ("Referrer-Policy", "same-origin"),
-                        ("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")])
+                        ("Content-Security-Policy", PAGE_CSP)])
         return [html]
 
     def response_evidence(self, data, recorded_at):

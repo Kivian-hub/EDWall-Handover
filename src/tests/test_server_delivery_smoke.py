@@ -85,7 +85,8 @@ def test_portable_prototype_ui_and_a11y_fixes():
     assert 'aria-pressed": active ? "true" : "false"' in html
     assert ".io-bar, .readiness" in html
     assert "--paper: white; --surface: white;" in html
-    assert 'byId("theme").value = "light"' in html
+    assert 'id="interface"' in html and 'value="eims"' in html
+    assert 'resolveTheme(byId("theme").value)' in html and 'edwall.interface.v1' in html
     assert 'data-aria-label="navAriaLabel"' in html
 
 
@@ -101,7 +102,13 @@ def test_banner_svgs_parse_as_strict_xml():
 
 def test_server_delivery_source_security_headers_and_error_map():
     source = (ROOT / "src" / "handover" / "server_delivery.py").read_text(encoding="utf-8")
-    assert "frame-ancestors 'none'" in source
+    from handover.ui_theme import PAGE_CSP, _PREFERENCES
+    import base64
+    import hashlib
+    digest = base64.b64encode(hashlib.sha256(_PREFERENCES.encode()).digest()).decode()
+    assert '("Content-Security-Policy", PAGE_CSP)' in source
+    assert "frame-ancestors 'none'" in PAGE_CSP
+    assert PAGE_CSP.split("script-src ")[1] == "'sha256-" + digest + "'"
     assert "Referrer-Policy" in source
     assert "INVALID_FORM" in source and "DIGEST_MISMATCH" in source and "IDEMPOTENCY_CONFLICT" in source
     assert "theme_links" in source and "AUTO_DARK_CSS" in source

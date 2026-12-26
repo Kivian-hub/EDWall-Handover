@@ -1,5 +1,7 @@
 """Shared HTML preferences/theme helpers for the Handover Server pages."""
 
+import base64
+import hashlib
 from urllib.parse import parse_qs
 
 THEMES = ("auto", "light", "dark")
@@ -49,4 +51,68 @@ def theme_links(path, language, theme):
         href = path + "?lang=" + language + ("&theme=" + option if option != "light" else "")
         out.append('<a href="' + href + '"' + (' aria-current="true"' if option == theme else "")
                    + ">" + labels[option] + "</a>")
-    return labels["label"] + ": " + " · ".join(out)
+    title = "Интерфейс" if language == "ru" else "Interface"
+    return ('<label>' + title + ' <select id="interface"><option value="atlas">Atlas</option>'
+            '<option value="eims">EIMS</option></select></label> '
+            '<span id="theme-options">' + labels["label"] + ": " + " · ".join(out)
+            + "</span><script>" + _PREFERENCES + "</script>")
+
+
+# This is a constant, never interpolated with server or user input.
+_PREFERENCES = '''(() => {
+  const root = document.documentElement;
+  const control = document.getElementById("interface");
+  const params = new URLSearchParams(location.search);
+  const saved = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const save = (k,v) => { try { localStorage.setItem(k,v); } catch {} };
+  const ui = params.get("ui");
+  control.value = (["atlas","eims"].includes(ui) ? ui : saved("edwall.interface.v1")) === "eims" ? "eims" : "atlas";
+  root.dataset.interface = control.value;
+  const themes = [...document.querySelectorAll("#theme-options a")];
+  const mode = link => new URL(link.href).searchParams.get("theme") || "light";
+  function sync() {
+    for (const link of themes) {
+      if (mode(link) === root.dataset.theme) link.setAttribute("aria-current","true");
+      else link.removeAttribute("aria-current");
+    }
+    for (const field of document.querySelectorAll('input[type=hidden][name=theme]')) field.value = root.dataset.theme;
+    for (const link of document.querySelectorAll("a[href]")) {
+      const url = new URL(link.href);
+      if (url.origin !== location.origin || !url.searchParams.has("lang")) continue;
+      if (!themes.includes(link)) url.searchParams.set("theme",root.dataset.theme);
+      url.searchParams.set("ui",control.value);
+      link.href = url;
+    }
+  }
+  function apply() {
+    const url = new URL(location.href);
+    url.searchParams.set("theme",root.dataset.theme);
+    url.searchParams.set("ui",control.value);
+    history.replaceState(history.state,"",url);
+    sync();
+  }
+  control.addEventListener("change", () => {
+    root.dataset.interface = control.value;
+    save("edwall.interface.v1",control.value);
+    apply();
+  });
+  const preferred = saved("edwall.handover.scheme.v1");
+  if (!params.has("theme")) root.dataset.theme = ["light","dark"].includes(preferred) ? preferred : "auto";
+  for (const link of themes) link.addEventListener("click", e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    root.dataset.theme = mode(link);
+    save("edwall.handover.scheme.v1", root.dataset.theme);
+    apply();
+  });
+  document.addEventListener("DOMContentLoaded",sync);
+})();'''
+_DIGEST = base64.b64encode(hashlib.sha256(_PREFERENCES.encode()).digest()).decode("ascii")
+PAGE_CSP = ("default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; "
+            "script-src 'sha256-" + _DIGEST + "'")
+AUTO_DARK_CSS += (
+    " #interface,#theme-options a {box-sizing:border-box;min-height:44px;padding:.45rem;"
+    "font:inherit;color:var(--link);background:var(--surface);display:inline-flex;align-items:center}"
+    " #theme-options a[aria-current]{font-weight:bold;background:var(--tint)}"
+    " @media(pointer:coarse){#interface,#theme-options a{min-height:48px}}"
+)

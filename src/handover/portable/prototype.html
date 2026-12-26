@@ -15,6 +15,9 @@
     <label><span data-text="language">Language</span>
       <select id="language"><option value="en">English</option><option value="ru">Русский</option></select>
     </label>
+    <label><span data-text="workspaceStyle">Interface</span>
+      <select id="interface"><option value="atlas">Atlas</option><option value="eims">EIMS</option></select>
+    </label>
     <label><span data-text="theme">Theme</span>
       <select id="theme"><option value="light" data-text="light">Light</option><option value="dark" data-text="dark">Dark</option><option value="auto" data-text="auto">Auto (OS)</option></select>
     </label>
@@ -25,7 +28,7 @@
   <a href="#register-view" data-text="navRegister">Register</a>
   <a href="#issuance-readiness" data-text="navReadiness">Issuance readiness</a>
   <a href="#passport" data-text="navPassport">Passport</a>
-  <span class="nav-note" data-text="navStandalone">Autonomous training module · other modules not connected</span>
+  <span class="nav-note" data-text="navStandalone">Training data · separate from Audit review</span>
 </nav>
 <main id="main-content" tabindex="-1">
   <div class="io-bar audit-tools">
@@ -67,7 +70,7 @@
         <section class="ledger">
           <div class="panel-heading"><h2 data-text="auditContributions"></h2><output id="audit-count"></output></div>
           <div class="filters">
-            <label><span data-text="auditSearch"></span><input id="audit-search" type="search" maxlength="512"></label>
+            <label><span data-text="auditSearch"></span><input id="audit-search" aria-keyshortcuts="Control+k Meta+k" type="search" maxlength="512"></label>
             <label><span data-text="auditDistribution"></span><select id="audit-filter">
               <option value="" data-text="auditAll"></option>
               <option value="unique" data-text="auditUnique"></option>
@@ -129,23 +132,16 @@
   <div class="io-bar">
     <button id="export" type="button" data-text="exportView">Export view</button>
     <button id="import-trigger" type="button" data-text="importView">Import view</button>
-    <input id="import" class="visually-hidden" type="file" accept="application/json" tabindex="-1" aria-hidden="true">
+    <input id="import" hidden type="file" accept="application/json" tabindex="-1" aria-hidden="true">
     <button id="restore" type="button" data-text="restoreView">Restore saved view</button>
     <output id="io-status" aria-live="polite"></output>
   </div>
-  <section class="readiness" id="issuance-readiness" aria-labelledby="readiness-title">
-    <div class="panel-heading"><h2 id="readiness-title" data-text="readinessTitle">Issuance readiness</h2><p class="stamp" id="readiness-stamp"></p></div>
-    <p id="readiness-context" class="muted"></p>
-    <div class="table-wrap"><table><thead><tr><th scope="col" data-text="readinessGroup">Obligation group</th><th scope="col" data-text="readinessMet">Met / applicable</th></tr></thead><tbody id="readiness-rows"></tbody></table></div>
-    <div id="readiness-exclusions"><h3 data-text="outsideSet">Outside the set</h3><ul id="readiness-excluded"></ul></div>
-    <p class="muted readiness-basis" data-text="readinessBasis">Demo readiness is derived from the embedded register positions; it is not an approved profile assessment.</p>
-  </section>
   <div class="workspace">
     <section class="ledger" id="register-view" aria-labelledby="register-title">
       <div class="panel-heading"><h2 id="register-title" data-text="entries">Register entries</h2><output id="count" aria-live="polite"></output></div>
       <div class="filters">
         <label><span data-text="snapshot">Snapshot</span><select id="snapshot"></select></label>
-        <label><span data-text="search">Search tag or object ID</span><input id="search" type="search" aria-describedby="search-hint"><small id="search-hint" aria-live="polite"></small></label>
+        <label><span data-text="search">Search tag or object ID</span><input id="search" aria-keyshortcuts="Control+k Meta+k" type="search" aria-describedby="search-hint"><small id="search-hint" aria-live="polite"></small></label>
         <label><span data-text="class">Class</span><select id="class"></select></label>
       </div>
       <div class="table-wrap">
@@ -159,6 +155,13 @@
     </section>
     <section class="sheet" id="passport" aria-labelledby="passport-title"></section>
   </div>
+  <section class="readiness" id="issuance-readiness" aria-labelledby="readiness-title">
+    <div class="panel-heading"><h2 id="readiness-title" data-text="readinessTitle">Issuance readiness</h2><p class="stamp" id="readiness-stamp"></p></div>
+    <p id="readiness-context" class="muted"></p>
+    <div class="table-wrap"><table><thead><tr><th scope="col" data-text="readinessGroup">Obligation group</th><th scope="col" data-text="readinessMet">Met / applicable</th></tr></thead><tbody id="readiness-rows"></tbody></table></div>
+    <div id="readiness-exclusions"><h3 data-text="outsideSet">Outside the set</h3><ul id="readiness-excluded"></ul></div>
+    <p class="muted readiness-basis" data-text="readinessBasis">Demo readiness is derived from the embedded register positions; it is not an approved profile assessment.</p>
+  </section>
   </div>
 </main>
 <script id="snapshot-data" type="application/json"><!--DATA--></script>

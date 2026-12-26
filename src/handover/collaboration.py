@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, quote
 import uuid
 
 from .decision_store import DecisionConflict, DecisionStaleRevision
-from .ui_theme import AUTO_DARK_CSS, parse_preferences, theme_suffix, theme_links
+from .ui_theme import PAGE_CSP, AUTO_DARK_CSS, parse_preferences, theme_suffix, theme_links
 
 
 def _utc(at):
@@ -38,7 +38,7 @@ def _html_response(start_response, status, html):
         ("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(body))),
         ("Cache-Control", "no-store"),
         ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "same-origin"),
-        ("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")])
+        ("Content-Security-Policy", PAGE_CSP)])
     return [body]
 
 

@@ -38,6 +38,7 @@ const AuditHub = (() => {
     const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)),
       x => x.toString(16).padStart(2,"0")).join("");
     target.searchParams.set("lang", document.documentElement.lang);
+    target.searchParams.set("ui", document.documentElement.dataset.interface === "eims" ? "eims" : "atlas");
     target.searchParams.set("theme", document.documentElement.dataset.theme);
     target.hash = "edwall-handover=" + nonce;
     const child = window.open(target.href, "_blank");

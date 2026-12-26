@@ -1,5 +1,12 @@
 # Changelog · Handover release line
 
+## 0.6.4 · Atlas and EIMS
+
+- Choose Atlas or EIMS independently of light, dark or automatic mode. Keep the current selection and search when switching.
+- Use keyboard search, labeled mobile navigation and larger touch targets.
+- Use **Ctrl+K** or **Command+K** in the training register or Audit review. Follow a row to its passport and check issuance readiness. Changing the interface or theme on the server keeps your draft in the current form.
+- Refresh screenshots and the optional walkthrough using synthetic records.
+
 ## 0.6.3-ew08.1 • 2026-12-26
 
 - Exchange multiple comments per row with Audit Portable 0.1.0rc6. See receipts, select a message to inspect its source and save the packet-specific history.

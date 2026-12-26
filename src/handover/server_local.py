@@ -21,11 +21,11 @@ from .decisions import Assessment, ExceptionGrant, Scope, require_aware
 from .intake import IntakeError, reference_data, validate_inputs
 from .readiness import Position, model_link_positions
 from .register import materialize_register
-from .ui_theme import AUTO_DARK_CSS, parse_preferences, theme_suffix, theme_links
+from .ui_theme import PAGE_CSP, AUTO_DARK_CSS, parse_preferences, theme_suffix, theme_links
 
 
 HOST = "127.0.0.1"
-VERSION = "0.6.3-ew08.1"
+VERSION = "0.6.4"
 PERMISSIONS = {
     "reader": frozenset({"read"}),
     "proposer": frozenset({"read", "decide", "approve-exception"}),
@@ -76,7 +76,7 @@ _LOGIN_TEXT = {
            "component": "Рабочее место сотрудничества", "skip": "Перейти к содержимому"},
 }
 
-_LOGIN_CSP = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"
+_LOGIN_CSP = PAGE_CSP
 
 
 def _login_html(message="", lang="en", theme="light"):

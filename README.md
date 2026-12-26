@@ -45,7 +45,7 @@ $env:PYTHONPATH = "src"
 python -B -m pytest -q src/tests
 python -B scripts/check_repository.py
 
-# Build a fresh standalone Portable HTML prototype (defaults to Atlas Light)
+# Build a fresh standalone Portable HTML prototype (starts in Atlas with the device theme)
 python -B -m handover.build_prototype --output .local/handover-portable.html
 
 # Create a local auth database user and launch the loopback Server CLI
@@ -77,7 +77,7 @@ Portable passport links include the source snapshot and object revision. Saving 
 - **Provenance on every fact** — attributes, relations, and model bindings trace directly back to decision IDs, evidence IDs, and pinned upstream publications (`E04`, `E16`, `E17`).
 - **Immutable decision & delivery lineage** — append-only decision history with expiring exceptions, withdrawals, compare-and-set `expectedGeneration`, and digest-pinned `E20` / `E21` / `E30` customer receipts.
 - **Zero-dependency core** — Python standard library runtime and self-contained offline Portable HTML with pure DOM rendering (0 `.innerHTML =` calls) and strict CSP headers.
-- **Accessible Atlas UI** — defaults to **Atlas Light** with **Dark** and **Auto (OS)** theme options, EN/RU localization, skip-links, keyboard focus indicators, mobile 390px layout, and dedicated `@media print` stylesheets.
+- **Accessible workspaces** — Atlas and EIMS support light, dark and system settings, English and Russian labels, keyboard focus and reduced motion.
 
 ---
 
@@ -95,48 +95,34 @@ Portable passport links include the source snapshot and object revision. Saving 
 | Runtime deps | Single self-contained HTML (no server) | Python stdlib for core `/login`, `/collab`, decisions; requires `edwall_contracts` / `tectum` for E20/E21/E30 registered receive & delivery routes |
 | Data source | Audit review packet in memory and separate training fixtures | SQLite decision/collab stores + optional `--auth-db` |
 | Auth & CSRF | N/A (local browser `localStorage` only) | PBKDF2 cookie auth, `HttpOnly; SameSite=Strict`, `POST /logout`, Origin check |
-| Themes / Locale | Atlas Light (default), Dark, Auto (OS); EN/RU | Atlas Light (default), Dark, Auto (OS); EN/RU |
+| Themes / Locale | Atlas or EIMS · Light, Dark, Auto · EN/RU | Atlas or EIMS · Light, Dark, Auto · EN/RU |
 | Print & A11y | `@media print` passport sheet, skip-link, `aria-pressed` | `@media print`, skip-link, strict CSP (`frame-ancestors 'none'`, `Referrer-Policy: no-referrer`) |
 
 ---
 
 ## Walkthrough
 
-![EDWall Handover walkthrough: register, equipment passport, readiness scoring, Russian locale, dark theme and E21 customer form](docs/images/demo-walkthrough.gif)
+[Open the Handover 0.6.4 release](https://github.com/Kivian-hub/EDWall-Handover/releases/tag/v0.6.4) · [Download the complete offline Suite](https://github.com/Kivian-hub/EDWall-Hub/releases/download/v0.3.4/EDWall-Hub-0.3.4-Portable-Suite.zip)
 
----
+**Atlas** uses document headings, precise identifiers and ruled sections. **EIMS** groups tools around the working data and uses a sidebar on wide displays. Choose a light or dark theme independently, or use **Auto** to follow the device. The selection is local when browser storage is available.
+
+Use **Ctrl+K** or **Command+K** in the training register or Audit review. Follow a row to its passport and check issuance readiness. Changing the interface or theme on the server keeps your draft in the current form.
+
+<details>
+  <summary>Play the seven-screen walkthrough · 21 seconds</summary>
+
+![Handover on synthetic data, Atlas and EIMS, search and language changes](docs/images/demo-walkthrough.gif)
+
+</details>
 
 ## Screenshots
 
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/images/handover-light.png" alt="EDWall Handover Portable in Atlas Light theme showing aligned English IO bar, readiness panel, register entries and equipment passport" width="100%">
-      <br><sub><b>Register &amp; Passport (Atlas Light)</b> — aligned English IO bar, readiness panel &amp; linked provenance</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/images/handover-dark.png" alt="EDWall Handover Portable in Dark Atlas theme" width="100%">
-      <br><sub><b>Register &amp; Passport (Dark Atlas)</b> — full data parity &amp; keyboard focus</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/images/handover-ru.png" alt="EDWall Handover Russian interface" width="100%">
-      <br><sub><b>Русский интерфейс</b> — EN/RU switching &amp; printable light passport sheet</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/images/handover-e21-light.png" alt="Authenticated E21 customer acceptance form in Atlas light theme" width="100%">
-      <br><sub><b>E21 Customer Acceptance Form</b> — strict CSP (no JS), Atlas light/dark/auto &amp; EN/RU</sub>
-    </td>
-  </tr>
-</table>
+| Atlas | EIMS |
+| --- | --- |
+| ![Light Atlas](docs/images/handover-light.png) | ![Light EIMS](docs/images/handover-eims-light.png) |
+| ![Dark Atlas](docs/images/handover-atlas-dark.png) | ![Dark EIMS](docs/images/handover-dark.png) |
 
-<details>
-  <summary>View E21 customer acceptance form in Dark Atlas theme</summary>
-  <img src="docs/images/handover-e21-dark.png" alt="E21 customer acceptance form in dark Atlas theme" width="100%">
-</details>
-
----
+[Readiness](docs/images/handover-readiness.png) · [Search](docs/images/handover-search.png) · [Russian interface](docs/images/handover-ru.png) · [Phone layout](docs/images/handover-mobile.png) · [E21 response, Atlas](docs/images/handover-e21-light.png) · [E21 response, EIMS](docs/images/handover-e21-dark.png)
 
 ## Architecture
 
@@ -183,7 +169,7 @@ flowchart LR
 
 **EDWall · Handover** формирует чистые реестры, паспорта оборудования, расчёт комплектности по профилю **E04**, воспроизводимые комплекты выдачи **E20** и регистрирует решения заказчика (**E21 / E30**) на основе согласованных данных Audit (**E16**) и подтверждённых связей 3D (**E17**).
 
-- **Тема по умолчанию:** **Atlas Light** (с поддержкой Dark и Auto OS), переключение EN/RU, `@media print` и доступность (`skip-link`, `aria-pressed`).
+- Выберите Atlas или EIMS. Светлая и тёмная темы доступны в обоих интерфейсах. Режим «Авто» следует настройкам устройства. Для поиска нажмите Ctrl+K или ⌘K.
 - **Нулевые runtime-зависимости ядра:** стандартная библиотека Python и автономный HTML (0 вызовов `.innerHTML =`, строгий CSP с `frame-ancestors 'none'`). Маршруты зарегистрированной выдачи E20/E21/E30 требуют `edwall_contracts` и `tectum`.
 - **Проверка:** `PYTHONPATH=src python -B -m pytest -q src/tests` для автономного набора, с параметром `--with-integration` для набора с Contracts и Audit, `python -B scripts/check_repository.py` и `python -B scripts/generate_sbom.py`.
 - **Лицензия:** [Apache License 2.0](LICENSE) · [NOTICE](NOTICE) · [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](CONTRIBUTING.md).
