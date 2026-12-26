@@ -14,7 +14,9 @@ Source version line: **0.6.0-ew06-release**. EW-06 canonical archive: `EW06-Hand
 - EW-06 0.6.0 canonical files were exercised on Windows Chrome/Edge, WSL Chromium and clean Windows Sandbox Edge: Portable and Server, EN/RU, light/dark, 1440/390; full-ATLAS PASS on the three stands (see local EW-06 evidence outside this repo).
 - Added 0.6.0 features: Server theme control (Auto/Light/Dark + prefers-color-scheme), EN/RU login, Portable global nav and §06 issuance-readiness preview, Server global nav.
 - 0.5.0 → 0.6.0 features are verified; 0.3.0→0.4.0 pair rollback evidence remains historical lineage only (not a fresh 0.6.0→0.5.0 drill).
-- EW-08 r2 fixes independent-review F-01: SBOM v3 records canonical-LF SHA-256/byte counts for every source file (145/145 match clean clone); two cross-EOL tests added → 58 passed. Runtime unchanged.
+- EW-08 r2 fixes independent-review F-01: SBOM v3 records canonical-LF SHA-256/byte counts for text files (now raw bytes for binary assets too); two cross-EOL tests added (58 passed at r2).
+- Current local follow-up includes the E20 consistency guard, Portable history and view fixes, and the [separate integration suite](README.md#verification-scope).
+- Earlier audit remediation (2026-12-26): Stages 0–3 completed — SVG XML & badge fixes (`E04 · E16–E21 · E30`), clean-clone skips in `test_exchange_out.py`, binary-safe `generate_sbom.py` (163 files), `aria-pressed` fix, **Atlas Light** default with Dark & Auto (OS), localized `.io-bar` file button, `@media print` & 3-col `.filters`, strict CSP (`frame-ancestors 'none'`) & `Referrer-Policy` across Server HTML routes, `pyproject.toml`, refreshed `handover-light.png`, and `test_server_delivery_smoke.py` (**75 tests** total).
 
 ## Explicit remaining boundaries / warnings
 

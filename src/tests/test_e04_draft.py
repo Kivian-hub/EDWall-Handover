@@ -1,18 +1,9 @@
 """Regression tests for handover.e04_draft."""
 
 import json
-from pathlib import Path
-import sys
 from types import SimpleNamespace
 
-import pytest
-
-
-CONTRACTS_SRC = Path(__file__).resolve().parents[3] / "Contracts" / "src"
-if CONTRACTS_SRC.is_dir() and str(CONTRACTS_SRC) not in sys.path:
-    sys.path.insert(0, str(CONTRACTS_SRC))
-
-e04_draft = pytest.importorskip("handover.e04_draft")
+from handover import e04_draft
 
 
 def test_inspect_draft_e04_030_preserves_unknown_requirements(monkeypatch):

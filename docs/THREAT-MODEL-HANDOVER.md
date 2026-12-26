@@ -20,12 +20,12 @@ Scope: local training-structural Handover source and its synthetic Portable/Serv
 | Threat | Current mitigation/evidence | Residual risk |
 |---|---|---|
 | Forged principal via request header | In auth-db mode X-EW05-Principal is ignored; no-cookie decisions 401; spoof check PASS in EW-06 ATLAS. | identities-file/pinned modes are training-only and not authentication. |
-| Credential/session theft | PBKDF2-HMAC-SHA256 (120k, per-user salt), random session tokens stored as SHA-256, HttpOnly SameSite=Lax cookie, session expiry and live revocation tested. | No TLS on loopback; no secure cookie without TLS; host-local malware/OS access out of scope. |
-| CSRF | POST Origin checked by local Server app; SameSite=Lax cookie. | No per-request CSRF token beyond SameSite; no state-changing GET except logout link. |
+| Credential/session theft | PBKDF2-HMAC-SHA256 (120k, per-user salt), random session tokens stored as SHA-256, `HttpOnly; SameSite=Strict` cookie, `POST /logout`, session expiry and live revocation tested. | No TLS on loopback; no secure cookie without TLS; host-local malware/OS access out of scope. |
+| CSRF | POST Origin checked by local Server app; `SameSite=Strict` cookie; `POST /logout` requires Origin. | No per-request CSRF token beyond Origin + `SameSite=Strict`. |
 | Unauthorized decisions/withdrawals | Capability ACL read/decide/approve-exception/withdraw; author cannot approve own exception; reader 403, reviewer allowed; checked on shipped 0.6.0. | admin capability reserved without admin endpoints; no SSO. |
 | Lost update / concurrent writers | Optional expectedGeneration compare-and-set, SQLite BEGIN IMMEDIATE, stale 409; tests include concurrent one-winner. | Clients that omit expectedGeneration keep legacy last-writer semantics. |
 | Hidden decision mutation | Append-only decision_history + decision_withdrawals; original bytes retained, effective_history excludes withdrawals; withdrawal idempotency/conflict tests. | No full external audit/journal signing. |
-| HTML injection/XSS | Values HTML-escaped; restrictive CSP on main Server pages and Portable. | Login page style inline only; no audit claim for all browser edge cases. |
+| HTML injection/XSS | Values HTML-escaped; restrictive CSP (`frame-ancestors 'none'`) and `Referrer-Policy: no-referrer` on `/login`, `/collab`, decision entry, `/delivery/customer`, and Portable. | Inline styles only; no audit claim for all browser edge cases. |
 | Oversized or malformed requests | Bounded JSON/form sizes, JSON format validation, bounded upload name/body lengths. | Bounded fuzz smoke only; not proof against resource exhaustion. |
 | Path traversal via collab attachment IDs | IDs generated server-side; files not read from arbitrary path. | Operators must protect data directory. |
 | Local backup/update rollback | build_pair hash-verified program+data restore; EW-05 lineage drill PASS. | No fresh 0.6->0.5 rollback; backup confidentiality/integrity outside tooling. |
@@ -44,4 +44,4 @@ Scope: local training-structural Handover source and its synthetic Portable/Serv
 ## EW-08 validation additions
 - Five security regression tests cover cross-origin cookie-auth POST rejection, database-only attachment/job ID lookup, malformed/oversize/ZIP-like import rejection and the pinned CT-3 ZIP digest check before opening the archive.
 - Extended fuzz 20,000 iterations across validate_inputs/read_submission/read_handover JSON/form; no findings.
-- Residuals unchanged: no CSRF token beyond Origin + SameSite; GET logout not Origin-guarded; no TLS/SSO; no offline vulnerability database assessment.
+- Residuals: no CSRF token beyond Origin + `SameSite=Strict`; no TLS/SSO; no offline vulnerability database assessment. `POST /logout` is Origin-guarded.

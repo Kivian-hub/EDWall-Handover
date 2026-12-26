@@ -69,31 +69,47 @@ def _session_token(environ):
 
 _LOGIN_TEXT = {
     "en": {"title": "Handover sign in", "username": "Username", "password": "Password", "signin": "Sign in",
-           "invalid": "Invalid username or password.", "language": "Language", "theme": "Theme", "component": "Collaboration workspace"},
+           "invalid": "Invalid username or password.", "language": "Language", "theme": "Theme",
+           "component": "Collaboration workspace", "skip": "Skip to main content"},
     "ru": {"title": "Вход в Handover", "username": "Имя пользователя", "password": "Пароль", "signin": "Войти",
-           "invalid": "Неверное имя пользователя или пароль.", "language": "Язык", "theme": "Тема", "component": "Рабочее место сотрудничества"},
+           "invalid": "Неверное имя пользователя или пароль.", "language": "Язык", "theme": "Тема",
+           "component": "Рабочее место сотрудничества", "skip": "Перейти к содержимому"},
 }
 
+_LOGIN_CSP = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"
 
-def _login_html(message="", lang="en", theme="auto"):
+
+def _login_html(message="", lang="en", theme="light"):
     T = _LOGIN_TEXT[lang]; tparam = theme_suffix(theme)
     tokens = (Path(__file__).with_name("portable") / "tokens.css").read_text(encoding="utf-8")
     language_nav = ('<a href="/login?lang=en' + tparam + '" lang="en">English</a> · '
                     '<a href="/login?lang=ru' + tparam + '" lang="ru">Русский</a>')
     theme_nav = theme_links("/login", lang, theme)
-    nav = ('<nav class="global-nav" aria-label="EDWall Handover"><strong>EDWall · Handover</strong> '
-           '<span>' + escape(T["component"]) + '</span></nav>')
-    body = ('<!doctype html><html lang="' + lang + '" data-theme="' + theme + '"><meta charset="utf-8">'
+    header = ('<header><nav class="global-nav" aria-label="EDWall Handover"><strong>EDWall · Handover</strong> '
+              '<span>' + escape(T["component"]) + '</span></nav></header>')
+    body = ('<!doctype html><html lang="' + lang + '" data-theme="' + theme + '"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             '<title>' + T["title"] + '</title><style>' + tokens + AUTO_DARK_CSS
-            + 'body{font:16px/1.5 var(--sans);background:var(--paper);color:var(--ink);margin:0}'
-            + 'main{max-width:32rem;margin:auto;padding:1.5rem}label{display:block;margin:.5rem 0}'
-            + 'input{font:inherit;width:100%;min-height:44px;background:var(--surface);color:var(--ink);border:1px solid var(--rule)}'
-            + 'button{font:inherit;min-height:44px;background:var(--surface);color:var(--ink);border:1px solid var(--rule)}'
-            + 'a{color:var(--link)}.global-nav{display:flex;gap:12px;flex-wrap:wrap;padding:12px 24px;background:var(--wash);border-bottom:1px solid var(--line)}'
-            + '.prefs{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}[role=alert]{color:var(--bad)}'
-            + ':focus-visible{outline:3px solid var(--focus);outline-offset:2px}</style>'
-            + nav + '<main><div class="prefs"><nav aria-label="' + escape(T["language"]) + '">' + language_nav + '</nav>'
+            + '*{box-sizing:border-box}body{font:16px/1.5 var(--sans);background:var(--paper);color:var(--ink);margin:0}'
+            + '.skip-link{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--on);padding:8px 12px;z-index:100}'
+            + '.skip-link:focus{left:12px;top:12px}'
+            + 'main{max-width:32rem;margin:24px auto;padding:1.5rem;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent)}'
+            + 'h1{font-family:var(--serif);font-weight:400;margin-top:0.5rem}'
+            + 'label{display:block;margin:.75rem 0;color:var(--muted)}'
+            + 'input{font:inherit;width:100%;min-height:44px;padding:6px 10px;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:var(--radius)}'
+            + 'button{font:inherit;min-height:44px;padding:6px 16px;background:var(--accent);color:var(--on);border:1px solid var(--accent);border-radius:var(--radius);cursor:pointer}'
+            + 'button:hover{text-decoration:underline}'
+            + 'a{color:var(--link)}.global-nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 24px;background:var(--wash);border-bottom:1px solid var(--line)}'
+            + '.prefs{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px}.prefs a{display:inline-flex;align-items:center;min-height:36px;padding:2px 4px}'
+            + '[role=alert]{color:var(--bad);background:var(--badbg);padding:8px 10px}'
+            + ':focus-visible{outline:3px solid var(--focus);outline-offset:2px}'
+            + '@media (pointer:coarse){.prefs a{min-height:44px}}'
+            + '@media (max-width:430px){main{margin:12px;padding:16px}.global-nav{padding:10px 12px}}'
+            + '@media print{:root,:root[data-theme=dark],:root[data-theme=auto]{color-scheme:light;--paper:#fff;--surface:#fff;--ink:#132c28;--muted:#3e534b;--line:#aabeb4;--rule:#476059;--accent:#124f43}header,.skip-link,.prefs{display:none}main{margin:0;padding:0;border:0}body{background:#fff}}'
+            + '@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}'
+            + '</style></head><body>'
+            + '<a class="skip-link" href="#main-content">' + escape(T["skip"]) + '</a>'
+            + header + '<main id="main-content"><div class="prefs"><nav aria-label="' + escape(T["language"]) + '">' + language_nav + '</nav>'
             + '<nav aria-label="' + escape(T["theme"]) + '">' + theme_nav + '</nav></div>'
             + '<h1>' + T["title"] + '</h1>')
     if message:
@@ -101,7 +117,7 @@ def _login_html(message="", lang="en", theme="auto"):
     return body + ('<form method="post" action="/login?lang=' + lang + tparam + '"><label>' + T["username"]
                    + ' <input name="username" autocomplete="username" required></label>'
                    + '<label>' + T["password"] + ' <input name="password" type="password" autocomplete="current-password" required></label>'
-                   + '<button>' + T["signin"] + '</button></form></main></html>')
+                   + '<button>' + T["signin"] + '</button></form></main></body></html>')
 
 
 def build_case(snapshot):
@@ -227,7 +243,8 @@ def serve(args):
                     body = _login_html(lang=login_lang, theme=login_theme).encode("utf-8")
                     start_response("200 OK", [("Content-Type", "text/html; charset=utf-8"),
                         ("Content-Length", str(len(body))), ("Cache-Control", "no-store"),
-                        ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer")])
+                        ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"),
+                        ("Content-Security-Policy", _LOGIN_CSP)])
                     return [body]
                 fields = CollabApplication.read_form(environ) or {}
                 username = fields.get("username", "")
@@ -241,7 +258,8 @@ def serve(args):
                 body = _login_html("Invalid username or password.", login_lang, login_theme).encode("utf-8")
                 start_response("401 Unauthorized", [("Content-Type", "text/html; charset=utf-8"),
                     ("Content-Length", str(len(body))), ("Cache-Control", "no-store"),
-                    ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer")])
+                    ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"),
+                    ("Content-Security-Policy", _LOGIN_CSP)])
                 return [body]
             environ.pop("REMOTE_USER", None)
             if auth_store is not None:
@@ -320,7 +338,9 @@ def main():
     auth_add = commands.add_parser("auth-add")
     auth_add.add_argument("--auth-db", type=Path, required=True)
     auth_add.add_argument("--username", required=True)
-    auth_add.add_argument("--password", required=True)
+    passwords = auth_add.add_mutually_exclusive_group()
+    passwords.add_argument("--password-stdin", action="store_true", help="Read one line from a pipe")
+    passwords.add_argument("--password", help="Legacy non-interactive mode. Omit to prompt privately.")
     auth_add.add_argument("--role", choices=("reader", "proposer", "reviewer", "admin"), default="reader")
     auth_add.add_argument("--capability", action="append", default=[])
     validate = commands.add_parser("validate-inputs")
@@ -334,6 +354,16 @@ def main():
             serve(args)
         elif args.command == "auth-add":
             from .auth import AuthStore
+            if args.password_stdin:
+                import sys
+                if sys.stdin.isatty():
+                    parser.error("Use a pipe for --password-stdin or omit it for a private prompt")
+                args.password = sys.stdin.readline().rstrip("\r\n")
+                if not args.password:
+                    parser.error("No password received")
+            elif args.password is None:
+                from getpass import getpass
+                args.password = getpass("New user password: ")
             store = AuthStore(args.auth_db)
             store.add_user(args.username, args.password, role=args.role, capabilities=args.capability)
             print(json.dumps({"added": args.username, "role": args.role, "capabilities": sorted(store.capabilities(args.username))}))

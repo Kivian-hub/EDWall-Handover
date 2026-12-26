@@ -5,8 +5,8 @@ from urllib.parse import parse_qs
 THEMES = ("auto", "light", "dark")
 _LANGS = ("en", "ru")
 
-# Same dark palette as portable/tokens.css.  The Server uses data-theme=auto
-# when no explicit preference was requested, and CSS asks the device setting.
+# Same dark palette as portable/tokens.css.  The Server uses data-theme=light
+# when no explicit preference was requested; auto asks the device setting.
 DARK_VARIABLES = (
     "color-scheme:dark;--focus:#86d1f7;--bluebg:#183d53;--select3d:#ff8a4e;"
     "--paper:#101f20;--surface:#162829;--ink:#e1eee5;--muted:#abc1b8;"
@@ -26,27 +26,27 @@ THEME_LABELS = {
 
 
 def parse_preferences(environ):
-    """Return safe (lang, theme) from the query; theme auto follows device."""
+    """Return safe (lang, theme) from the query; defaults to Atlas Light."""
     qs = parse_qs(environ.get("QUERY_STRING", ""), keep_blank_values=True)
     lang = qs.get("lang", ["en"])[0]
     if lang not in _LANGS:
         lang = "en"
-    theme = qs.get("theme", ["auto"])[0]
+    theme = qs.get("theme", ["light"])[0]
     if theme not in THEMES:
-        theme = "auto"
+        theme = "light"
     return lang, theme
 
 
 def theme_suffix(theme):
-    return "" if theme == "auto" else "&theme=" + theme
+    return "" if theme == "light" else "&theme=" + theme
 
 
 def theme_links(path, language, theme):
     """Query-based theme selector links (no script required)."""
     labels = THEME_LABELS[language]
     out = []
-    for option in ("auto", "light", "dark"):
-        href = path + "?lang=" + language + ("&theme=" + option if option != "auto" else "")
+    for option in ("light", "dark", "auto"):
+        href = path + "?lang=" + language + ("&theme=" + option if option != "light" else "")
         out.append('<a href="' + href + '"' + (' aria-current="true"' if option == theme else "")
                    + ">" + labels[option] + "</a>")
     return labels["label"] + ": " + " · ".join(out)

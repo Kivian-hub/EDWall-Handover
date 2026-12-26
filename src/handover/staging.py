@@ -51,18 +51,21 @@ class BoundTransaction:
 class Staging:
     """Stage original bytes locally. The host supplies trusted publisher and dependency rights."""
 
-    def __init__(self, path, *, authorize, clock, permits_reference=None):
+    def __init__(self, path, *, authorize, clock, permits_reference=None, scope=None):
         self.store = SQLiteTransferStore(path)
         self.authorize = authorize
         self.clock = clock
         self.permits_reference = permits_reference
+        self.scope = scope
 
     def inspect(self, envelope, expected, purpose, actor, operation):
         if self.permits_reference is not None:
             require(self.permits_reference(expected, purpose), "staging.reference",
                     "reference registered for this purpose", "ACCESS_DENIED")
         package = inspect_package(envelope.manifest, envelope.files, project_id=expected.project_id,
-                                  purpose=purpose, training=True)
+                                  purpose=purpose, training=True,
+                                  expected_scope=self.scope,
+                                  expected_manifest_sha256=expected.manifest_sha256)
         manifest = parse(envelope.manifest)
         require(self.authorize(actor, operation, expected.project_id, purpose, manifest["scope"],
                                manifest["producer"]) is True, "staging.publisher",

@@ -42,12 +42,15 @@ def test_server_entry_theme_explicit_and_auto_prefers(tmp_path):
     assert status == 200
     assert '<html lang="ru" data-theme="dark">' in html
     assert "Решения Handover" in html
-    assert "theme=light" in html and ">Авто</a>" in html
+    assert "theme=auto" in html and ">Светлая</a>" in html and ">Авто</a>" in html
     assert "prefers-color-scheme: dark" in html and ':root[data-theme="auto"]' in html
     status, html = _call_html(entry, entry.path, "")
-    assert status == 200 and '<html lang="en" data-theme="auto">' in html
+    assert status == 200 and '<html lang="en" data-theme="light">' in html
     assert "EDWall · Handover" in html and "global-nav" in html
     assert "Decision form" in html and "Collaboration workspace" in html
+    status, html = _call_html(entry, entry.path, "theme=auto")
+    assert status == 200 and '<html lang="en" data-theme="auto">' in html
+    assert "prefers-color-scheme: dark" in html
 
 
 def test_server_collab_theme_and_language_links(tmp_path):
@@ -58,9 +61,11 @@ def test_server_collab_theme_and_language_links(tmp_path):
     assert '<html lang="ru" data-theme="dark">' in html
     assert "Сотрудничество Handover" in html
     assert "prefers-color-scheme: dark" in html and "global-nav" in html
-    assert "theme=light" in html and ">Авто</a>" in html
+    assert "theme=auto" in html and ">Светлая</a>" in html and ">Авто</a>" in html
     assert 'value="dark"' in html  # language+theme links carry preference
     status, html = _call_html(collab, "/collab", "lang=en")
+    assert status == 200 and '<html lang="en" data-theme="light">' in html
+    status, html = _call_html(collab, "/collab", "lang=en&theme=auto")
     assert status == 200 and '<html lang="en" data-theme="auto">' in html
 
 
@@ -69,10 +74,12 @@ def test_login_page_is_translated_and_theme_aware():
     assert 'lang="ru"' in html and 'data-theme="dark"' in html
     assert "Вход в Handover" in html and "Имя пользователя" in html and "Войти" in html
     assert "prefers-color-scheme: dark" in html
-    assert "/login?lang=ru" in html and "theme=light" in html
-    html = _login_html(lang="en", theme="auto")
-    assert 'lang="en"' in html and 'data-theme="auto"' in html and '@media (prefers-color-scheme: dark)' in html
+    assert "/login?lang=ru" in html and "theme=auto" in html and ">Светлая</a>" in html
+    html = _login_html(lang="en", theme="light")
+    assert 'lang="en"' in html and 'data-theme="light"' in html and '@media (prefers-color-scheme: dark)' in html
     assert "Handover sign in" in html
+    html = _login_html(lang="en", theme="auto")
+    assert 'lang="en"' in html and 'data-theme="auto"' in html
 
 
 def test_portable_has_global_nav_and_issuance_readiness():

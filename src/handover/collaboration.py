@@ -333,17 +333,25 @@ class CollabApplication:
                "links": "Decision links", "matching": "matching", "entry": "Decision entry form",
                "totals": "Totals JSON", "background": "Background jobs (recent)", "language": "Language",
                "withdraw": "Withdraw", "withdrawReason": "Reason", "withdrawn": "withdrawn",
-               "active": "Active decisions", "withdrawnCount": "Withdrawn", "navStandalone": "Autonomous training module · other modules are not connected", "themeLanguage": "Language", "theme": "Theme"},
+               "active": "Active decisions", "withdrawnCount": "Withdrawn", "navStandalone": "Autonomous training module · other modules are not connected",
+               "themeLanguage": "Language", "theme": "Theme", "skip": "Skip to main content",
+               "noDecisions": "No matching decisions.", "noAttachments": "No matching attachments.", "noJobs": "No recent jobs.",
+               "noStatuses": "None", "status_accepted": "Accepted", "status_full": "Full acceptance",
+               "status_conditional": "Conditional acceptance", "status_partial": "Partial acceptance"},
         "ru": {"title": "Сотрудничество Handover", "intro": "синтетическая репетиция · не продуктовая приёмка",
                "principal": "Активный участник", "scope": "область", "decisions": "Решения", "statuses": "Статусы",
                "attachments": "Вложения", "jobs": "Задачи", "search": "Поиск решений", "find": "Найти",
                "links": "Ссылки на решения", "matching": "совпадений", "entry": "Форма решения",
                "totals": "Итоги JSON", "background": "Фоновые задачи (недавние)", "language": "Язык",
                "withdraw": "Отозвать", "withdrawReason": "Причина", "withdrawn": "отозвано",
-               "active": "Действующие решения", "withdrawnCount": "Отозвано", "navStandalone": "Автономный учебный модуль · другие модули не подключены", "themeLanguage": "Язык", "theme": "Тема"},
+               "active": "Действующие решения", "withdrawnCount": "Отозвано", "navStandalone": "Автономный учебный модуль · другие модули не подключены",
+               "themeLanguage": "Язык", "theme": "Тема", "skip": "Перейти к содержимому",
+               "noDecisions": "Подходящих решений нет.", "noAttachments": "Подходящих вложений нет.", "noJobs": "Недавних задач нет.",
+               "noStatuses": "Нет", "status_accepted": "Принято", "status_full": "Полная приёмка",
+               "status_conditional": "Условная приёмка", "status_partial": "Частичная приёмка"},
     }
 
-    def page(self, start_response, user, q, lang="en", theme="auto"):
+    def page(self, start_response, user, q, lang="en", theme="light"):
         T = self.TEXTS[lang]
         tparam = theme_suffix(theme)
         history = self.history()
@@ -360,9 +368,10 @@ class CollabApplication:
         links = []
         for e in rows:
             d = e.decision
+            status_label = T.get("status_" + d.status, d.status)
             anchor = "decision-" + quote(e.decision_id, safe="")
-            row = '<li id="' + escape(anchor) + '"><a href="/collab?lang=' + lang + tparam + '#' + escape(anchor) + '">'
-            row += escape(e.decision_id) + '</a> · ' + escape(d.status) + ' · '
+            row = '<li id="' + escape(anchor) + '"><a href="/collab?lang=' + lang + tparam + (('&q=' + quote(q, safe='')) if q else '') + '#' + escape(anchor) + '">'
+            row += escape(e.decision_id) + '</a> · ' + escape(status_label) + ' · '
             row += escape(d.author or '') + ' · ' + escape(d.at.isoformat())
             if e.decision_id in withdrawn:
                 w = withdrawn[e.decision_id]
@@ -376,26 +385,48 @@ class CollabApplication:
                           + escape(a["decisionId"]) + ' · ' + str(a["bytes"]) + ' B</li>' for a in matches)
         job_html = "".join('<li>' + escape(j["id"]) + ' · ' + escape(j["status"]) + ' · '
                            + escape(j["kind"]) + '</li>' for j in jobs)
+        statuses_text = ", ".join(
+            f"{T.get('status_' + k, k)}: {v}" for k, v in sorted(totals["statuses"].items())
+        ) or T["noStatuses"]
         qpart = ('&q=' + quote(q, safe='')) if q else ''
         switch = ('<a href="/collab?lang=en' + tparam + qpart + '">English</a> · '
                   '<a href="/collab?lang=ru' + tparam + qpart + '">Русский</a>')
         theme_nav = theme_links('/collab', lang, theme)
-        global_nav = ('<nav class="global-nav" aria-label="EDWall Handover"><strong>EDWall · Handover</strong> '
-                      + '<a href="/collab?lang=' + lang + tparam + '" aria-current="page">' + escape(T["title"]) + '</a>'
-                      + ' <a href="' + escape(self.decisions.case.path) + '/entry?lang=' + lang + tparam + '">' + escape(T["entry"]) + '</a>'
-                      + ' <span class="muted">' + escape(T["navStandalone"]) + '</span></nav>')
-        html = ('<!doctype html><html lang="' + lang + '" data-theme="' + theme + '"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-                '<title>' + escape(T["title"]) + '</title><style>' + self.tokens + AUTO_DARK_CSS + 'body{font:16px/1.5 system-ui;max-width:64rem;margin:auto;padding:1.5rem;overflow-wrap:anywhere;background:var(--paper);color:var(--ink)}'
-                'a{color:var(--link)}dl{display:flex;gap:1rem;flex-wrap:wrap}.muted{color:var(--muted)}button{min-height:44px}input{max-width:100%}'
-                '.global-nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;max-width:none;margin:-1.5rem -1.5rem 1rem;padding:12px 24px;background:var(--wash);border-bottom:1px solid var(--line)}'
-                '.prefs{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}:focus-visible{outline:3px solid var(--focus);outline-offset:2px}</style>'
-                + global_nav +
-                '<main class="collab-main"><div class="prefs"><nav aria-label="' + escape(T["themeLanguage"]) + '">' + T["language"] + ': ' + switch + '</nav><nav aria-label="' + escape(T["theme"]) + '">' + theme_nav + '</nav></div>'
+        header = ('<header><nav class="global-nav" aria-label="EDWall Handover"><strong>EDWall · Handover</strong> '
+                  + '<a href="/collab?lang=' + lang + tparam + qpart + '" aria-current="page">' + escape(T["title"]) + '</a>'
+                  + ' <a href="' + escape(self.decisions.case.path) + '/entry?lang=' + lang + tparam + '">' + escape(T["entry"]) + '</a>'
+                  + ' <span class="muted">' + escape(T["navStandalone"]) + '</span></nav></header>')
+        links_section = ('<ul>' + "".join(links) + '</ul>') if links else ('<p class="muted">' + escape(T["noDecisions"]) + '</p>')
+        at_section = ('<ul>' + at_html + '</ul>') if at_html else ('<p class="muted">' + escape(T["noAttachments"]) + '</p>')
+        job_section = ('<ul>' + job_html + '</ul>') if job_html else ('<p class="muted">' + escape(T["noJobs"]) + '</p>')
+        html = ('<!doctype html><html lang="' + lang + '" data-theme="' + theme + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+                '<title>' + escape(T["title"]) + '</title><style>' + self.tokens + AUTO_DARK_CSS
+                + '*{box-sizing:border-box}body{font:15px/1.5 var(--sans);margin:0;overflow-wrap:anywhere;background:var(--paper);color:var(--ink)}'
+                '.skip-link{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--on);padding:8px 12px;z-index:100}'
+                '.skip-link:focus{left:12px;top:12px}'
+                'a{color:var(--link)}dl{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}'
+                'dl div{background:var(--wash);border:1px solid var(--line);padding:8px 12px;min-width:110px}'
+                'dt{font-size:.82rem;color:var(--muted)}dd{margin:2px 0 0;font-weight:600}'
+                'h1,h2{font-family:var(--serif);font-weight:400}.muted{color:var(--muted)}'
+                'button,input{font:inherit;min-height:44px;padding:6px 10px;max-width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:var(--radius)}'
+                'button{cursor:pointer}button:hover{background:var(--wash)}'
+                '.global-nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:12px clamp(16px,4vw,48px);background:var(--wash);border-bottom:1px solid var(--line)}'
+                '.global-nav a,.prefs a{display:inline-flex;align-items:center;min-height:36px;padding:2px 6px}'
+                '.collab-main{max-width:64rem;margin:24px auto;padding:24px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent)}'
+                '.prefs{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px}'
+                ':focus-visible{outline:3px solid var(--focus);outline-offset:2px}'
+                '@media (pointer:coarse){.global-nav a,.prefs a{min-height:44px}}'
+                '@media (max-width:430px){.collab-main{margin:12px;padding:16px}.global-nav{padding:10px 12px}}'
+                '@media print{:root,:root[data-theme=dark],:root[data-theme=auto]{color-scheme:light;--paper:#fff;--surface:#fff;--ink:#132c28;--muted:#3e534b;--line:#aabeb4;--rule:#476059;--wash:#edf1ec;--accent:#124f43}header,.skip-link,.prefs,form{display:none}.collab-main{margin:0;padding:0;border:0}body{background:#fff}}'
+                '@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}</style></head><body>'
+                '<a class="skip-link" href="#main-content">' + escape(T["skip"]) + '</a>'
+                + header +
+                '<main id="main-content" class="collab-main"><div class="prefs"><nav aria-label="' + escape(T["themeLanguage"]) + '">' + T["language"] + ': ' + switch + '</nav><nav aria-label="' + escape(T["theme"]) + '">' + theme_nav + '</nav></div>'
                 '<h1>' + escape(T["title"]) + '</h1><p class="muted">' + escape(T["intro"]) + '</p>'
                 '<p>' + escape(T["principal"]) + ': <strong>' + escape(user) + '</strong> · ' + escape(T["scope"]) + ' '
                 + escape(self.decisions.case.project) + ' · ' + escape(self.decisions.case.scope.revision) + '</p>'
                 '<dl><div><dt>' + escape(T["decisions"]) + '</dt><dd>' + str(totals["decisions"]) + '</dd></div>'
-                '<div><dt>' + escape(T["statuses"]) + '</dt><dd>' + escape(json.dumps(totals["statuses"])) + '</dd></div>'
+                '<div><dt>' + escape(T["statuses"]) + '</dt><dd>' + escape(statuses_text) + '</dd></div>'
                 '<div><dt>' + escape(T["attachments"]) + '</dt><dd>' + str(totals["attachments"]) + '</dd></div>'
                 '<div><dt>' + escape(T["jobs"]) + '</dt><dd>' + str(totals["jobs"]) + '</dd></div>'
                 '<div><dt>' + escape(T["active"]) + '</dt><dd>' + str(totals["activeDecisions"]) + '</dd></div>'
@@ -403,9 +434,9 @@ class CollabApplication:
                 '<form method="get" action="/collab"><input type="hidden" name="lang" value="' + lang + '"><input type="hidden" name="theme" value="' + theme + '">'
                 '<label>' + escape(T["search"]) + ' <input name="q" value="' + escape(q) + '"></label>'
                 '<button>' + escape(T["find"]) + '</button></form>'
-                '<h2>' + escape(T["links"]) + ' · ' + str(len(rows)) + ' ' + escape(T["matching"]) + '</h2><ul>' + "".join(links) + '</ul>'
+                '<h2>' + escape(T["links"]) + ' · ' + str(len(rows)) + ' ' + escape(T["matching"]) + '</h2>' + links_section +
                 '<p><a href="' + escape(self.decisions.case.path) + '/entry?lang=' + lang + tparam + '">' + escape(T["entry"]) + '</a> · '
                 '<a href="/collab/summary">' + escape(T["totals"]) + '</a></p>'
-                '<h2>' + escape(T["attachments"]) + ' · ' + str(len(matches)) + ' ' + escape(T["matching"]) + '</h2><ul>' + at_html + '</ul>'
-                '<h2>' + escape(T["background"]) + '</h2><ul>' + job_html + '</ul></main></body></html>')
+                '<h2>' + escape(T["attachments"]) + ' · ' + str(len(matches)) + ' ' + escape(T["matching"]) + '</h2>' + at_section +
+                '<h2>' + escape(T["background"]) + '</h2>' + job_section + '</main></body></html>')
         return _html_response(start_response, HTTPStatus.OK, html)

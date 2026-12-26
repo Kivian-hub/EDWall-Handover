@@ -1,6 +1,7 @@
 const messages = {
   en: {
-    language: "Language", theme: "Theme", light: "Light", dark: "Dark",
+    language: "Language", theme: "Theme", light: "Light", dark: "Dark", auto: "Auto (OS)",
+    skipToContent: "Skip to main content", navAriaLabel: "EDWall Handover views",
     title: "Engineering register", demo: "Synthetic data · Prototype",
     entries: "Register entries", snapshot: "Snapshot", search: "Search tag or object ID",
     class: "Class", tag: "Tag", object: "Object ID", revision: "Revision",
@@ -20,6 +21,7 @@ const messages = {
     inputs: "Pinned inputs", project: "Project", syntheticOnly: "Synthetic data for review",
     exportView: "Export view", importView: "Import view", restoreView: "Restore saved view",
     stateExported: "View file downloaded.", stateImported: "View imported.",
+    searchHint: "Up to 240 characters", searchTooLong: "Shorten the search to 240 characters before saving or exporting.",
     stateInvalid: "Invalid view file.", stateNone: "No saved view.", stateRestored: "Saved view restored.",
     navRegister: "Register", navReadiness: "Issuance readiness", navPassport: "Passport", navStandalone: "Autonomous training module · other modules not connected",
     readinessTitle: "Issuance readiness", readinessBasis: "Demo readiness is derived from the embedded register positions; it is not an approved profile assessment.",
@@ -28,7 +30,8 @@ const messages = {
     readinessProfile: "Profile", readinessDecision: "Decision", noDecision: "No decision recorded",
   },
   ru: {
-    language: "Язык", theme: "Тема", light: "Светлая", dark: "Тёмная",
+    language: "Язык", theme: "Тема", light: "Светлая", dark: "Тёмная", auto: "Авто (ОС)",
+    skipToContent: "Перейти к содержимому", navAriaLabel: "Представления EDWall Handover",
     title: "Инженерный реестр", demo: "Синтетические данные · Прототип",
     entries: "Записи реестра", snapshot: "Срез", search: "Поиск по тегу или ID объекта",
     class: "Класс", tag: "Тег", object: "ID объекта", revision: "Ревизия",
@@ -48,6 +51,7 @@ const messages = {
     inputs: "Закреплённые входы", project: "Проект", syntheticOnly: "Синтетические данные для проверки",
     exportView: "Экспорт вида", importView: "Импорт вида", restoreView: "Восстановить сохранённый вид",
     stateExported: "Файл вида сохранён.", stateImported: "Вид импортирован.",
+    searchHint: "До 240 символов", searchTooLong: "Сократите поиск до 240 символов для сохранения или экспорта.",
     stateInvalid: "Неверный файл вида.", stateNone: "Нет сохранённого вида.", stateRestored: "Сохранённый вид восстановлен.",
     navRegister: "Реестр", navReadiness: "Готовность к выдаче", navPassport: "Паспорт", navStandalone: "Автономный учебный модуль · другие модули не подключены",
     readinessTitle: "Готовность к выдаче", readinessBasis: "Демонстрационная готовность рассчитана по встроенным позициям реестра; это не утверждённая оценка профиля.",

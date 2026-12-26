@@ -23,13 +23,31 @@ def sha256_file(path):
     return sha256(Path(path).read_bytes()).hexdigest()
 
 
+BINARY_SUFFIXES = frozenset({
+    ".png", ".gif", ".jpg", ".jpeg", ".webp", ".ico", ".zip", ".gz", ".tar",
+    ".pdf", ".woff", ".woff2", ".ttf", ".otf", ".sqlite", ".db", ".bin",
+})
+
+
+def is_binary_path(relative_path):
+    return Path(relative_path).suffix.lower() in BINARY_SUFFIXES
+
+
 def canonical_lf(data):
-    """Stable source hash input: CRLF or lone CR become LF, independent of checkout EOL."""
+    """Stable text source hash input: CRLF or lone CR become LF, independent of checkout EOL."""
     return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 
+def canonical_bytes(relative_path, raw):
+    """Hash binary files as exact raw bytes; normalize EOL to LF only for text files."""
+    if is_binary_path(relative_path):
+        return raw
+    return canonical_lf(raw)
+
+
 def source_record(relative_path):
-    data = canonical_lf((ROOT / relative_path).read_bytes())
+    raw = (ROOT / relative_path).read_bytes()
+    data = canonical_bytes(relative_path, raw)
     return {"path": str(relative_path).replace("\\", "/"), "bytes": len(data), "sha256": sha256(data).hexdigest()}
 
 
@@ -111,7 +129,7 @@ def main():
                 "graph": graph,
                 "transitiveLimits": "Closure covers pytest and its declared installed test dependencies on this local Windows/Python 3.14 environment. Optional extras and non-installed platforms are not exhaustive. No upstream wheel/index integrity was checked."},
             "components": components,
-            "sourceFilesHash": {"algorithm": "sha256", "canonicalization": "LF: CRLF and lone CR normalized to LF before hashing; bytes is the canonical byte count", "note": "Stable across Git LF checkouts, CRLF working trees and platforms; equals Git blob bytes for tracked LF-normalized files."},
+            "sourceFilesHash": {"algorithm": "sha256", "canonicalization": "LF for text files (CRLF and lone CR normalized to LF); raw bytes for binary assets (.png, .gif, .jpg, .webp, .zip, .ico, etc.)", "note": "Stable across Git LF checkouts, CRLF working trees and platforms; equals Git blob bytes for tracked LF-normalized text files and exact raw bytes for binaries."},
             "sourceFiles": [source_record(p) for p in files],
             "knownGaps": ["No upstream index/wheel/signature hash verified (offline).", "CT-3 bundled edwall_contracts/tectum source is outside this tracked source tree and absent from this SBOM; full built Server bundle closure needs a separate CT-3 license inventory.", "No vulnerability database consulted.", "Colorama normalized from its local BSD 3-clause LICENSE text because metadata exposes only a generic BSD classifier."],
             "licenseSummaryFile": "LICENSES.md",

@@ -1,7 +1,5 @@
 # Maintainers
 
-Local EW-08 candidate owner label: **EDWall Handover maintainers** (conceptual project role).
+Owner handle: **`@Kivian-hub`** (aligned with `.github/CODEOWNERS`).
 
-No maintainer's GitHub handle or email has been verified in this offline task. `.github/CODEOWNERS` contains the descriptive placeholder `@edwall-handover-maintainers`; replace it with the owner's real verified GitHub handle/team before external publication.
-
-The project lead owns acceptance/publication decisions. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+All 7 `EDWall-*` repositories remain private pre-release / training-structural candidates for now. The project lead owns acceptance and publication decisions. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

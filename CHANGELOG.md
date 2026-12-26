@@ -1,5 +1,16 @@
 # Changelog · Handover release line
 
+## Local follow-up • 2026-12-26
+
+- Registered delivery checks E20 against the assessed register and original E16/E17 publications before issue and on later reads and decisions.
+- Portable links track selection and snapshot. Back restores keyboard focus. Search view files preserve up to 240 characters and report overflow in the active language.
+- The standalone suite uses a pinned payload catalog. Run the explicit integration suite for the registered receiver and Audit checks.
+
+## Audit remediation (Stages 0–3, local, 2026-12-26)
+- Stage 0: Fixed XML escaping (`&` → `&amp;`) and badge label (`E04 · E16–E21 · E30`, removed unimplemented `E28–E29`) in `docs/images/banner-light.svg` and `banner-dark.svg`. Guarded sibling `Contracts`/`Audit` checks in `src/tests/test_exchange_out.py` with `skipTest` for clean-clone CI. Updated `scripts/generate_sbom.py` to hash binary assets as raw bytes and normalize EOL to LF only for text files. Fixed `aria-pressed` string serialization in `prototype.js`. Defaulted Portable and Server UI to **Atlas Light** (`data-theme="light"`) while keeping Dark and Auto (OS) working.
+- Stages 2–3: Styled `.io-bar` inside `<main>` with localized hidden file input button (eliminating browser-locale file picker text), fixed `@media print` (hiding `.io-bar`/`.readiness`, resetting `--paper`/`--surface`), balanced 3-column `.filters` grid, fixed `#object=` navigation without locking search filter, localized `skip-link`/`nav` labels, and raised touch targets. Added strict CSP (`frame-ancestors 'none'`), `Referrer-Policy: no-referrer`, `theme=auto`, error-code translations, sign-out button, proper `<body>` tags, Atlas styling, empty-state messages, translated status summaries, and print/reduced-motion rules across `server_local.py`, `server_delivery.py`, `collaboration.py`, and `decision_entry.py`. Retook `docs/images/handover-light.png`. Added `src/tests/test_server_delivery_smoke.py`.
+- Stage 1: Added minimal `pyproject.toml`, updated `README.md` with private pre-release status, key advantages, 7-repo ecosystem table, Server CLI quickstart, and Portable vs Server comparison. Synced community/security/threat/claims docs and added SVG XML checks to `scripts/check_repository.py`. Kept `.github/dependabot.yml` at `open-pull-requests-limit: 0`.
+
 ## EW-08 F-01 remediation r2 (local, 2026-12-25)
 - Reviewer HIGH F-01: SBOM source hashes were raw working-tree bytes; 3 CRLF worktree files did not match clean-clone LF. SBOM v3 now hashes canonical LF bytes and reports canonical byte counts; all 145 sourceFiles match clean clone.
 - Added 2 cross-EOL/SBOM regression tests → 58 passed; no runtime/UI change. New candidate tag handover-ew08-candidate-0.6.0-r2; earlier tags remain.

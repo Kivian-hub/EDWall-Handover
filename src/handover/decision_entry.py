@@ -26,7 +26,7 @@ TEXT = {
         "decision-blocked": "The decision is blocked by the current conditions.",
         "invalid-origin": "The form must be submitted from its original page.",
         "navCollab": "Collaboration workspace", "navEntry": "Decision form", "navStandalone": "Autonomous training module · other modules are not connected",
-        "themeLanguage": "Language",
+        "themeLanguage": "Language", "skip": "Skip to main content",
     },
     "ru": {
         "title": "Решения Handover", "id": "ID решения", "submit": "Записать решение", "reset": "Очистить форму",
@@ -43,7 +43,7 @@ TEXT = {
         "decision-blocked": "Текущие условия блокируют решение.",
         "invalid-origin": "Отправьте форму с исходной страницы.",
         "navCollab": "Рабочее место сотрудничества", "navEntry": "Форма решения", "navStandalone": "Автономный учебный модуль · другие модули не подключены",
-        "themeLanguage": "Язык",
+        "themeLanguage": "Язык", "skip": "Перейти к содержимому",
     },
 }
 
@@ -112,7 +112,7 @@ class DecisionEntry:
                           fields["decisionId"], fields["action"], theme=theme)
 
     def reply(self, start_response, status, language, environ=None, history=None,
-              message="", decision_id="", action="", theme="auto"):
+              message="", decision_id="", action="", theme="light"):
         labels = TEXT[language]
         path = escape(self.path)
         tparam = theme_suffix(theme)
@@ -141,11 +141,12 @@ class DecisionEntry:
             rows = []
             for entry in history["history"]:
                 review = labels["review"] if entry["decisionId"] in history["reviewRequired"] else ""
+                review_html = f'<p class="stamp">{review}</p>' if review else ""
                 grant = entry["exception"]
                 basis = (f'<p>{escape(grant["reason"])} · {escape(grant["expires"])}</p>' if grant else "")
                 kind = labels.get(entry["status"], escape(entry["status"]))
                 rows.append(f'<li>{escape(entry["decisionId"])} · {kind} · {escape(entry["author"] or "")}'
-                            f' · {escape(entry["at"])}<p>{review}</p>{basis}</li>')
+                            f' · {escape(entry["at"])}{review_html}{basis}</li>')
             content += "<ul>" + "".join(rows) + "</ul>" if rows else f'<p>{labels["empty"]}</p>'
 
         notice = f'<p role="status">{labels.get(message, escape(message))}</p>' if message else ""
@@ -156,24 +157,37 @@ class DecisionEntry:
         theme_nav = theme_links(path, language, theme)
         language_nav = ('<a href="' + path + '?lang=en' + tparam + '" lang="en">English</a> · '
                         '<a href="' + path + '?lang=ru' + tparam + '" lang="ru">Русский</a>')
-        global_nav = ('<nav class="global-nav" aria-label="EDWall Handover"><strong>EDWall · Handover</strong> '
-                      + '<a href="/collab?lang=' + language + tparam + '">' + escape(labels["navCollab"]) + '</a>'
-                      + ' <a href="' + path + '?lang=' + language + tparam + '" aria-current="page">' + escape(labels["navEntry"]) + '</a>'
-                      + ' <span class="muted">' + escape(labels["navStandalone"]) + '</span></nav>')
+        header = ('<header><nav class="global-nav" aria-label="EDWall Handover"><strong>EDWall · Handover</strong> '
+                  + '<a href="/collab?lang=' + language + tparam + '">' + escape(labels["navCollab"]) + '</a>'
+                  + ' <a href="' + path + '?lang=' + language + tparam + '" aria-current="page">' + escape(labels["navEntry"]) + '</a>'
+                  + ' <span class="muted">' + escape(labels["navStandalone"]) + '</span></nav></header>')
         body = (
-            f'<!doctype html><html lang="{language}" data-theme="{theme}"><meta charset="utf-8">'
+            f'<!doctype html><html lang="{language}" data-theme="{theme}"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<title>{labels["title"]}</title><style>{self.tokens}{AUTO_DARK_CSS}'
-            'body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);margin:0}'
-            'main{max-width:56rem;margin:auto;padding:1.5rem}form{display:flex;gap:.75rem;flex-wrap:wrap;align-items:end}'
-            'label{display:grid}input,select,button{font:inherit;min-height:44px;max-width:100%}'
-            'body,li,dd,p{overflow-wrap:anywhere}input,select{max-width:100%}a{color:var(--link)}'
-            '.global-nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 24px;background:var(--wash);border-bottom:1px solid var(--line)}'
-            '.muted{color:var(--muted)}.prefs{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}'
-            ':focus-visible{outline:3px solid var(--focus);outline-offset:2px}</style>'
-            + global_nav +
-            f'<main><div class="prefs"><nav aria-label="{escape(labels["themeLanguage"])}">{language_nav}</nav><nav aria-label="{escape(theme_nav.split(":",1)[0])}">{theme_nav}</nav></div>'
-            f'<h1>{labels["title"]}</h1>{context}{notice}{content}</main></html>'
+            '*{box-sizing:border-box}body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);margin:0}'
+            '.skip-link{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--on);padding:8px 12px;z-index:100}'
+            '.skip-link:focus{left:12px;top:12px}'
+            'main{max-width:56rem;margin:24px auto;padding:24px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent)}'
+            'h1,h2{font-family:var(--serif);font-weight:400}'
+            'form{display:flex;gap:.75rem;flex-wrap:wrap;align-items:end}'
+            'label{display:grid;gap:4px;color:var(--muted)}'
+            'input,select,button{font:inherit;min-height:44px;padding:6px 10px;max-width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:var(--radius)}'
+            'button{cursor:pointer}button:hover{background:var(--wash)}'
+            'body,li,dd,p{overflow-wrap:anywhere}a{color:var(--link)}'
+            '.global-nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:12px clamp(16px,4vw,48px);background:var(--wash);border-bottom:1px solid var(--line)}'
+            '.global-nav a,.prefs a{display:inline-flex;align-items:center;min-height:36px;padding:2px 6px}'
+            '.stamp{display:inline-block;border:1px solid var(--active);color:var(--active);padding:2px 8px;font-size:.82rem;font-weight:600}'
+            '.muted{color:var(--muted)}.prefs{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px}'
+            ':focus-visible{outline:3px solid var(--focus);outline-offset:2px}'
+            '@media (pointer:coarse){.global-nav a,.prefs a{min-height:44px}}'
+            '@media (max-width:430px){main{margin:12px;padding:16px}.global-nav{padding:10px 12px}}'
+            '@media print{:root,:root[data-theme=dark],:root[data-theme=auto]{color-scheme:light;--paper:#fff;--surface:#fff;--ink:#132c28;--muted:#3e534b;--line:#aabeb4;--rule:#476059;--wash:#edf1ec;--accent:#124f43;--active:#8a3118}header,.skip-link,.prefs,form{display:none}main{margin:0;padding:0;border:0}body{background:#fff}}'
+            '@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}</style></head><body>'
+            f'<a class="skip-link" href="#main-content">{escape(labels["skip"])}</a>'
+            + header +
+            f'<main id="main-content"><div class="prefs"><nav aria-label="{escape(labels["themeLanguage"])}">{language_nav}</nav><nav aria-label="{escape(theme_nav.split(":",1)[0])}">{theme_nav}</nav></div>'
+            f'<h1>{labels["title"]}</h1>{context}{notice}{content}</main></body></html>'
         ).encode("utf-8")
         start_response(f"{status.value} {status.phrase}", [
             ("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(body))),

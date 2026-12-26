@@ -22,8 +22,12 @@ from handover.exchange_out import (
     record_e21_response,
 )
 
-CONTRACTS_PAYLOADS = Path(__file__).resolve().parents[3] / "Contracts" / "src" / "edwall_contracts" / "payloads-0.1.3.json"
-AUDIT_SRC = Path(__file__).resolve().parents[3] / "Audit" / "src"
+CONTRACTS_PAYLOADS = SRC.parent / "fixtures" / "contracts" / "payloads-0.1.3.json"
+
+
+def test_pinned_payload_catalog():
+    raw = CONTRACTS_PAYLOADS.read_bytes().replace(b"\r\n", b"\n")
+    assert sha256(raw).hexdigest() == "a9bc6beb3ff51afdfd9e9968755f63a777c9f97ecd7acc20d5fc72a765e0dd71"
 
 
 def _sample_e20(**overrides):
@@ -124,7 +128,7 @@ class ExchangeOutTests(unittest.TestCase):
             self.assertEqual(resp["notes"], ["checked"])
             self.assertEqual(e20, snapshot)
 
-    def test_e18_matches_contracts_and_audit_return_intake(self):
+    def test_e18_matches_contracts(self):
         attr = build_e18_return_data(
             release_id="rel-001",
             release_revision="r1",
@@ -157,13 +161,6 @@ class ExchangeOutTests(unittest.TestCase):
         contracts = json.loads(CONTRACTS_PAYLOADS.read_text(encoding="utf-8"))["types"]
         self.assertEqual(set(attr), set(contracts["return-data"]["required"]))
         self.assertEqual(set(rel), set(contracts["return-data"]["required"]))
-
-        if str(AUDIT_SRC) not in sys.path:
-            sys.path.insert(0, str(AUDIT_SRC))
-        from tectum.audit.return_intake import validate_return_data_payload
-
-        validate_return_data_payload(attr)
-        validate_return_data_payload(rel)
 
         with self.assertRaises(ValueError):
             build_e18_return_data(

@@ -45,10 +45,10 @@ def test_sbom_source_hashes_match_canonical_lf_and_all_candidate_files():
     assert set(entries) == set(generator.git_candidates())
     for path, entry in entries.items():
         raw = (ROOT / path).read_bytes()
-        canonical = generator.canonical_lf(raw)
+        canonical = generator.canonical_bytes(path, raw)
         assert entry["bytes"] == len(canonical), path
         assert entry["sha256"] == sha256(canonical).hexdigest(), path
-        if b"\r\n" in raw:
+        if not generator.is_binary_path(path) and b"\r\n" in raw:
             # Windows/CRLF worktree must still record the canonical LF digest, never raw CRLF bytes.
             assert entry["sha256"] != sha256(raw).hexdigest(), path
     for path in CRLF_EOL_FILES:

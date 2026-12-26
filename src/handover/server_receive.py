@@ -71,9 +71,11 @@ class RegisteredReceiver:
                     and pin.identity not in identities, "policy.publications", "unique project publication")
             identities.add(pin.identity)
             self.publications[pin] = purpose
-        stage = Staging(database, authorize=self.authorize, clock=clock, permits_reference=self.permits_reference)
+        stage = Staging(database, authorize=self.authorize, clock=clock, permits_reference=self.permits_reference,
+                        scope=self.scope)
         self.store = stage.store
-        control = Activation(database, authorize=self.authorize, clock=clock, permits_reference=self.permits_reference)
+        control = Activation(database, authorize=self.authorize, clock=clock, permits_reference=self.permits_reference,
+                             scope=self.scope)
         self.operations = {"stage": stage.stage, "status": control.resume,
                            "preview": control.preview, "activate": control.activate}
 

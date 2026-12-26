@@ -29,6 +29,7 @@ function el(tag, attrs, ...children) {
   if (attrs) {
     for (const [name, value] of Object.entries(attrs)) {
       if (name === "class") node.className = value;
+      else if (name === "aria-pressed" || name.startsWith("aria-")) node.setAttribute(name, String(value));
       else if (value !== undefined && value !== null && value !== false) node.setAttribute(name, value === true ? "" : String(value));
     }
   }
@@ -118,13 +119,7 @@ function renderPassport(row) {
   const links = recordListNode(row.relations, (link, index) => {
     const btn = el("button", { class: "related", "data-link": index },
       codeNode(link.tag), " · ", codeNode(link.objectId), " · ", codeNode(link.objectRevision));
-    btn.addEventListener("click", () => {
-      byId("search").value = "";
-      byId("class").value = "";
-      selectedKey = key(row.relations[index]);
-      render();
-      byId("passport-title").focus();
-    });
+    btn.addEventListener("click", () => navigate(link, {related: index}));
     return [btn, " " + text(link.direction === "incoming" ? "in" : "out") + " · ",
       codeNode(link.relationTypeId), " · ", codeNode(link.relationId), evidenceNode(link)];
   }, "noLinks");
@@ -184,7 +179,7 @@ function renderReadiness(snapshot) {
     && row.modelApplicability.reason);
   byId("readiness-excluded").replaceChildren(...(excluded.length
     ? excluded.map(row => el("li", null,
-      el("a", { href: "#object=" + encodeURIComponent(row.objectId) }, row.tag + " · " + row.objectId),
+      el("a", { href: addressFor(row) }, row.tag + " · " + row.objectId),
       " — " + row.modelApplicability.reason))
     : [el("li", null, text("readinessEmpty"))]));
   const decisions = snapshot.decisions || [];
@@ -199,6 +194,7 @@ function renderReadiness(snapshot) {
 }
 
 function render() {
+  validateSearch();
   const snapshot = activeSnapshot();
   const entries = filteredEntries();
   const selection = entries.find(row => key(row) === selectedKey) ?? defaultEntry(entries);
@@ -210,12 +206,8 @@ function render() {
   byId("sources").replaceChildren(...sourceNodes(snapshot.sources));
   byId("entries").replaceChildren(...entries.map((row, index) => {
     const active = key(row) === selectedKey;
-    const btn = el("button", { "data-entry": index, "aria-pressed": active }, row.tag);
-    btn.addEventListener("click", () => {
-      selectedKey = key(row);
-      render();
-      byId("entries").querySelector('[data-entry="' + index + '"]').focus();
-    });
+    const btn = el("button", { "data-entry": index, "aria-pressed": active ? "true" : "false" }, row.tag);
+    btn.addEventListener("click", () => navigate(row, {entry: index}));
     return el("tr", { class: active ? "selected" : "" },
       el("td", null, btn), el("td", null, codeNode(row.classId)),
       el("td", null, codeNode(row.objectId)), el("td", null, codeNode(row.objectRevision)));
@@ -233,20 +225,46 @@ function updateClasses() {
 let selectedKey = "";
 const VIEW_STORAGE = "ew05-handover-portable-view-1";
 
+const SEARCH_LIMIT = 240;
+function validSearch(query) {
+  return typeof query === "string" && [...query].length <= SEARCH_LIMIT;
+}
+function validateSearch() {
+  const valid = validSearch(byId("search").value);
+  byId("search").setAttribute("aria-invalid", String(!valid));
+  byId("search-hint").textContent = text(valid ? "searchHint" : "searchTooLong");
+  byId("export").disabled = !valid;
+}
+function notifyView(message) {
+  byId("io-status").dataset.text = message;
+  byId("io-status").textContent = text(message);
+}
+
 function captureState() {
   return {
     schema: "ew05-handover-portable-view-1", snapshotIndex: Number(byId("snapshot").value),
     language: byId("language").value, theme: byId("theme").value,
-    search: byId("search").value.slice(0, 200), classId: byId("class").value, selectedKey,
+    search: byId("search").value, classId: byId("class").value, selectedKey,
   };
+}
+
+function resolveTheme(choice) {
+  if (choice === "auto") return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return choice === "dark" ? "dark" : "light";
+}
+
+function applyLanguageStrings() {
+  document.documentElement.lang = byId("language").value;
+  document.querySelectorAll("[data-text]").forEach(element => element.textContent = text(element.dataset.text));
+  document.querySelectorAll("[data-aria-label]").forEach(element => element.setAttribute("aria-label", text(element.dataset.ariaLabel)));
 }
 
 function normalizeViewState(value) {
   if (!value || value.schema !== "ew05-handover-portable-view-1") return null;
   const snapshotIndex = Number(value.snapshotIndex);
   if (!Number.isInteger(snapshotIndex) || snapshotIndex < 0 || snapshotIndex >= snapshots.length) return null;
-  if (!["en", "ru"].includes(value.language) || !["light", "dark"].includes(value.theme)) return null;
-  if (typeof value.search !== "string" || value.search.length > 200) return null;
+  if (!["en", "ru"].includes(value.language) || !["light", "dark", "auto"].includes(value.theme)) return null;
+  if (!validSearch(value.search)) return null;
   if (typeof value.classId !== "string" || typeof value.selectedKey !== "string") return null;
   return {schema: value.schema, snapshotIndex, language: value.language, theme: value.theme,
     search: value.search, classId: value.classId, selectedKey: value.selectedKey};
@@ -254,11 +272,10 @@ function normalizeViewState(value) {
 
 function applyViewState(state) {
   byId("language").value = state.language;
-  document.documentElement.lang = state.language;
-  document.querySelectorAll("[data-text]").forEach(element => element.textContent = text(element.dataset.text));
+  applyLanguageStrings();
   byId("snapshot").value = String(state.snapshotIndex);
   byId("theme").value = state.theme;
-  document.documentElement.dataset.theme = state.theme;
+  document.documentElement.dataset.theme = resolveTheme(state.theme);
   byId("search").value = state.search;
   updateClasses();
   byId("class").value = [...byId("class").options].some(item => item.value === state.classId) ? state.classId : "";
@@ -267,6 +284,7 @@ function applyViewState(state) {
 }
 
 function saveState() {
+  if (!validSearch(byId("search").value)) return;
   try { localStorage.setItem(VIEW_STORAGE, JSON.stringify(captureState())); } catch (error) {}
 }
 function storedState() {
@@ -276,21 +294,24 @@ function storedState() {
 
 byId("snapshot").replaceChildren(...snapshots.map((snapshot, index) =>
   option(index, snapshot.revision + " · " + snapshot.effectiveOn)));
-byId("theme").value = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-document.documentElement.dataset.theme = byId("theme").value;
-byId("theme").addEventListener("change", () => document.documentElement.dataset.theme = byId("theme").value);
+byId("theme").value = "light";
+document.documentElement.dataset.theme = "light";
+byId("theme").addEventListener("change", () => document.documentElement.dataset.theme = resolveTheme(byId("theme").value));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  if (byId("theme").value === "auto") document.documentElement.dataset.theme = resolveTheme("auto");
+});
 byId("language").addEventListener("change", () => {
-  document.documentElement.lang = byId("language").value;
-  document.querySelectorAll("[data-text]").forEach(element => element.textContent = text(element.dataset.text));
+  applyLanguageStrings();
   updateClasses();
   render();
+  byId("language").focus({preventScroll: true});
 });
 byId("snapshot").addEventListener("change", () => {
   updateClasses();
-  render();
+  refreshSelection();
 });
-byId("class").addEventListener("change", render);
-byId("search").addEventListener("input", render);
+byId("class").addEventListener("change", refreshSelection);
+byId("search").addEventListener("input", refreshSelection);
 document.addEventListener("keydown", event => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
@@ -304,25 +325,31 @@ byId("export").addEventListener("click", () => {
   anchor.href = url; anchor.download = "handover-view-state.json";
   document.body.appendChild(anchor); anchor.click(); anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  byId("io-status").textContent = text("stateExported");
+  notifyView("stateExported");
 });
+byId("import-trigger").addEventListener("click", () => byId("import").click());
 byId("import").addEventListener("change", async () => {
   const file = byId("import").files[0];
+  byId("import").value = "";
   if (!file) return;
   try {
-    const state = normalizeViewState(JSON.parse(await file.text()));
+    const input = JSON.parse(await file.text());
+    if (typeof input?.search === "string" && !validSearch(input.search)) {
+      notifyView("searchTooLong");
+      return;
+    }
+    const state = normalizeViewState(input);
     if (!state) throw new Error("invalid view state");
-    applyViewState(state); saveState();
-    byId("io-status").textContent = text("stateImported");
+    applyViewState(state); replaceSelection(); saveState();
+    notifyView("stateImported");
   } catch (error) {
-    byId("io-status").textContent = text("stateInvalid");
+    notifyView("stateInvalid");
   }
-  byId("import").value = "";
 });
 byId("restore").addEventListener("click", () => {
   const state = storedState();
-  if (!state) { byId("io-status").textContent = text("stateNone"); return; }
-  applyViewState(state); byId("io-status").textContent = text("stateRestored");
+  if (!state) { notifyView("stateNone"); return; }
+  applyViewState(state); replaceSelection(); notifyView("stateRestored");
 });
 document.addEventListener("change", saveState);
 document.addEventListener("input", saveState);
@@ -333,7 +360,7 @@ try {
   const params = new URLSearchParams(location.search);
   const theme = params.get("theme");
   const lang = params.get("lang");
-  if (theme === "light" || theme === "dark") linkedTheme = theme;
+  if (theme === "light" || theme === "dark" || theme === "auto") linkedTheme = theme;
   if (lang === "en" || lang === "ru") linkedLang = lang;
 } catch (error) {}
 if (initial) {
@@ -345,28 +372,103 @@ if (initial) {
 } else {
   if (linkedTheme) {
     byId("theme").value = linkedTheme;
-    document.documentElement.dataset.theme = linkedTheme;
+    document.documentElement.dataset.theme = resolveTheme(linkedTheme);
   }
   if (linkedLang) {
     byId("language").value = linkedLang;
-    document.documentElement.lang = linkedLang;
-    document.querySelectorAll("[data-text]").forEach(element => element.textContent = text(element.dataset.text));
   }
+  applyLanguageStrings();
   updateClasses();
   render();
 }
-function applyObjectLink() {
-  let raw = "";
-  const match = /^#object=(.+)$/.exec(location.hash);
-  if (match) {
-    try { raw = decodeURIComponent(match[1]); } catch (error) { return; }
-  } else {
-    try { raw = new URLSearchParams(location.search).get("object") || ""; } catch (error) { return; }
-  }
-  if (!raw) return;
-  byId("search").value = raw;
-  selectedKey = "";
-  render();
+function addressFor(row) {
+  const params = new URLSearchParams({object: row.objectId, revision: row.objectRevision,
+    snapshot: activeSnapshot().revision});
+  return "#" + params.toString();
 }
-window.addEventListener("hashchange", applyObjectLink);
+
+function replaceSelection() {
+  const selected = activeSnapshot().entries.find(row => key(row) === selectedKey);
+  history.replaceState(null, "", selected ? addressFor(selected) : "#register-view");
+}
+
+function refreshSelection() {
+  render();
+  if (location.hash.startsWith("#object=") || history.state?.register) replaceSelection();
+}
+
+function navigate(row, origin) {
+  const address = addressFor(row);
+  if (location.hash !== address) {
+    history.replaceState({register: captureState(), top: scrollY, origin}, "");
+    history.pushState(null, "", address);
+  }
+  if (origin.entry === undefined) {
+    byId("search").value = "";
+    byId("class").value = "";
+  }
+  selectedKey = key(row);
+  render();
+  saveState();
+  if (origin.entry !== undefined) {
+    byId("entries").querySelector('[aria-pressed="true"]').focus();
+  } else {
+    byId("passport-title").focus();
+  }
+}
+
+function applyObjectLink() {
+  const params = new URLSearchParams(location.hash ? location.hash.slice(1) : location.search);
+  const raw = params.get("object");
+  if (!raw) return;
+  const index = params.has("snapshot")
+    ? snapshots.findIndex(snapshot => snapshot.revision === params.get("snapshot"))
+    : Number(byId("snapshot").value);
+  const rows = snapshots[index]?.entries;
+  if (!rows) return;
+  const revision = params.get("revision");
+  const matches = rows.filter(row => (revision === null || row.objectRevision === revision)
+    && (row.objectId === raw || (revision === null && row.tag === raw)));
+  if (matches.length !== 1) return;
+  byId("snapshot").value = String(index);
+  updateClasses();
+  byId("search").value = "";
+  byId("class").value = "";
+  selectedKey = key(matches[0]);
+  render();
+  saveState();
+  byId("passport-title").focus();
+}
+
+document.addEventListener("click", event => {
+  const link = event.target.closest('a[href^="#object="]');
+  if (!link || event.defaultPrevented || event.button !== 0 ||
+      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const address = link.getAttribute("href");
+  const target = activeSnapshot().entries.find(row => addressFor(row) === address);
+  if (target) {
+    event.preventDefault();
+    navigate(target, {link: address});
+  }
+});
+window.addEventListener("popstate", event => {
+  const prior = normalizeViewState(event.state?.register);
+  if (!prior) return;
+  applyViewState({...prior, language: byId("language").value, theme: byId("theme").value});
+  saveState();
+  const origin = event.state.origin;
+  const control = origin.link
+    ? [...byId("readiness-excluded").querySelectorAll("a")].find(item => item.getAttribute("href") === origin.link)
+    : origin.related !== undefined
+      ? byId("passport").querySelectorAll("[data-link]")[origin.related]
+      : byId("entries").querySelectorAll("[data-entry]")[origin.entry];
+  // Browser fragment restoration can focus #main-content after popstate.
+  requestAnimationFrame(() => {
+    if (!control || control.isConnected) (control ?? byId("search")).focus({preventScroll: true});
+  });
+  scrollTo(0, event.state.top);
+});
+window.addEventListener("hashchange", () => {
+  if (!history.state?.register) applyObjectLink();
+});
 applyObjectLink();

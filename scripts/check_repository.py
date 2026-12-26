@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 import re
 import sys
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = ["README.md", "LICENSE", "NOTICE", "CHANGELOG.md", "RELEASE-NOTES.md", "CONTRIBUTING.md",
@@ -45,6 +46,11 @@ def main():
         for key in ("name:", "description:", "body:", "type: textarea", "validations:"):
             if key not in text:
                 errors.append(f"{name}: missing {key}")
+    for svg in sorted((ROOT / "docs").rglob("*.svg")):
+        try:
+            ET.fromstring(svg.read_text(encoding="utf-8"))
+        except ET.ParseError as error:
+            errors.append(f"invalid SVG XML {svg.relative_to(ROOT)}: {error}")
     print(json.dumps({"schema": "ew08-handover-repo-check-1", "ok": not errors, "checkedFiles": len(REQUIRED), "errors": errors, "yamlParser": "not available locally; issue forms checked structurally only"}))
     return 1 if errors else 0
 
