@@ -82,6 +82,23 @@ def _login(port, origin, username="reviewer", password="ew08-csrf-password"):
     return "ew05_session=" + set_cookie.split(";", 1)[0].split("=", 1)[1]
 
 
+def test_html_forms_keep_same_origin_on_browser_posts(tmp_path):
+    # With no-referrer, Chromium sends Origin: null on form POST and even a
+    # legitimate login fails the exact-origin check. Do not allow null origins.
+    auth_db = tmp_path / "auth.sqlite"
+    AuthStore(auth_db).add_user("reviewer", "ew08-csrf-password", role="reviewer")
+    with _serve(tmp_path, auth_db=auth_db) as (port, info):
+        status, _, headers = _request(port, "GET", "/login?lang=ru&theme=dark")
+        assert status == 200 and headers["referrer-policy"] == "same-origin"
+        fields = {"username": "reviewer", "password": "bad"}
+        assert _request(port, "POST", "/login", form=fields, headers={"Origin": "null"})[0] == 403
+        status, _, headers = _request(port, "POST", "/login", form=fields, headers={"Origin": info["origin"]})
+        assert status == 401 and headers["referrer-policy"] == "same-origin"
+        cookie = _login(port, info["origin"])
+        status, _, headers = _request(port, "GET", "/collab", headers={"Cookie": cookie})
+        assert status == 200 and headers["referrer-policy"] == "same-origin"
+
+
 def test_origin_csrf_rejection_on_cookie_authenticated_state_change(tmp_path):
     auth_db = tmp_path / "auth.sqlite"
     AuthStore(auth_db).add_user("reviewer", "ew08-csrf-password", role="reviewer")

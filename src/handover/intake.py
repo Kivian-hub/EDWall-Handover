@@ -210,9 +210,13 @@ def from_contracts_validated_e16(
             "MISSING_IDENTITY", "E16")
 
     objects: dict[str, dict] = {}
+    declared_classes: dict[str, str] = {}
 
     def ensure_object(object_id: str, class_id: str | None = None, tag: str | None = None) -> dict:
         require(exact_text(object_id), "MISSING_IDENTITY", "E16.objectId")
+        if exact_text(class_id):
+            require(declared_classes.setdefault(object_id, class_id) == class_id,
+                    "OBJECT_CLASS_CONFLICT", object_id)
         entry = objects.get(object_id)
         if entry is None:
             entry = {
@@ -242,6 +246,8 @@ def from_contracts_validated_e16(
         prop_id = row.get("propertyId")
         require(exact_text(prop_id), "MISSING_IDENTITY", f"E16.values[{idx}].propertyId")
         obj = ensure_object(row.get("objectId"), row.get("classId"), row.get("tag"))
+        require(type(row.get("value")) in (int, Decimal, bool) or exact_text(row.get("value")),
+                "MISSING_OR_INVALID_VALUE", f"E16.values[{idx}]")
         value_entry = {
             "attributeId": prop_id,
             "value": row.get("value"),

@@ -48,19 +48,37 @@ def delivery(root):
     return RegisteredDelivery(root / "delivery/delivery-plan.json", root / "fixtures", receiver, permissions, clock)
 
 
+def packet(root, flow):
+    folder = root / "http" / flow
+    raw = (folder / "manifest.json").read_bytes()
+    return Envelope(raw, {f["path"]: (folder / f["path"]).read_bytes() for f in json.loads(raw)["files"]})
+
+
 def activate(app, root):
-    def packet(flow):
-        folder = root / "http" / flow
-        raw = (folder / "manifest.json").read_bytes()
-        return Envelope(raw, {f["path"]: (folder / f["path"]).read_bytes() for f in json.loads(raw)["files"]})
     receiver = app.receiver
     for flow in ("E04", "E16", "E17"):
         args = dict(expected=reference(app.inputs[flow]), purpose=flow, transfer_id="tx-"+flow, actor="operator")
-        parents = {pin: packet(purpose) for pin, purpose in receiver.publications.items()
+        parents = {pin: packet(root, purpose) for pin, purpose in receiver.publications.items()
                    if purpose in ("E11", "E04")} if flow == "E16" else {}
-        receiver.operations["stage"](packet(flow), **args, parents=parents, request_id="stage-"+flow)
+        receiver.operations["stage"](packet(root, flow), **args, parents=parents, request_id="stage-"+flow)
         receiver.operations["activate"](**args, request_id="apply-"+flow,
                                         expected_generation=0, idempotency_key="key-"+flow)
+
+
+def test_retry_checks_resupplied_parent_bytes(workspace):
+    app = delivery(workspace)
+    activate(app, workspace)
+    stage = app.receiver.operations["stage"]
+    args = dict(expected=reference(app.inputs["E16"]), purpose="E16", transfer_id="tx-E16",
+                actor="operator", request_id="stage-E16")
+    pin = next(pin for pin, purpose in app.receiver.publications.items() if purpose == "E11")
+    original = packet(workspace, "E11")
+    payload = packet(workspace, "E16")
+    receipt = stage(payload, **args)
+    changed = Envelope(original.manifest, {key: b"{}" for key in original.files})
+    with pytest.raises(ContractError, match="staging.parent"):
+        stage(payload, parents={pin: changed}, **args)
+    assert stage(payload, parents={pin: original}, **args) == receipt
 
 
 def request(app, path, body=None):

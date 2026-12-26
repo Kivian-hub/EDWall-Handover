@@ -117,3 +117,22 @@ def test_rejects_non_agreed_and_missing_evidence_locator():
     with pytest.raises(IntakeError) as exc:
         from_contracts_validated_e16(bad_ev, project_id="P1", revision="R1", baseline_id="B1")
     assert exc.value.code == "MISSING_APPROVAL_EVIDENCE"
+
+
+@pytest.mark.parametrize("blank", ["", " \t ", None])
+def test_rejects_empty_approved_values(blank):
+    payload = _contracts_e16()
+    payload["values"][0]["value"] = blank
+    with pytest.raises(IntakeError) as error:
+        from_contracts_validated_e16(payload, project_id="HO-SYN-01", revision="R1", baseline_id="BL")
+    assert error.value.code == "MISSING_OR_INVALID_VALUE"
+
+
+@pytest.mark.parametrize("first_class", ["motor", "unknown"])
+def test_rejects_conflicting_class_on_link(first_class):
+    payload = _contracts_e16()
+    payload["values"][0]["classId"] = first_class
+    payload["links"][0]["classId"] = "pump"
+    with pytest.raises(IntakeError) as error:
+        from_contracts_validated_e16(payload, project_id="HO-SYN-01", revision="R1", baseline_id="BL")
+    assert error.value.code == "OBJECT_CLASS_CONFLICT"

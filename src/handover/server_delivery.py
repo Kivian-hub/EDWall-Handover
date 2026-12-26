@@ -390,7 +390,7 @@ class RegisteredDelivery:
         start_response("400 Bad Request" if error else "200 OK",
                        [("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(html))),
                         ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
-                        ("Referrer-Policy", "no-referrer"),
+                        ("Referrer-Policy", "same-origin"),
                         ("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")])
         return [html]
 

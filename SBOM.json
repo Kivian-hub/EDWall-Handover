@@ -4,12 +4,12 @@
   "serialNumber": "ew08-handover-local-sbom-3",
   "version": 3,
   "metadata": {
-    "timestamp": "2026-12-26T16:34:04+00:00",
+    "timestamp": "2026-12-26T18:32:37+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
-      "version": "0.6.0-ew06-release",
-      "bom-ref": "pkg:generic/edwall-handover@0.6.0-ew06-release",
+      "version": "0.6.1-ew08.1",
+      "bom-ref": "pkg:generic/edwall-handover@0.6.1-ew08.1",
       "license": "Apache-2.0"
     },
     "tools": [
@@ -365,8 +365,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 5296,
-      "sha256": "2c98b08357e67b547d8eca1171295c3e433b4ff19399062002b8568e4fba0d55"
+      "bytes": 5699,
+      "sha256": "62ad3319f78a563f905d337a8e5dbde05ed287d38c8339b3d40791d71c220eaa"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -405,8 +405,8 @@
     },
     {
       "path": "RELEASE-NOTES.md",
-      "bytes": 3615,
-      "sha256": "0988a441c3430ddc0127e7a629c02cabd1af05f1d72d98c1250f3a20da9bffdd"
+      "bytes": 4029,
+      "sha256": "aa6e97a3fd64dc5e9e2e55b16e16466cfa700f5bd21cdda8dfd2e3ed670a78fb"
     },
     {
       "path": "SECURITY.md",
@@ -881,7 +881,7 @@
     {
       "path": "pyproject.toml",
       "bytes": 326,
-      "sha256": "79e7c5a0c5e29950702a0b67adf436de4e0f40e5e5e4d85477d83df38eb163f2"
+      "sha256": "385b08892285529ab52931685377b535c17e39dabf6573056175b3608d773eeb"
     },
     {
       "path": "pytest.ini",
@@ -905,8 +905,8 @@
     },
     {
       "path": "scripts/generate_sbom.py",
-      "bytes": 9781,
-      "sha256": "d7d907d1d744dc11db49fbef17055b09888d7ffd6832f921e53db31be2a25b21"
+      "bytes": 9769,
+      "sha256": "b69becb1aabd81986cd8ce5d4a70035fa218e8c1a2e7909d6ee0797f75b8fe4f"
     },
     {
       "path": "src/handover/activation.py",
@@ -936,7 +936,7 @@
     {
       "path": "src/handover/collaboration.py",
       "bytes": 30103,
-      "sha256": "67c403bd484b854ace3aa8aadbc53df972d3b1e7a016253829a31de371bbc632"
+      "sha256": "d489c53a6faa9bf5ae3fc3e78a04004c029e3c6ba3dbb3597629f7321fa34dda"
     },
     {
       "path": "src/handover/decision_entry.py",
@@ -985,8 +985,8 @@
     },
     {
       "path": "src/handover/intake.py",
-      "bytes": 12185,
-      "sha256": "33965931a28da330b75a72a44a23d95069880065e252b76783d83bf61cccf263"
+      "bytes": 12560,
+      "sha256": "1ea9f20dbf345286859245a09dfd895fe437e498c3188c07b61595b9620da654"
     },
     {
       "path": "src/handover/portable/prototype.css",
@@ -1036,12 +1036,12 @@
     {
       "path": "src/handover/server_delivery.py",
       "bytes": 32439,
-      "sha256": "beac09d485c9af529399a2cb03472312522c5d507a8bd0e3ec29a486f55ae1ab"
+      "sha256": "3a4088b436eb70e7e4866500d167c6da3be18a50e4b5271b56b5b30048495bdc"
     },
     {
       "path": "src/handover/server_local.py",
-      "bytes": 22040,
-      "sha256": "39c31f1f482a8627b6e6b66bb67a89db020e2e9d790168ed78d461751450e354"
+      "bytes": 22034,
+      "sha256": "33d14482037ceda309a0c6bea06032e20e554079389e75e7d24b11eae875ef67"
     },
     {
       "path": "src/handover/server_receive.py",
@@ -1055,8 +1055,8 @@
     },
     {
       "path": "src/handover/staging.py",
-      "bytes": 7852,
-      "sha256": "c6cf485426aba54586a0a16c2c5ee99713ffb24efec9be0a46105817b2a58756"
+      "bytes": 8098,
+      "sha256": "0a1eda931f0c01f8b3435f6363129361eba93f160b84b68123ccc8e0270ed129"
     },
     {
       "path": "src/handover/ui_theme.py",
@@ -1115,18 +1115,18 @@
     },
     {
       "path": "src/tests/test_e16_bridge.py",
-      "bytes": 3922,
-      "sha256": "acdd7ac1862f0437c4cdfebbcab8bf025afcb13e8b696ce8e4761a5e520c479f"
+      "bytes": 4755,
+      "sha256": "5612443ff72cc3bc4565224132f6192132938f79a057be878ee8b1556aa2a29a"
     },
     {
       "path": "src/tests/test_ew08_security.py",
-      "bytes": 9602,
-      "sha256": "6e0dedae78b61f4a244fee524e684e5c0fe0eec278f328dc89bab2870e3663e8"
+      "bytes": 10725,
+      "sha256": "c7fd05656861893f8d8a2741ffa076b3a867290d771d88fcee8c5632a2fc61e5"
     },
     {
       "path": "src/tests/test_exchange_integration.py",
-      "bytes": 11443,
-      "sha256": "a528b177c3dc290b34142b932f06f43737c4fa98d5d1808c7347e1897097b2a6"
+      "bytes": 12241,
+      "sha256": "0a2f24cadbb4403b54105bff402ff3b3c979ac1cb9f370eba438fff6e3010afe"
     },
     {
       "path": "src/tests/test_exchange_out.py",

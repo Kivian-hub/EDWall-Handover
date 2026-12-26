@@ -108,7 +108,11 @@ class Staging:
 
             def lookup(pin):
                 packed = local["packets"].get(pin.manifest_sha256)
-                incoming = Envelope.unpack(packed) if packed is not None else (parents or {}).get(pin)
+                supplied = (parents or {}).get(pin)
+                incoming = Envelope.unpack(packed) if packed is not None else supplied
+                if packed is not None and supplied is not None:
+                    require(incoming == supplied, "staging.parent",
+                            "same bytes as stored parent", "DIGEST_MISMATCH")
                 if incoming is None:
                     return None
                 incoming = Envelope(incoming.manifest, dict(incoming.files))

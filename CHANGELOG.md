@@ -1,5 +1,12 @@
 # Changelog · Handover release line
 
+## 0.6.1-ew08.1 • 2026-12-26
+
+- Reject changed parent bytes on registered receive retries. Valid retries can still reuse stored parents.
+- Reject blank approved values and conflicting class declarations for the same object in the E16 bridge.
+- Restore browser sign-in and form posts by retaining same-origin request metadata. Foreign and null origins remain blocked.
+- Portable content is unchanged.
+
 ## Local follow-up • 2026-12-26
 
 - Registered delivery checks E20 against the assessed register and original E16/E17 publications before issue and on later reads and decisions.

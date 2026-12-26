@@ -25,7 +25,7 @@ from .ui_theme import AUTO_DARK_CSS, parse_preferences, theme_suffix, theme_link
 
 
 HOST = "127.0.0.1"
-VERSION = "0.6.0-ew06-release"
+VERSION = "0.6.1-ew08.1"
 PERMISSIONS = {
     "reader": frozenset({"read"}),
     "proposer": frozenset({"read", "decide", "approve-exception"}),
@@ -243,7 +243,7 @@ def serve(args):
                     body = _login_html(lang=login_lang, theme=login_theme).encode("utf-8")
                     start_response("200 OK", [("Content-Type", "text/html; charset=utf-8"),
                         ("Content-Length", str(len(body))), ("Cache-Control", "no-store"),
-                        ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"),
+                        ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "same-origin"),
                         ("Content-Security-Policy", _LOGIN_CSP)])
                     return [body]
                 fields = CollabApplication.read_form(environ) or {}
@@ -258,7 +258,7 @@ def serve(args):
                 body = _login_html("Invalid username or password.", login_lang, login_theme).encode("utf-8")
                 start_response("401 Unauthorized", [("Content-Type", "text/html; charset=utf-8"),
                     ("Content-Length", str(len(body))), ("Cache-Control", "no-store"),
-                    ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"),
+                    ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "same-origin"),
                     ("Content-Security-Policy", _LOGIN_CSP)])
                 return [body]
             environ.pop("REMOTE_USER", None)

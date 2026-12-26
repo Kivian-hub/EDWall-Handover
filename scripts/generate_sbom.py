@@ -119,8 +119,8 @@ def main():
         graph.append({"ref": c["bom-ref"], "dependsOn": deps})
     sbom = {"bomFormat": "CycloneDX-inspired", "specVersion": "1.5", "serialNumber": "ew08-handover-local-sbom-3",
             "version": 3, "metadata": {"timestamp": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
-              "component": {"type": "application", "name": "EDWall Handover", "version": "0.6.0-ew06-release",
-                            "bom-ref": "pkg:generic/edwall-handover@0.6.0-ew06-release", "license": "Apache-2.0"},
+              "component": {"type": "application", "name": "EDWall Handover", "version": "0.6.1-ew08.1",
+                            "bom-ref": "pkg:generic/edwall-handover@0.6.1-ew08.1", "license": "Apache-2.0"},
               "tools": ["scripts/generate_sbom.py (stdlib only, no network)"]},
             "dependencies": {"runtime": {"python": ">=3.10", "externalPackages": [], "standardLibraryOnly": True,
                 "sourceImportNonStdlibNames": nonstd,

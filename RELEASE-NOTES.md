@@ -1,4 +1,13 @@
-# EW-08 Handover — local candidate release notes
+# EW-08 Handover release notes
+
+## 0.6.1-ew08.1 • 2026-12-26
+
+- Reject changed parent bytes on registered receive retries. Valid retries can still reuse stored parents.
+- Reject blank approved values and conflicting class declarations for the same object in the E16 bridge.
+- Restore browser sign-in and form posts by retaining same-origin request metadata. Foreign and null origins remain blocked.
+- Portable content is unchanged.
+
+## Historical local candidate
 
 Candidate tag: **`handover-ew08-candidate-0.6.0-r2`** (local only; not pushed or published). Earlier `handover-ew08-candidate-0.6.0` (commit 2be5662) and accepted EW-07 tag `handover-ew07-candidate-0.6.0` remain.
 Source version line: **0.6.0-ew06-release**. EW-06 canonical archive: `EW06-Handover-0.6.0.zip` sha256 `a0031efd434e9083397cc424d8a7970f35b486352bf4d02808af5a2f2a788957`; release record `68c692b8…`. These accepted EW-06 assets remain outside this tracked candidate in the local workspace.
