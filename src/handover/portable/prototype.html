@@ -28,6 +28,76 @@
   <span class="nav-note" data-text="navStandalone">Autonomous training module · other modules not connected</span>
 </nav>
 <main id="main-content" tabindex="-1">
+  <div class="io-bar audit-tools">
+    <button id="audit-open" type="button" class="primary" data-text="auditOpen"></button>
+    <input id="audit-file" type="file" hidden accept=".json,application/json">
+    <button id="audit-save" type="button" data-text="auditSave" hidden></button>
+    <button id="audit-receipt" type="button" data-text="auditReceipt" hidden></button>
+    <button id="audit-toggle" type="button" hidden></button>
+    <output id="audit-message" aria-live="polite"></output>
+  </div>
+  <section id="audit-review" hidden aria-labelledby="audit-title">
+    <div class="page-heading">
+      <div><p class="identifier" id="audit-scope"></p><h1 id="audit-title" tabindex="-1" data-text="auditTitle"></h1></div>
+      <p class="stamp" id="audit-status"></p>
+    </div>
+    <p data-text="auditWarning" class="audit-warning"></p>
+    <div id="audit-content" hidden>
+      <div class="audit-context">
+        <div><p class="identifier" id="audit-profile"></p><p id="audit-reviewer"></p><p id="audit-issues"></p></div>
+        <details><summary data-text="auditSources"></summary><p data-text="auditLocal"></p><code id="audit-sha"></code><ol id="audit-inputs"></ol></details>
+      </div>
+      <section class="audit-totals">
+        <h2 data-text="auditTotals"></h2>
+        <div class="table-wrap" tabindex="0">
+          <table>
+            <thead><tr><th data-text="auditUnit"></th><th data-text="auditSource"></th><th data-text="auditJoined"></th><th data-text="auditAssigned"></th><th data-text="auditAmbiguous"></th><th data-text="auditUnassigned"></th></tr></thead>
+            <tbody id="audit-sums"></tbody>
+          </table>
+        </div>
+      </section>
+      <div class="workspace audit-workspace">
+        <section class="ledger">
+          <div class="panel-heading"><h2 data-text="auditContributions"></h2><output id="audit-count"></output></div>
+          <div class="filters">
+            <label><span data-text="auditSearch"></span><input id="audit-search" type="search" maxlength="512"></label>
+            <label><span data-text="auditDistribution"></span><select id="audit-filter">
+              <option value="" data-text="auditAll"></option>
+              <option value="unique" data-text="auditUnique"></option>
+              <option value="allocated" data-text="auditAllocated"></option>
+              <option value="ambiguous" data-text="auditAmbiguous"></option>
+              <option value="unassigned" data-text="auditUnassigned"></option>
+            </select></label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th data-text="auditId"></th><th data-text="auditSource"></th><th data-text="auditDistribution"></th></tr></thead>
+              <tbody id="audit-rows"></tbody>
+            </table>
+          </div>
+          <p id="audit-empty" class="panel-heading" data-text="empty" hidden></p>
+          <div class="panel-heading audit-pages">
+            <button id="audit-prev" data-text="auditPrev"></button><label><span data-text="auditPage"></span> <input id="audit-jump" type="number" min="1" step="1"> <output id="audit-page"></output></label><button id="audit-next" data-text="auditNext"></button>
+          </div>
+        </section>
+        <div class="sheet audit-sheet">
+          <section id="audit-detail" tabindex="-1" aria-live="polite"></section>
+          <section id="audit-comment-panel" hidden>
+            <h3 data-text="auditCommentTitle"></h3>
+            <p><span data-text="auditId"></span> · <code id="audit-comment-id"></code></p>
+            <label for="audit-comment" data-text="auditCommentLabel"></label>
+            <textarea id="audit-comment" rows="3" aria-describedby="audit-comment-status"></textarea>
+            <div class="audit-controls">
+              <button id="audit-comment-send" class="primary" data-text="auditCommentSend" disabled></button>
+              <button id="audit-comment-save" data-text="auditCommentSave" disabled></button>
+            </div>
+            <output id="audit-comment-status" aria-live="polite"></output>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div id="training">
   <div class="page-heading">
     <div><p id="project" class="identifier"></p><h1 data-text="title">Engineering register</h1></div>
     <p class="stamp" data-text="demo">Synthetic data · Prototype</p>
@@ -64,6 +134,7 @@
       <details class="sources"><summary data-text="sources">Source publications</summary><ul id="sources"></ul></details>
     </section>
     <section class="sheet" id="passport" aria-labelledby="passport-title"></section>
+  </div>
   </div>
 </main>
 <script id="snapshot-data" type="application/json"><!--DATA--></script>

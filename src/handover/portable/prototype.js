@@ -315,7 +315,7 @@ byId("search").addEventListener("input", refreshSelection);
 document.addEventListener("keydown", event => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
-    byId("search").focus();
+    byId(byId("audit-content").hidden || byId("audit-review").hidden ? "search" : "audit-search").focus();
   }
 });
 byId("export").addEventListener("click", () => {

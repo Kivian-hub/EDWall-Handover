@@ -1,0 +1,48 @@
+.audit-tools button:disabled, .audit-pages button:disabled { opacity: .6; cursor: default; }
+.audit-tools output { font-weight: 600; }
+.audit-error { color: var(--bad); }
+#audit-review { overflow-wrap: anywhere; }
+#audit-review .page-heading { margin-bottom: 14px; }
+#audit-review .audit-error { border-color: var(--bad); background: var(--badbg); }
+.audit-warning { background: var(--warnbg); color: var(--warn); padding: 10px 14px; border-left: 3px solid currentColor; }
+.audit-context { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; padding-block: 16px; }
+.audit-context summary { cursor: pointer; color: var(--link); min-height: 36px; }
+.audit-context ol { padding-left: 22px; }
+#audit-issues { color: var(--bad); font-weight: 600; }
+.audit-totals { margin-bottom: 22px; border-top: 2px solid var(--accent); background: var(--surface); }
+.audit-totals h2 { padding: 12px; }
+.audit-totals table { min-width: 620px; }
+.audit-totals th, .audit-totals td, #audit-detail td:last-child { white-space: nowrap; }
+#audit-jump { width: 5.4em; }
+#audit-review th { overflow-wrap: normal; }
+@media(max-width:430px) {
+  #audit-detail .facts { grid-template-columns: 1fr; }
+  .audit-pages { padding: 10px 8px; gap: 5px; }
+  .audit-pages button { padding-inline: 6px; }
+}
+.audit-totals td, .audit-workspace td { font-variant-numeric: tabular-nums; }
+.audit-workspace .filters { grid-template-columns: 3fr 2fr; }
+.audit-workspace .sheet h3 { margin-block: 20px 8px; }
+.audit-workspace .facts { margin-top: 12px; }
+.audit-workspace .sheet table { min-width: 390px; }
+.audit-workspace .sheet { scroll-margin-top: 12px; }
+#audit-detail code, #audit-reviewer, #audit-scope, #audit-rows button { white-space: pre-wrap; }
+.audit-pages { justify-content: space-between; }
+@media (max-width:880px) {
+  .audit-context, .audit-workspace .filters { grid-template-columns: minmax(0, 1fr); }
+  .audit-workspace .sheet table { min-width: 0; }
+}
+@media print {
+  #audit-review .ledger { display: block; }
+  .audit-workspace .filters, .audit-pages button { display: none; }
+  #audit-review .page-heading, .audit-pages { display: flex; }
+}
+
+.audit-sheet:has(#audit-detail[hidden]):has(#audit-comment-panel[hidden]) { display: none; }
+.audit-sheet #audit-detail { margin-top: 0; scroll-margin-top: 16px; }
+#audit-comment-panel { border-top: 1px solid var(--rule); }
+#audit-comment-panel label { display: block; margin-top: 12px; }
+#audit-comment { display: block; resize: vertical; width: 100%; font: inherit; padding: 8px; margin-block: 6px; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); }
+.audit-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 8px; }
+.audit-controls button:disabled { cursor: not-allowed; opacity: .66; }
+@media print { #audit-comment-panel { display: none; } }

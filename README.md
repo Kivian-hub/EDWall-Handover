@@ -35,6 +35,8 @@
 
 ## Quickstart
 
+For direct offline exchange, place **Handover.html** beside Audit Portable or use the verified suite. Calculate in Audit and choose **Send to Handover**. Review the register and return a row comment or use [the file fallback](docs/AUDIT-PORTABLE.md). Save the packet before closing. Receipts and local notes do not approve E16.
+
 **Requirements:** Python ≥ 3.10 (verified on 3.14). Core runtime has **no external Python dependencies**. Note that registered E20/E21/E30 server delivery routes import `edwall_contracts` and `tectum` (bundled from the pinned local CT-3 source outside this tracked tree).
 
 ```powershell
@@ -89,9 +91,9 @@ Portable passport links include the source snapshot and object revision. Saving 
 
 | Capability | Portable (`build_prototype.py`) | Server (`handover.server_local`) |
 |---|---|---|
-| Purpose | Read-only synthetic prototype / offline review | Loopback WSGI rehearsal & registered delivery |
+| Purpose | Offline Audit review and separate synthetic example | Loopback WSGI rehearsal & registered delivery |
 | Runtime deps | Single self-contained HTML (no server) | Python stdlib for core `/login`, `/collab`, decisions; requires `edwall_contracts` / `tectum` for E20/E21/E30 registered receive & delivery routes |
-| Data source | Embedded synthetic snapshot fixtures | SQLite decision/collab stores + optional `--auth-db` |
+| Data source | Audit review packet in memory and separate training fixtures | SQLite decision/collab stores + optional `--auth-db` |
 | Auth & CSRF | N/A (local browser `localStorage` only) | PBKDF2 cookie auth, `HttpOnly; SameSite=Strict`, `POST /logout`, Origin check |
 | Themes / Locale | Atlas Light (default), Dark, Auto (OS); EN/RU | Atlas Light (default), Dark, Auto (OS); EN/RU |
 | Print & A11y | `@media print` passport sheet, skip-link, `aria-pressed` | `@media print`, skip-link, strict CSP (`frame-ancestors 'none'`, `Referrer-Policy: no-referrer`) |
@@ -176,6 +178,8 @@ flowchart LR
 ## Русский
 
 > **Статус:** приватный pre-release / учебно-структурный кандидат. Все связанные репозитории `EDWall-*` на GitHub сейчас остаются приватными.
+
+Для прямой передачи из Audit положите Handover.html рядом с HTML Audit или используйте комплект. В Audit нажмите **Передать в Handover**. [Инструкция по сверке и возврату замечания](docs/AUDIT-PORTABLE.md#русский). Перед закрытием сохраните пакет. Квитанция не даёт согласования E16.
 
 **EDWall · Handover** формирует чистые реестры, паспорта оборудования, расчёт комплектности по профилю **E04**, воспроизводимые комплекты выдачи **E20** и регистрирует решения заказчика (**E21 / E30**) на основе согласованных данных Audit (**E16**) и подтверждённых связей 3D (**E17**).
 

@@ -1,0 +1,87 @@
+// A single return comment is bound to the port that delivered this packet.
+// There is no BroadcastChannel, ambient window listener or stored project data.
+const AuditComment = (() => {
+  const input = byId("audit-comment");
+  const send = byId("audit-comment-send");
+  const save = byId("audit-comment-save");
+  const drafts = new Map();
+  let packet, row, port, nonce = "", sent, timer, status = "auditManual";
+  function candidate() {
+    if (sent) return sent;
+    const comment = input.value.trim();
+    if (!row || !comment || comment.length > 1000) return null;
+    return {type:"edwall.audit.comment.v1", nonce, sha256:packet.sha256, id:row.id, comment};
+  }
+  function update() {
+    byId("audit-comment-panel").hidden = !row && !sent;
+    byId("audit-comment-id").textContent = sent?.id ?? row?.id ?? "";
+    input.readOnly = !!sent;
+    send.disabled = !port || !!sent || !candidate();
+    save.disabled = !candidate();
+    const label = !sent && input.value.trim().length > 1000 ? "auditLong" : status;
+    byId("audit-comment-status").textContent = text(label);
+    byId("audit-comment-status").classList.toggle("audit-error",
+      label === "auditUnconfirmed" || label === "auditLong");
+  }
+  function finish(label) {
+    clearTimeout(timer);
+    port?.close();
+    port = null;
+    status = label;
+    update();
+  }
+  function detach() {
+    if (port) finish(sent ? "auditUnconfirmed" : "auditManual");
+    nonce = "";
+  }
+  function connect(channel, receipt) {
+    detach();
+    port = channel;
+    nonce = receipt.nonce;
+    status = "auditReady";
+    channel.onmessageerror = () => finish(sent ? "auditUnconfirmed" : "auditManual");
+    channel.onmessage = event => {
+      const data = event.data;
+      if (port !== channel || !sent || data?.type !== "edwall.audit.comment-receipt.v1" ||
+          data.nonce !== sent.nonce || data.sha256 !== sent.sha256 ||
+          data.id !== sent.id || data.status !== "received" || Object.keys(data).length !== 5) return;
+      finish("auditConfirmed");
+    };
+    update();
+  }
+  function select(current, selected) {
+    if (current !== packet) {
+      detach();
+      packet = current;
+      drafts.clear();
+      sent = null;
+      status = "auditManual";
+    }
+    row = selected;
+    input.value = sent?.comment ?? drafts.get(row?.id) ?? "";
+    update();
+  }
+  input.addEventListener("input", () => {
+    if (row && !sent) {
+      if (input.value) drafts.set(row.id, input.value);
+      else drafts.delete(row.id);
+    }
+    update();
+  });
+  send.addEventListener("click", () => {
+    if (!port || sent) return;
+    sent = candidate();
+    if (!sent) return;
+    input.value = sent.comment;
+    status = "auditSending";
+    update();
+    timer = setTimeout(() => finish("auditUnconfirmed"), 8000);
+    try { port.postMessage(sent); } catch { finish("auditUnconfirmed"); }
+  });
+  save.addEventListener("click", () => {
+    const value = candidate();
+    if (value) AuditReview.save("handover-comment", value);
+  });
+  window.addEventListener("pagehide", detach);
+  return {connect, detach, select};
+})();

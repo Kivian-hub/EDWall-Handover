@@ -30,9 +30,10 @@ def render_prototype(snapshots):
     data = json.dumps(snapshots, separators=(",", ":")).replace("<", r"\u003c")
     template = (ASSETS / "prototype.html").read_text(encoding="utf-8")
     css = "\n".join((ASSETS / name).read_text(encoding="utf-8")
-                    for name in ("tokens.css", "prototype.css"))
+                    for name in ("tokens.css", "prototype.css", "audit.css"))
     script = "\n".join((ASSETS / name).read_text(encoding="utf-8")
-                       for name in ("translations.js", "prototype.js"))
+                       for name in ("audit_boot.js", "translations.js", "audit_translations.js", "prototype.js",
+                                    "audit_packet.js", "audit_comment.js", "audit_review.js", "audit_transport.js"))
     return template.replace("<!--STYLES-->", css).replace("<!--SCRIPT-->", script).replace(
         "<!--DATA-->", data)
 

@@ -1,5 +1,12 @@
 # EW-08 Handover release notes
 
+## 0.6.2-ew08.1 • 2026-12-26
+
+- Open Audit review packets directly from Audit Portable or from a saved JSON file. A separate bilingual review register shows exact amounts, recipients, evidence and blocked calculations.
+- Return a receipt and one row comment to the original Audit window. Use the file fallback when the window is unavailable or receipt is unconfirmed.
+- The receiver checks packet integrity, per-unit totals and conflicting repeats in the current tab. Save the packet before closing. The training example and registered Server paths remain separate.
+- Local reviewer notes and transport receipts do not approve E16 or authorize delivery. See the [offline review guide](docs/AUDIT-PORTABLE.md).
+
 ## 0.6.1-ew08.1 • 2026-12-26
 
 - Reject changed parent bytes on registered receive retries. Valid retries can still reuse stored parents.

@@ -1,0 +1,173 @@
+"use strict";
+// Optional offline browser check. Run against the extracted Portable release.
+const fs = require("node:fs");
+const path = require("node:path");
+const {pathToFileURL} = require("node:url");
+const {createHash} = require("node:crypto");
+const assert = require("node:assert/strict");
+const {chromium} = require("playwright-core");
+
+const html = path.resolve(process.argv[2]);
+const output = path.resolve(process.argv[3]);
+const size = Number(process.argv[4] || 75);
+assert.ok(Number.isInteger(size) && size >= 50 && size <= 100000);
+fs.mkdirSync(output, {recursive:true});
+const hash = value => createHash("sha256").update(JSON.stringify(value)).digest("hex");
+const wrap = payload => ({schema:"edwall.audit.review.v1", sha256:hash(payload), payload});
+function fixture(n) {
+  const rows = Array.from({length:n}, (_,i) => ({
+    id:"001-A-" + i, source:"1271.17", unit:"RUB", matches:1, joined:"1271.17", distribution:"unique",
+    locators:["works.csv#B" + (i + 2), "assignees.csv#D" + (i + 2)],
+    recipients:[{assignment:"A" + i, recipient:JSON.stringify(["CTR-" + i, "000-01", "<img src=x>"]), amount:"1271.1700"}],
+  }));
+  const total = (127117n * BigInt(n)).toString().replace(/(..)$/, ".$1");
+  return {scope:"PS-01", asOf:"2026-12-26T18:35:00.123Z", profile:"PS-01@1.0.0",
+    inputs:[{name:"works.csv",sha256:"a".repeat(64)},{name:"assignees.csv",sha256:"b".repeat(64)}],
+    blocked:false, issues:[], review:null, rows,
+    totals:[{id:"RUB", source:total, joined:total, assigned:total, ambiguous:"0.00", unassigned:"0.00"}]};
+}
+
+function save(name, packet) {
+  const dest = path.join(output, name + ".json");
+  fs.writeFileSync(dest, JSON.stringify(packet));
+  return dest;
+}
+
+async function download(page, id, name) {
+  const pending = page.waitForEvent("download");
+  await page.click(id);
+  const dest = path.join(output, name + ".json");
+  await (await pending).saveAs(dest);
+  return dest;
+}
+
+async function test() {
+  const browser = await chromium.launch({headless:true, channel:process.env.EDWALL_CHROME || "msedge",
+    args:["--disable-background-networking", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND"]});
+  try {
+    const context = await browser.newContext({offline:true, serviceWorkers:"block", viewport:{width:1440,height:900}});
+    const errors = [];
+    context.on("page", p => p.on("pageerror", e => errors.push(e.message)));
+    context.on("request", r => { if (/^https?:/.test(r.url())) errors.push(r.url()); });
+    context.setDefaultTimeout(30000);
+    const url = pathToFileURL(html).href;
+    const sender = await context.newPage();
+    const nonce = "a1".repeat(16);
+    const base = fixture(2);
+    base.review = {reviewer:"Engineer 01", reason:"Checked source entries"};
+    const delivered = wrap(base);
+    const harness = path.join(output, "sender.html");
+    fs.writeFileSync(harness, "<button>Send</button><script>" +
+      "let ref;function onReady(e){if(e.origin!=='null'||e.source!==ref||e.data.type!=='edwall.audit.ready.v1'||e.data.nonce!=='"+nonce+"')return;" +
+      "const port=e.ports[0];port.onmessage=r=>{document.body.textContent=JSON.stringify(r.data);" +
+      "if(r.data.type==='edwall.audit.comment.v1'){const {nonce,sha256,id}=r.data;" +
+      "const ack={type:'edwall.audit.comment-receipt.v1',nonce,sha256,id,status:'received'};" +
+      "port.postMessage({...ack,id:'another'});window.confirmComment=()=>port.postMessage(ack);}};" +
+      "port.postMessage({type:'edwall.audit.send.v1',nonce:'"+nonce+"',packet:"+JSON.stringify(delivered).replaceAll("<", "\\u003c")+"});}" +
+      "addEventListener('message',onReady);document.querySelector('button').onclick=()=>ref=open(" +
+      JSON.stringify(url+"?lang=ru&theme=dark#audit="+nonce)+");</script>");
+    await sender.goto(pathToFileURL(harness).href);
+    const popup = sender.waitForEvent("popup");
+    await sender.click("button");
+    const page = await popup;
+    await sender.waitForFunction(() => document.body.textContent.startsWith("{"));
+    const result = JSON.parse(await sender.textContent("body"));
+    assert.deepEqual(result,{type:"edwall.audit.receipt.v1",nonce,sha256:delivered.sha256,count:2,status:"received"});
+    assert.equal(await page.evaluate(() => window.opener === null && !location.hash),true);
+    assert.equal(await page.locator("#training").isVisible(),false);
+    assert.equal(await page.locator("#global-nav").isVisible(),false);
+    assert.match(await page.textContent("#audit-status"), /Локальная/);
+    assert.match(await page.textContent("#audit-reviewer"), /Engineer 01/);
+    assert.equal(await page.locator("#audit-detail img").count(),0);
+    const receipt = await download(page,"#audit-receipt","receipt");
+    assert.deepEqual(JSON.parse(fs.readFileSync(receipt)),result);
+    const packet = await download(page,"#audit-save","reopened");
+    assert.deepEqual(JSON.parse(fs.readFileSync(packet)),delivered);
+    console.log("file: direct channel, matching receipt and original packet",result.sha256);
+    await page.selectOption("#language","en");
+    await page.locator("#audit-rows button").last().click();
+    assert.equal(await page.textContent("#audit-comment-id"),"001-A-1");
+    for (const value of ["   ", "x".repeat(1001)]) {
+      await page.fill("#audit-comment",value);
+      assert.ok(await page.isDisabled("#audit-comment-send"));
+    }
+    await page.fill("#audit-comment","  Inspect recipient A-02.  ");
+    await page.click("#audit-comment-send");
+    await sender.waitForFunction(() => !!window.confirmComment);
+    const feedback = JSON.parse(await sender.textContent("body"));
+    assert.deepEqual(feedback,{type:"edwall.audit.comment.v1",nonce,sha256:delivered.sha256,
+      id:"001-A-1",comment:"Inspect recipient A-02."});
+    assert.match(await page.textContent("#audit-comment-status"),/Waiting/);
+    await sender.evaluate(() => window.confirmComment());
+    await page.waitForSelector("#audit-comment-status:text('confirmed receipt')");
+    assert.ok(await page.isDisabled("#audit-comment-send"));
+    async function read(file, pattern) {
+      await page.setInputFiles("#audit-file",file);
+      await page.waitForFunction(() => !document.querySelector("#audit-open").disabled);
+      const message = await page.textContent("#audit-message");
+      assert.match(message, pattern);
+    }
+    await read(packet,/Already received/);
+    await read(save("conflict",wrap({...base,review:null})),/Conflict/);
+    await read(save("bad-hash",{...delivered,sha256:"b".repeat(64)}),/SHA-256/);
+    const duplicate = fixture(2);
+    duplicate.rows[1].id = duplicate.rows[0].id;
+    await read(save("bad-id",wrap(duplicate)), /Rejected/);
+    const blocked = fixture(2);
+    blocked.asOf = "2026-12-26T18:36:00Z";
+    blocked.blocked = true;
+    blocked.issues = ["UNASSIGNED"];
+    Object.assign(blocked.rows[1],{distribution:"unassigned", recipients:[], matches:0});
+    Object.assign(blocked.totals[0],{assigned:"1271.17", unassigned:"1271.17"});
+    await read(save("bad-review",wrap({...blocked,review:base.review})),/Rejected/);
+    await read(save("bad-totals",wrap({...blocked,totals:base.totals})),/reconcile/);
+    assert.equal(await page.textContent("#audit-sha"),delivered.sha256);
+    await read(save("blocked",wrap(blocked)),/Packet received/);
+    await page.selectOption("#audit-filter","unassigned");
+    await page.fill("#audit-comment","Manual review");
+    assert.ok(await page.isDisabled("#audit-comment-send"));
+    const manual = await download(page,"#audit-comment-save","comment");
+    assert.deepEqual(JSON.parse(fs.readFileSync(manual)),{type:"edwall.audit.comment.v1",nonce:"",
+      sha256:hash(blocked),id:"001-A-1",comment:"Manual review"});
+    assert.equal(await page.textContent("#audit-count"),"1 / 2");
+    assert.match(await page.textContent("#audit-status"),/Blocked/);
+    await page.screenshot({path:path.join(output,"blocked.png")});
+    const large = fixture(size);
+    large.asOf = "2026-12-26T18:37:00Z";
+    const file = save("large",wrap(large));
+    const start = Date.now();
+    await read(file,/Packet received/);
+    console.log("rows",size,"bytes",fs.statSync(file).size,"import ms",Date.now()-start);
+    assert.equal(await page.locator("#audit-rows tr").count(),25);
+    await page.click("#audit-next");
+    assert.match(await page.textContent("#audit-detail"),/001-A-25/);
+    await page.fill("#audit-jump",String(Math.ceil(size/25)));
+    await page.press("#audit-jump","Enter");
+    assert.equal(await page.locator("#audit-rows tr:last-child button").textContent(),"001-A-"+(size-1));
+    await page.fill("#audit-search","CTR-"+(size-1));
+    assert.equal(await page.textContent("#audit-count"),"1 / "+size);
+    assert.match(await page.textContent("#audit-detail"),/000-01/);
+    assert.match(await page.textContent("#audit-detail"),new RegExp("works.csv#B"+(size+1)));
+    for (const [language,theme,width] of [["en","light",1440],["ru","dark",390],["ru","light",320]]) {
+      await page.setViewportSize({width,height:900});
+      await page.selectOption("#language",language);
+      await page.selectOption("#theme",theme);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),String(width));
+      assert.equal(await page.textContent("#audit-count"),"1 / "+size);
+      await page.screenshot({path:path.join(output,"review-"+width+".png"),fullPage:true});
+    }
+    await page.click("#audit-toggle");
+    assert.equal(await page.locator("#audit-review").isVisible(),false);
+    assert.equal(await page.locator("#passport").isVisible(),true);
+    await page.click("#audit-toggle");
+    const saved = await download(page,"#audit-save","large-restored");
+    assert.ok(fs.readFileSync(saved).equals(fs.readFileSync(file)));
+    await page.reload();
+    await page.selectOption("#language","en");
+    await read(saved,/Packet received/);
+    assert.equal(await page.textContent("#audit-count"),size+" / "+size);
+    assert.deepEqual(errors,[]);
+    console.log("Offline receiver checks passed");
+  } finally { await browser.close(); }
+}
+test().catch(error => { console.error(error); process.exitCode = 1; });

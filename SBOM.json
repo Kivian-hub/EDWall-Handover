@@ -4,12 +4,12 @@
   "serialNumber": "ew08-handover-local-sbom-3",
   "version": 3,
   "metadata": {
-    "timestamp": "2026-12-26T18:32:37+00:00",
+    "timestamp": "2026-12-26T19:21:38+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
-      "version": "0.6.1-ew08.1",
-      "bom-ref": "pkg:generic/edwall-handover@0.6.1-ew08.1",
+      "version": "0.6.2-ew08.1",
+      "bom-ref": "pkg:generic/edwall-handover@0.6.2-ew08.1",
       "license": "Apache-2.0"
     },
     "tools": [
@@ -365,8 +365,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 5699,
-      "sha256": "62ad3319f78a563f905d337a8e5dbde05ed287d38c8339b3d40791d71c220eaa"
+      "bytes": 6413,
+      "sha256": "b1da07f7d6134856e19fd95864791e0d75130d5233408b94ba99cf40c3750c33"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -400,13 +400,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 11299,
-      "sha256": "f4faade43ecd666439278ee56a31c53a521eb5ad0e252bb6760463cfb3923fd5"
+      "bytes": 12112,
+      "sha256": "ce36025a392e36b80aa6de841ce8342b05df67f9412b012153ae08a1c4355ebf"
     },
     {
       "path": "RELEASE-NOTES.md",
-      "bytes": 4029,
-      "sha256": "aa6e97a3fd64dc5e9e2e55b16e16466cfa700f5bd21cdda8dfd2e3ed670a78fb"
+      "bytes": 4743,
+      "sha256": "8ea42e0deb731624dec8917940313b41e1c562975b9ba6e7ca83ab5d781afe84"
     },
     {
       "path": "SECURITY.md",
@@ -417,6 +417,11 @@
       "path": "SUPPORT.md",
       "bytes": 736,
       "sha256": "6897904e4d1743b1076f68e11e3f5da89f31bd034ad838db86fb8a961877d7ae"
+    },
+    {
+      "path": "docs/AUDIT-PORTABLE.md",
+      "bytes": 5888,
+      "sha256": "221410b38dfb9f1860257a43534d4ddfce3e28cad3a3c9b813a35e8fd4e81b6a"
     },
     {
       "path": "docs/CLAIMS-MATRIX-HANDOVER.md",
@@ -881,7 +886,7 @@
     {
       "path": "pyproject.toml",
       "bytes": 326,
-      "sha256": "385b08892285529ab52931685377b535c17e39dabf6573056175b3608d773eeb"
+      "sha256": "82ce9e961c1c23352f0e7528ec590876ba1c3c92480315fb52ab7d06c1b04739"
     },
     {
       "path": "pytest.ini",
@@ -892,6 +897,11 @@
       "path": "requirements-dev.txt",
       "bytes": 84,
       "sha256": "ed94df05881d45416bdc41603e31b8f255625bf85b644e534cddd2a1a74a3e8c"
+    },
+    {
+      "path": "scripts/build_portable_zip.py",
+      "bytes": 3239,
+      "sha256": "6c9e83082a5a6b7f42963fc835abd6dbbf6b5e6637049c38ce1a5fc7e3afb172"
     },
     {
       "path": "scripts/check_repository.py",
@@ -906,7 +916,7 @@
     {
       "path": "scripts/generate_sbom.py",
       "bytes": 9769,
-      "sha256": "b69becb1aabd81986cd8ce5d4a70035fa218e8c1a2e7909d6ee0797f75b8fe4f"
+      "sha256": "5fe87c6ee841beda1ef736d7e4a1658ecc6a56b973194795657a848021604048"
     },
     {
       "path": "src/handover/activation.py",
@@ -925,8 +935,8 @@
     },
     {
       "path": "src/handover/build_prototype.py",
-      "bytes": 2252,
-      "sha256": "375a1bc56a4bdf7923fb60f4f6a8e4e5f7fa11cfce6fe1dbb0cbac135cd97143"
+      "bytes": 2423,
+      "sha256": "90c4361e01944ebeee42ff54764e1eb45879a3673d50e33690cf94073dbd51dc"
     },
     {
       "path": "src/handover/build_server_bundle.py",
@@ -989,19 +999,54 @@
       "sha256": "1ea9f20dbf345286859245a09dfd895fe437e498c3188c07b61595b9620da654"
     },
     {
+      "path": "src/handover/portable/audit.css",
+      "bytes": 2814,
+      "sha256": "b778cb77608e57d2f6c9c0ac716d7a8338a4f7048206612455fc74c1f3bb902f"
+    },
+    {
+      "path": "src/handover/portable/audit_boot.js",
+      "bytes": 313,
+      "sha256": "e5b2f05932104edcfa7cc69267e14511d1c02c08295fd0baa101d9e146312b4e"
+    },
+    {
+      "path": "src/handover/portable/audit_comment.js",
+      "bytes": 3073,
+      "sha256": "0d95ea693105b7dc46156057374572533d1a63eeaba86dd1e9b8fc52946cd0bc"
+    },
+    {
+      "path": "src/handover/portable/audit_packet.js",
+      "bytes": 7379,
+      "sha256": "bd01f6569b8a560c4e161779a6c8f423689ec6a072fea9d5a9033f0dddc94621"
+    },
+    {
+      "path": "src/handover/portable/audit_review.js",
+      "bytes": 8062,
+      "sha256": "2a4e92b6edff1c0edeadacacefec87ed8911a283dcb300a411e7600b741fdbce"
+    },
+    {
+      "path": "src/handover/portable/audit_translations.js",
+      "bytes": 7054,
+      "sha256": "ab1ed813bc872dc1ab75463304fef4453861e954ba994ab1e571c38092ba85db"
+    },
+    {
+      "path": "src/handover/portable/audit_transport.js",
+      "bytes": 2822,
+      "sha256": "0df98bb707b924a26bf705d6414d405f56bb4055ff42cde0652b5fbfe61b362e"
+    },
+    {
       "path": "src/handover/portable/prototype.css",
       "bytes": 7145,
       "sha256": "d87b009e4aaf0279a400dd8be8b590c12b9019aefea70520f1d0beabb97d4001"
     },
     {
       "path": "src/handover/portable/prototype.html",
-      "bytes": 4576,
-      "sha256": "6964e1307124ece3b1dbcc801b115ffd6e62bb1cc652acddc9d753ae5dc57d42"
+      "bytes": 8754,
+      "sha256": "73d8afbdcb4481803d1274328dd0858c11fc35347d4715ff58efe76af9fa3b25"
     },
     {
       "path": "src/handover/portable/prototype.js",
-      "bytes": 21041,
-      "sha256": "01977acf0abb3999403c69594b3c937ca8f60b3ba3b9a20ce03944138efc8dc3"
+      "bytes": 21120,
+      "sha256": "64495c4d35a948020cd1f6f5d90ab09fc6e4960b16d9ac1d4fb66f5e87b84711"
     },
     {
       "path": "src/handover/portable/tokens.css",
@@ -1010,8 +1055,8 @@
     },
     {
       "path": "src/handover/portable/translations.js",
-      "bytes": 7116,
-      "sha256": "0920dbe9cde7bb9059caab1a89599624a2f63fb3117d34ce0000439477a58750"
+      "bytes": 7071,
+      "sha256": "57ea19a302e13a5c7d2d64818877547e492a8083657475b09b0bf6db2e4ae818"
     },
     {
       "path": "src/handover/profile_assessment.py",
@@ -1041,7 +1086,7 @@
     {
       "path": "src/handover/server_local.py",
       "bytes": 22034,
-      "sha256": "33d14482037ceda309a0c6bea06032e20e554079389e75e7d24b11eae875ef67"
+      "sha256": "f455dffe3e66ba9f5fe3111373124454d08fa17f222a2fe7e4875a91265a7b78"
     },
     {
       "path": "src/handover/server_receive.py",
@@ -1067,6 +1112,16 @@
       "path": "src/tests/conftest.py",
       "bytes": 1217,
       "sha256": "04638d1c2864d0e4f3859efd1d89354cd51922a40847504a5380c58bed92d0f5"
+    },
+    {
+      "path": "src/tests/portable_audit.cjs",
+      "bytes": 10123,
+      "sha256": "f25f0d1be9f0da100de3b1e701cf6e73da712021489d7d48393df3ec0a620e72"
+    },
+    {
+      "path": "src/tests/portable_audit_packet.cjs",
+      "bytes": 3017,
+      "sha256": "0497511398838b3e23ad2a7c9e857c99f02d4aa029d871ddb3b80dacfce480fe"
     },
     {
       "path": "src/tests/test_addressed_e04.py",
