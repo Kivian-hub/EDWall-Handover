@@ -1,6 +1,8 @@
 # EDWall Handover
 
-**Alpha build for testing.** Use sample data or a copy of your project.
+**Alpha build for testing.** Approved synthetic exercises only. Keep source archives inside the development team.
+
+[Workstation downloads](https://github.com/Kivian-hub/EDWall-Handover-Alpha/releases/latest) · [IT review](SECURITY.md)
 
 [Portable](https://github.com/Kivian-hub/EDWall-Handover/releases/download/v0.6.5/EDWall-Handover-0.6.5-Portable.zip) · [Server](https://github.com/Kivian-hub/EDWall-Handover/releases/download/v0.6.5/EDWall-Handover-0.6.5-Server.zip) · [Русский](#русский)
 
@@ -36,7 +38,9 @@ A receipt tells you the packet arrived. Review comments stay with that packet. I
 
 ## Русский
 
-**Альфа-версия для тестирования.** Используйте учебные данные или копию проекта.
+**Альфа-версия для тестирования.** Только согласованные испытания на учебных данных. Архивы исходников остаются внутри команды разработки.
+
+[Версии для рабочего места](https://github.com/Kivian-hub/EDWall-Handover-Alpha/releases/latest) · [Проверка ИТ](SECURITY.md)
 
 [Скачать комплект](https://github.com/Kivian-hub/EDWall-Hub/releases/download/v0.3.5/EDWall-Hub-0.3.5-Portable-Suite.zip) или [открыть страницу версии 0.6.5](https://github.com/Kivian-hub/EDWall-Handover/releases/latest). В распакованном комплекте откройте `EDWall.html`. В Audit выполните сверку и нажмите «Передать в Handover». Найдите тег в реестре и выберите строку, чтобы открыть паспорт.
 
