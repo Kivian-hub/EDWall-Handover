@@ -1,7 +1,7 @@
 [project]
 name = "edwall-handover"
 version = "0.6.5"
-description = "EDWall Handover: engineering registers, equipment passports, readiness scoring, and registered E20/E21/E30 delivery (private training-structural candidate)."
+description = "Check equipment passports, prepare delivery registers and record customer decisions."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"

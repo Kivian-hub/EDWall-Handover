@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an improvement within the training-structural candidate scope
+description: Suggest a change to the register, passports or delivery process
 title: "[Feature]: "
 labels: []
 body:
@@ -7,7 +7,7 @@ body:
     id: problem
     attributes:
       label: Problem or use case
-      description: What would this improve? Reminder: no product acceptance or publication claim is implied.
+      description: Which task is difficult today? Describe the result you need.
     validations:
       required: true
   - type: textarea
@@ -20,11 +20,11 @@ body:
     id: boundaries
     attributes:
       label: Safety and evidence
-      description: Synthetic data only; list accessibility, security, claims and test implications.
+      description: Describe how to check the change with sample data and any effect on access or accessibility.
   - type: checkboxes
     id: checks
     attributes:
       label: Acknowledgements
       options:
-        - label: I understand this local candidate is training-structural and has not received product acceptance.
+        - label: I used sample data and understand that this build is for evaluation only.
           required: true

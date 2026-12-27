@@ -1,4 +1,4 @@
-# License summary — Handover (EW-08 local candidate)
+# License summary — Handover
 
 First-party source in this repository: Apache-2.0 (LICENSE, NOTICE). Legacy Tectum Impact import (legacy/impact-1.2) is historical training material included unchanged for regression tests; it is not relicensed here — review original terms before external publication.
 

@@ -1,6 +1,6 @@
 # Security notes
 
-Handover is a private pre-release / training-structural synthetic workspace, not a production security certification. See [docs/THREAT-MODEL-HANDOVER.md](docs/THREAT-MODEL-HANDOVER.md) for the module threat model.
+Use sample data for local evaluation. The [threat model](docs/THREAT-MODEL-HANDOVER.md) describes the limits of this build. Production security remains uncertified.
 
 ## Trust boundaries
 - Server binds IPv4 loopback only (`127.0.0.1`) and stores state in local SQLite files selected by the operator.
@@ -11,11 +11,11 @@ Handover is a private pre-release / training-structural synthetic workspace, not
 ## Known limitations / residual risk
 - No TLS, SSO, external identity integration, rate limiting, CSRF token beyond `Origin` + `SameSite=Strict`, password reset or admin web UI; `admin` capability is reserved.
 - HTML pages (`/login`, `/collab`, decision entry, `/delivery/customer`) use restrictive Content-Security-Policy headers including `frame-ancestors 'none'` and `Referrer-Policy: no-referrer`; input values are HTML-escaped.
-- Upload/import surfaces are deliberately bounded and synthetic (attachments text-only; import checks schema). EW-08 adds Origin-rejection, traversal-like-id, malformed/oversize import and pinned-ZIP-digest regression tests plus bounded extended fuzz; not a proof against all hostile inputs.
-- Registered E20/E21/E30 server delivery routes require `edwall_contracts` and `tectum` (outside this tracked source tree).
+- Attachments are limited to text. Imports check the schema. Local tests cover rejected origins, invalid identifiers, oversized and malformed files, and mismatched archive checksums. These tests cover a limited set of inputs.
+- Registered deliveries, customer replies and status updates require `edwall_contracts` and `tectum`. The Server archive supplies both libraries separately from this source tree.
 - The dispatcher module is not wired to the Server HTTP/UI and has no real recipient transport.
 - No external vulnerability database was consulted; no claim of vulnerability-free status. `SBOM.json` and `LICENSES.md` are tracked local metadata summaries; scan/fuzz/build evidence is outside the tracked tree.
-- Accepted EW-06 archives and `.local/` evidence are outside this repository; `legacy/impact-1.2` (70 tracked files) is preserved read-only as historical training material.
+- Earlier acceptance archives and local test evidence are held separately. Keep `legacy/impact-1.2` read-only.
 
 ## Reporting
 Report suspected issues privately to the project lead/owner. Do not include secrets, personal data or real project data in issues, logs or test fixtures.

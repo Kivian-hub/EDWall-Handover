@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible problem in the synthetic Handover candidate
+description: Report a reproducible problem in Handover
 title: "[Bug]: "
 labels: []
 body:
@@ -12,7 +12,7 @@ body:
     attributes:
       label: Before submitting
       options:
-        - label: I reproduced this on the local candidate and used synthetic data only.
+        - label: I reproduced this on a local installation and used synthetic data only.
           required: true
   - type: textarea
     id: summary
@@ -33,7 +33,7 @@ body:
     id: version
     attributes:
       label: Version and commit
-      placeholder: "0.6.0-ew06-release / commit hash if known"
+      placeholder: "Alpha 0.6.5, Portable"
   - type: textarea
     id: steps
     attributes:

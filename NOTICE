@@ -1,7 +1,7 @@
 EDWall · Handover
 Copyright 2026 EDWall contributors
 
-This repository is part of the local EDWall training-structural candidate preparation (EW-07).
+EDWall Handover is an alpha for testing.
 It contains synthetic demonstration fixtures and source code. No real project or working data is included.
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
@@ -10,5 +10,5 @@ The license choice aligns Handover with the EDWall Standard project; it does not
 Design tokens and Atlas visual reference: EDWall Atlas 1.0 (internal project document, not included).
 EDWall and Handover names identify this synthetic project; no separate trademark claim is made.
 
-Accepted EW-06 evidence, delivered archives and internal coordination notes remain outside the tracked repository.
+
 The frozen `legacy/impact-1.2` Tectum Impact training import and LEGACY-MAP.json are included unchanged for historical regression tests only; they are not relicensed by this repository's Apache-2.0 license and carry their own original notices/terms (review before external publication).

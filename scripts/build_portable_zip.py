@@ -20,7 +20,7 @@ For optional ID search choose Send register to Hub in the Suite or place EDWall.
 If pop-ups are blocked, save the packet in Audit and use Open Audit packet here.
 Save the packet before closing this window. Reopen it to continue review.
 A receipt confirms transport only. Exchange files are unsigned. Use trusted files only.
-The example is separate. No Audit review authorizes E16 or a customer issue.
+The example uses separate records. Server lets you practise approval and delivery without sending files to a real customer.
 
 Откройте Handover.html в Edge или Chrome.
 Поместите проверенный Handover.html рядом с HTML Audit Portable либо используйте комплект.
@@ -31,7 +31,7 @@ The example is separate. No Audit review authorizes E16 or a customer issue.
 Если открытие окна недоступно, сохраните пакет в Audit и нажмите «Открыть пакет Audit».
 Перед закрытием сохраните пакет, чтобы продолжить сверку в другой раз.
 Квитанция подтверждает получение. Файлы без подписи, открывайте только доверенные пакеты.
-Учебный пример отделён от сверки. Согласование E16 и выдача заказчику не выполняются.
+У учебного примера свой реестр. В Server можно отработать согласование и выдачу без отправки файлов реальному заказчику.
 """
 
 

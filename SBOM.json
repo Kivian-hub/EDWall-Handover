@@ -4,7 +4,7 @@
   "serialNumber": "ew08-handover-local-sbom-3",
   "version": 3,
   "metadata": {
-    "timestamp": "2026-12-26T21:27:11+00:00",
+    "timestamp": "2026-12-27T06:15:16+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
@@ -330,8 +330,8 @@
     },
     {
       "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
-      "bytes": 1435,
-      "sha256": "0d87dfce59e67a318fba5ccc7b0d345d1cbdcecb46fe69824dc906369db80957"
+      "bytes": 1392,
+      "sha256": "3791643994580013eabbaf59b57528dc93651bc7cd22a8f647dc25c24d8dd989"
     },
     {
       "path": ".github/ISSUE_TEMPLATE/config.yml",
@@ -340,8 +340,8 @@
     },
     {
       "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
-      "bytes": 917,
-      "sha256": "db3d5f40b345a351c47fa883e0863399fd79a36b795d1fb4c435795a1b155349"
+      "bytes": 870,
+      "sha256": "6a0d6cdf42b7a82830da8791693c39f7eadf2280a0a93f82facff6241ea95f40"
     },
     {
       "path": ".github/PULL_REQUEST_TEMPLATE.md",
@@ -365,8 +365,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 7823,
-      "sha256": "1a092b165a910d7de3bd1e1136d86fbb0ddf4af72d5093cfcea9a8a6ddda0bd7"
+      "bytes": 3674,
+      "sha256": "3173449abf4895af097cfaa89b698804268732f91dedb96cb449a6ff90d93135"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -375,8 +375,8 @@
     },
     {
       "path": "CONTRIBUTING.md",
-      "bytes": 1629,
-      "sha256": "d7504b90d530d0bd1745709599e1f34f1baade5ad9881dc279949e6491b34fee"
+      "bytes": 1481,
+      "sha256": "ac9b9c884b74feccbe3cc2780c8692b87f6b0ac622a724c9ea723fb1a1f20056"
     },
     {
       "path": "LEGACY-MAP.json",
@@ -395,33 +395,33 @@
     },
     {
       "path": "NOTICE",
-      "bytes": 1044,
-      "sha256": "c445038c0a149ba9bf65181e02a9e08e3f00f740c2fc976bded568742e0c247b"
+      "bytes": 877,
+      "sha256": "4efb7da0317232d7eb0f950fc25f348623c09cbbe11a2ebdc1429c8ebddad67c"
     },
     {
       "path": "README.md",
-      "bytes": 12333,
-      "sha256": "866c5000a59c33119c88fb20a19ba67caa09dba0fe04650bcc6ea39e9d66d676"
+      "bytes": 3775,
+      "sha256": "63e8de889e0f6b542a11d72102b3eb026e03ed45820540b14f41c06cee23e816"
     },
     {
       "path": "RELEASE-NOTES.md",
-      "bytes": 5320,
-      "sha256": "32d450f7ddc86d1018b4eb5f6df849c68f356a8787034abc6ecc8345d60cef8f"
+      "bytes": 826,
+      "sha256": "8756ba16bdf3108782f9bbfd153919f9eeff694d2ccaa9998618f3b601f80220"
     },
     {
       "path": "SECURITY.md",
-      "bytes": 2338,
-      "sha256": "a396b0001a2d30321f0abbfb8ae23706bfa53684264a3e6fd16bcfe5d66a514e"
+      "bytes": 2216,
+      "sha256": "eb1391048adf27c404bd15899951c4499e745655c340ac506d1951ac2b10fd2b"
     },
     {
       "path": "SUPPORT.md",
-      "bytes": 736,
-      "sha256": "6897904e4d1743b1076f68e11e3f5da89f31bd034ad838db86fb8a961877d7ae"
+      "bytes": 662,
+      "sha256": "9abe1d79f6f57e7c74822a3346910f2fa4fd5ab24821f527f662acb296026887"
     },
     {
       "path": "docs/AUDIT-PORTABLE.md",
-      "bytes": 8868,
-      "sha256": "56af5a03084a12eea916a18e599ba8a2f38aa43c1a0c0270e5e27499f0e0ebec"
+      "bytes": 8891,
+      "sha256": "0bc39d7a36464b1dc04b7f2d2a84ece926ddd53576a97659809bbeedf9a5d46e"
     },
     {
       "path": "docs/CLAIMS-MATRIX-HANDOVER.md",
@@ -910,8 +910,8 @@
     },
     {
       "path": "pyproject.toml",
-      "bytes": 326,
-      "sha256": "208f880c2c458eafa768ccbd1a14e985803f33cc5c8bcb1a1be95e2938a26a49"
+      "bytes": 254,
+      "sha256": "2fee45dd32a26837d0e56f1d6192dd0d807a85cde0a04aa7e2598e0d44ca5a5b"
     },
     {
       "path": "pytest.ini",
@@ -925,8 +925,8 @@
     },
     {
       "path": "scripts/build_portable_zip.py",
-      "bytes": 3844,
-      "sha256": "bbb99fa4de08ccbd7c6c2a5e3287790ea9d355a77836950e1cc81adcf1de622c"
+      "bytes": 3953,
+      "sha256": "8c53556268ed953b2655b2c9c13760c103cba8ad54f4ccc10a30afec1d189d16"
     },
     {
       "path": "scripts/check_repository.py",
@@ -940,8 +940,8 @@
     },
     {
       "path": "scripts/generate_sbom.py",
-      "bytes": 9755,
-      "sha256": "feac741f797eeed3d65d059ff370466f8e9943dc59aed0dd70f16f74b1a98651"
+      "bytes": 9731,
+      "sha256": "7efa3d3426d3241f2bf3e1a0e7d3715c64ed70dbe61080faa768b43ed36381d0"
     },
     {
       "path": "src/handover/activation.py",

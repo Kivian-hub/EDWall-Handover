@@ -26,7 +26,7 @@ The catalog contains up to 100,000 unique IDs of up to 240 characters each and i
 
 If opening a new window fails, save the packet in Audit. In Handover use **Open Audit packet** and select the unmodified JSON. **Save receipt** and **Save comment** create separate JSON files to load into Audit for the matching calculation. If a comment remains unconfirmed, check Audit before returning it as a file. Reopening a file disconnects the previous live channel.
 
-The training example has separate views, passports and readiness data. **Import view** restores a training view only. **Show training example** and **Back to Audit** switch between these areas. No imported reconciliation enters the engineering register, a customer delivery, or an E16 approval.
+The training example has separate views, passports and readiness data. **Import view** restores a training view only. **Show training example** and **Back to Audit** switch between these areas. No imported reconciliation enters the engineering register, a customer delivery, or a formal approval.
 
 ## Data integrity and limits
 
@@ -49,4 +49,4 @@ Build with `python -B scripts/build_portable_zip.py .local/review.zip`. Extract 
 
 Кнопка **Передать реестр в Hub** открывает поиск в проверенном комплекте либо в соседнем EDWall.html. Передаются все коды строк, область, дата и хеш исходного пакета. Стоимости, получатели и комментарии остаются в Handover. До повтора проверьте подтверждение.
 
-Локальная отметка проверяющего, контрольная сумма и квитанция не удостоверяют личность и не дают согласования E16. Рабочая сверка отделена от учебного примера и выдачи заказчику.
+Локальная отметка проверяющего, контрольная сумма и квитанция не удостоверяют личность и не дают официального согласования. Рабочая сверка отделена от учебного примера и выдачи заказчику.

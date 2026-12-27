@@ -135,7 +135,7 @@ def main():
             "licenseSummaryFile": "LICENSES.md",
             "boundary": "Offline local inventory. No network/license database. Not a legal or vulnerability certification; no clean-license claim."}
     (ROOT/"SBOM.json").write_text(json.dumps(sbom, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
-    lines = ["# License summary — Handover (EW-08 local candidate)", "",
+    lines = ["# License summary — Handover", "",
              "First-party source in this repository: Apache-2.0 (LICENSE, NOTICE). Legacy Tectum Impact import (legacy/impact-1.2) is historical training material included unchanged for regression tests; it is not relicensed here — review original terms before external publication.", "",
              "Runtime: Python standard library only. No external runtime packages are declared.", "",
              "Development/test runners observed locally (not runtime dependencies):", ""]
