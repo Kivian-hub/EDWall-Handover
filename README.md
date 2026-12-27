@@ -1,8 +1,8 @@
 # EDWall Handover
 
-**Alpha build for testing.** Approved synthetic exercises only. Keep source archives inside the development team.
+**Alpha build for testing.** This repository contains the source code and development releases. This version is not intended for production use. Use only approved synthetic data.
 
-[Workstation downloads](https://github.com/Kivian-hub/EDWall-Handover-Alpha/releases/latest) · [IT review](SECURITY.md)
+[Test distributions for workstations](https://github.com/Kivian-hub/EDWall-Handover-Test/releases/latest) · [IT review](SECURITY.md)
 
 [Portable](https://github.com/Kivian-hub/EDWall-Handover/releases/download/v0.6.5/EDWall-Handover-0.6.5-Portable.zip) · [Server](https://github.com/Kivian-hub/EDWall-Handover/releases/download/v0.6.5/EDWall-Handover-0.6.5-Server.zip) · [Русский](#русский)
 
@@ -38,9 +38,9 @@ A receipt tells you the packet arrived. Review comments stay with that packet. I
 
 ## Русский
 
-**Альфа-версия для тестирования.** Только согласованные испытания на учебных данных. Архивы исходников остаются внутри команды разработки.
+**Альфа-версия для тестирования.** Здесь опубликованы исходный код и сборки для разработчиков. Эта версия не предназначена для промышленной эксплуатации. Используйте только согласованные учебные данные.
 
-[Версии для рабочего места](https://github.com/Kivian-hub/EDWall-Handover-Alpha/releases/latest) · [Проверка ИТ](SECURITY.md)
+[Дистрибутивы Test для рабочего места](https://github.com/Kivian-hub/EDWall-Handover-Test/releases/latest) · [Проверка ИТ](SECURITY.md)
 
 [Скачать комплект](https://github.com/Kivian-hub/EDWall-Hub/releases/download/v0.3.5/EDWall-Hub-0.3.5-Portable-Suite.zip) или [открыть страницу версии 0.6.5](https://github.com/Kivian-hub/EDWall-Handover/releases/latest). В распакованном комплекте откройте `EDWall.html`. В Audit выполните сверку и нажмите «Передать в Handover». Найдите тег в реестре и выберите строку, чтобы открыть паспорт.
 
