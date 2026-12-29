@@ -10,4 +10,4 @@ Design tokens and Atlas visual reference: EDWall Atlas 1.0 (internal project doc
 EDWall and Handover names identify this synthetic project; no separate trademark claim is made.
 
 
-The source repository includes the frozen `legacy/impact-1.2` Tectum Impact training import and LEGACY-MAP.json unchanged for historical regression tests only; they are not relicensed by this repository's Apache-2.0 license and carry their own original notices/terms (review before external publication). The Handover Portable and Server archives exclude both.
+The source repository includes selected files from the frozen `legacy/impact-1.2` Tectum Impact training import and LEGACY-MAP.json for historical regression tests only; they are not relicensed by this repository's Apache-2.0 license and carry their own original notices/terms (review before external publication). The Handover Portable and Server archives exclude both.
