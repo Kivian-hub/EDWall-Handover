@@ -38,7 +38,8 @@ def render_prototype(snapshots):
                     for name in ("tokens.css", "prototype.css", "audit.css", "case.css"))
     script = "\n".join((ASSETS / name).read_text(encoding="utf-8")
                        for name in ("audit_boot.js", "translations.js", "audit_translations.js", "case_translations.js",
-                                    "readiness.js", "prototype.js", "case_book.js", "case_exchange.js",
+                                    "readiness.js", "prototype.js", "document-register.js", "pdf-reader.js",
+                                    "pdf-review.js", "register_bridge.js", "case_book.js", "case_exchange.js",
                                     "audit_packet.js", "review_thread.js", "audit_comment.js",
                                     "audit_hub.js", "audit_review.js", "case_ui.js", "audit_transport.js"))
     return template.replace("<!--STYLES-->", css).replace("<!--SCRIPT-->", script).replace(

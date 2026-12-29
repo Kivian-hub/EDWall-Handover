@@ -3,7 +3,7 @@ const PortableCase = (() => {
   const $ = name => byId("case-"+name);
   const on = (name,fn) => $(name).addEventListener("click",fn);
   const pageSize=40;
-  const labels = {pending:"casePending", approved:"caseApproved", returned:"caseReturned", finding:"caseFinding", require:"caseRuleAdded", remove:"caseRuleRemoved",
+  const labels = {links:"caseLinkChange",pending:"casePending", approved:"caseApproved", returned:"caseReturned", finding:"caseFinding", require:"caseRuleAdded", remove:"caseRuleRemoved",
     resolve:"caseResolved", approve:"caseApproved", return:"caseReturned", attach:"caseAttach", note:"caseNote",
     issue:"caseIssueNo", sent:"caseSentState", seen:"caseViewedState", received:"caseReceiptState", withdraw:"caseWithdrawn",
     document:"caseDocument", conclude:"caseResolution", accepted:"accepted", rejected:"caseDecisionNo",
@@ -20,6 +20,73 @@ const PortableCase = (() => {
   const cell = value => el("td",null,value);
   let book, selected, start=0, dirty=false, locked=false, request, currentRecord;
   const selection=new Set(), drafts=new Map();
+  // Standalone work never mutates the demonstration register or an open case.
+  let standaloneState=null;
+  const api=globalThis.EDWallPDF;
+  const panelSettings={module:"Handover",language:()=>byId("language").value};
+  let standaloneProject="";
+  function checkProject(project) {
+    const selectedProject=standaloneProject || standaloneState?.project || standalonePDF.current()?.project;
+    if(selectedProject && project!==selectedProject) throw new Error("project");
+  }
+  const scanFile=panel=>async(file,revision,project)=>{
+    if(panel===standalonePDF) {
+      checkProject(project);
+      standaloneProject=project;
+    }
+    await panel.scan({name:file.name,revision,file});
+  };
+  const standalonePDF=api.mount({...panelSettings,host:byId("standalone-pdf"),project:()=>standaloneState?.project || standaloneProject,
+    onLinks:snapshot=>{
+      standaloneState=standaloneState ? EDWallLinks.merge(standaloneState,snapshot) : snapshot;
+      standalone.refresh();
+    }});
+  const standalone=RegisterBridge.mount({host:byId("standalone-links"),onFile:scanFile(standalonePDF),
+    get:()=>standaloneState,set:state=>{checkProject(state.project);standaloneState=state;}});
+  const casePDF=api.mount({...panelSettings,host:$("pdf"),project:()=>book?.links.project || "",
+    async onLinks(snapshot) {
+      if(!book) throw new Error("changed");
+      const permitted=EDWallLinks.select(snapshot,book.rows.keys());
+      if(!permitted.events.length) throw new Error("project");
+      await storeLinks(permitted);
+      links.refresh();
+      if(permitted.events.length!==snapshot.events.length) notify("notice","caseLinkFiltered");
+    }
+  });
+  const links=RegisterBridge.mount({host:$("links"),get:()=>book?.links ?? null,
+    onFile:scanFile(casePDF),set:storeLinks});
+  async function storeLinks(snapshot) {
+      if (locked || !book || $("pane").hidden) throw new Error("changed");
+      const prior=book.links,next=EDWallLinks.merge(prior,snapshot);
+      const added=next.events.slice(prior.events.length);
+      if(!added.length) return;
+      if(!added.every(item=>book.rows.has(item.tag))) {
+        notify("notice","caseLinkScope",true);
+        throw new Error("project");
+      }
+      const operator=$("author").value.trim() ||
+        (added.at(-1).module==="Handover" ? added.at(-1).author : "");
+      if(!operator || operator.length>120) {
+        notify("notice","caseAuthorNeeded",true);
+        throw new Error("author");
+      }
+      await CaseBook.apply(book,{action:"links",added,by:operator,at:new Date().toISOString(),reason:text("caseLinkChange")});
+      dirty=true;
+      refresh();
+  }
+  async function scanEvidence(doc) {
+    if(!/\.pdf$/i.test(doc.name)) return;
+    const link=book.links.events.findLast(item=>item.document===doc.name && item.sha256===doc.sha256 &&
+      item.id.startsWith("Handover:attachment:"));
+    try {
+      await casePDF.scan({name:doc.name,revision:link?.revision || "",sha256:doc.sha256,bytes:CaseBook.decode(doc.body)});
+    } catch {
+      notify("pdf-notice","casePDFError",true);
+    }
+  }
+  const replyLinks=RegisterBridge.mount({host:$("reply-links"),readOnly:true,
+    get:()=>request?.payload.documentLinks?.registry ?? null});
+  on("tag-links",()=>links.show(selected));
   const currentIssue = () => book?.issues[Number($("edition").value)-1];
   const currentParty = () => currentIssue()?.recipients.get($("party").value);
   const sample = () => book.source.format!==CaseBook.reviewFormat;
@@ -31,11 +98,18 @@ const PortableCase = (() => {
     if (items.some(([v])=>String(v)===val)) select.value=val;
   }
   function mode(value) {
+    if(value!=="reply" && request) {
+      request=null;
+      $("contact").value=$("comment").value=$("reply-expiry").value="";
+      $("reply-summary").replaceChildren();$("reply-documents").replaceChildren();
+      $("reply-links").hidden=true;replyLinks.refresh();
+    }
     byId("training").dataset.mode=value;
     $("pane").hidden=value!=="work";
     $("reply").hidden=value!=="reply";
     byId("global-nav").dataset.mode=value;
     $("copy").hidden=value!=="sample";
+    byId("standalone-pdf").hidden=byId("standalone-links").hidden=value!=="sample";
     $("resume").hidden=!book || value==="work";
     if (!byId("audit-review").hidden) AuditReview.show(false);
     if (value==="work") $("title").focus();
@@ -95,6 +169,9 @@ const PortableCase = (() => {
     return !book || !pending() || confirm(text("caseReplace"));
   }
   function install(next) {
+    casePDF.clear();
+    notify("pdf-notice","");
+    $("file").value="";
     book=next;
     dirty=false;
     selected=book.rows.keys().next().value;
@@ -104,7 +181,8 @@ const PortableCase = (() => {
       $(id).value="";
     $("criterion").value="property";$("limits").hidden=false;
     start=0;
-    mode("work");refresh();
+    mode("work");refresh();links.refresh();
+    AuditHub.closeCase();
     $("title").focus();
   }
   function header() {
@@ -124,7 +202,8 @@ const PortableCase = (() => {
     return [...book.rows.values()].filter(r=>
       (!$("class").value || $("class").value===r.classId) &&
       (!filter || (filter==="open" ? r.findings.size || r.unresolved || r.gaps.length : r.state===filter)) &&
-      (!q || [r.tag,r.objectId,r.classId,...r.properties.flatMap(f=>[f.property,f.value])]
+      (!q || RegisterBridge.matches(book.links,r.tag,v=>v.toLowerCase().includes(q)) ||
+        [r.tag,r.objectId,r.classId,...r.properties.flatMap(f=>[f.property,f.value])]
         .some(v=>esc(v).toLowerCase().includes(q))));
   };
   function totals() {
@@ -137,6 +216,7 @@ const PortableCase = (() => {
       text("caseOpenFindings")+" "+all.reduce((n,r)=>n+r.findings.size+r.gaps.length+Number(r.unresolved),0),
       text("caseReturned")+" "+all.filter(r=>r.state==="returned").length]);
     $("seal").disabled=!selection.size;
+    $("send-links").disabled=![...selection].some(tag=>RegisterBridge.byTag(book.links).has(tag));
     $("clear").disabled=!selection.size;
   }
   function rows() {
@@ -204,6 +284,8 @@ const PortableCase = (() => {
         "document-"+doc.sha256.slice(0,12)+"."+ext,"application/octet-stream")),
         el("code",null,doc.sha256)));
     }
+    const references=RegisterBridge.byTag(book.links).get(row.tag);
+    if(references?.length) info.append(RegisterBridge.list(references,30));
     $("facts").replaceChildren(info);
     $("reason").value=drafts.get(row.tag)||"";
     $("approve").disabled=row.unresolved || !!row.findings.size || !!row.gaps.length;
@@ -330,6 +412,8 @@ const PortableCase = (() => {
   }
   function requestView(req) {
     const p=req.payload;
+    $("reply-links").hidden=!p.documentLinks;
+    replyLinks.refresh();
     $("reply-summary").textContent=join([p.project,p.revision,text("caseIssueNo")+" "+p.edition,p.recipient,p.reason]);
     choices($("answer"),["received",...CaseBook.decisions].map(name=>[name,text(outcomes[name])]));
     const old=[...$("reply-documents").querySelectorAll("select")].map(v=>v.value);
@@ -351,6 +435,14 @@ const PortableCase = (() => {
     if (!mayReplace()) return;
     const candidate=await CaseBook.open(data,snapshots,readinessMetrics);
     install(candidate);
+    // Replay a restored case once per revision. Never enqueue another tag’s
+    // duplicate attachment as a new edition of the same document.
+    const loaded=new Set();
+    for(const event of candidate.events) if(event.action==="attach"){
+      const id=JSON.stringify([event.doc.name,event.doc.sha256]);
+      if(!loaded.has(id)) await scanEvidence(event.doc);
+      loaded.add(id);
+    }
   }
   async function read(file) {
     if (!file || file.size>CaseBook.archiveLimit) warn("caseSize");
@@ -386,6 +478,7 @@ const PortableCase = (() => {
     event.doc=await CaseBook.attachment(file);
     await CaseBook.apply(book,event);
     dirty=true;drafts.delete(selected);refresh();
+    await scanEvidence(event.doc);
     return "caseFileSaved";
   });
   fileAction("load-response","response-file","delivery-notice",async file=>{
@@ -437,10 +530,19 @@ const PortableCase = (() => {
   on("pick",()=>{for(const row of matches())if(CaseBook.eligible(row)) selection.add(row.tag);rows();});
   on("clear",()=>{selection.clear();rows();});
   for(const name of ["note","finding","approve","returned"])on(name,()=>record(name==="returned" ? "return" : name));
+  on("send-links",()=>task("issue-notice",async()=>{
+    const tags=[...selection];
+    if(!tags.length || tags.some(tag=>!CaseBook.eligible(book.rows.get(tag)))) warn("caseLinksNone");
+    const state=EDWallLinks.select(book.links,tags);
+    if(!state.events.length) warn("caseLinksNone");
+    const documentLinks=await EDWallLinks.seal(state);
+    const body={scope:state.project,asOf:new Date().toISOString(),tags,documentLinks};
+    AuditHub.fromCase({...body,schema:"edwall.handover.catalog.v3",source:"Handover",sha256:await CaseBook.hash(body)});
+  }));
   on("seal",()=>task("issue-notice",async()=>{
     const names=$("names").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     if (!names.length || !selection.size)warn("caseChoose");
-    await CaseBook.apply(book,{action:"issue",...identity(),reason:reason("basis"),tags:[...selection],names});
+    await CaseBook.apply(book,{action:"issue",...identity(),reason:reason("basis"),tags:[...selection],names,includeLinks:true});
     dirty=true;$("basis").value=$("names").value=$("response").value="";
     status();delivery();$("edition").value=String(book.issues.length);delivery();
     return "caseSealed";
@@ -461,6 +563,9 @@ const PortableCase = (() => {
     download(pack,"Handover-"+issue.id+"-"+($("party").selectedIndex+1)+".zip");return "caseDownloaded";
   }));
   byId("language").addEventListener("change",()=>{
+    links.refresh();replyLinks.refresh();standalone.refresh();
+    casePDF.refresh();standalonePDF.refresh();
+    if($("pdf-notice").textContent)notify("pdf-notice","casePDFError",true);
     if(book)refresh();
     if(request)requestView(request);
     for(const name of ["notice","rule-notice","issue-notice","delivery-notice","reply-notice","alert"]) notify(name,"");

@@ -4,6 +4,8 @@ First-party source in this repository: Apache-2.0 (LICENSE, NOTICE). The source 
 
 Local review uses the Python standard library. Registered transfer, inspection and delivery require a separately authorized copy of edwall-contracts 0.1.4.
 
+Browser runtime: PDF.js 6.5.438, Mozilla Foundation, Apache-2.0. See NOTICE and the embedded license in pdf-reader.js.
+
 Development/test runners observed locally (not runtime dependencies):
 
 - pytest 9.1.1 — MIT — basis: metadata License-Expression

@@ -6,6 +6,8 @@ const AuditReview = (() => {
   let active, rows = [], page = 0, selected = null, notice = "", problem = false;
   const view = byId("audit-review");
   const data = () => active.packet.payload;
+  const links=RegisterBridge.mount({host:byId("audit-links"),readOnly:true,
+    get:()=>active?.packet.payload.documentLinks?.registry ?? null});
   function message(key, invalid = false) {
     notice = key;
     problem = invalid;
@@ -19,6 +21,7 @@ const AuditReview = (() => {
     byId("audit-bundle").hidden = byId("audit-save").hidden = byId("audit-receipt").hidden = !open || !active;
     const local = byId("training").dataset.mode === "work";
     byId("case-copy").hidden = open || byId("training").dataset.mode !== "sample";
+    byId("standalone-pdf").hidden = byId("standalone-links").hidden = byId("case-copy").hidden;
     byId("audit-toggle").textContent = text(open ? (local ? "caseResume" : "auditDemo") : "auditReturn");
     byId("audit-toggle").hidden = !open && !active;
     byId("audit-content").hidden = !active;
@@ -103,6 +106,8 @@ const AuditReview = (() => {
         chunks(body, row.recipients, r => el("tr", null, cell(partsOfKey(r.assignment, true)),
           cell(recipient(r.recipient)), cell(r.amount))));
     } else target.append(el("p", null, text("auditNoRecipients")));
+    const records=RegisterBridge.byTag(data().documentLinks?.registry).get(row.tag ?? row.id);
+    if(records?.length) target.append(RegisterBridge.list(records,20));
     const list = el("ol", {class:"records"});
     target.append(el("h3", null, text("auditEvidence")), list, chunks(list, row.locators,
       location => el("li", null, codeNode(location))));
@@ -174,7 +179,8 @@ const AuditReview = (() => {
     const mode = byId("audit-filter").value;
     const hit = value => value.toLowerCase().includes(query);
     rows = data().rows.filter(row => (!mode || row.distribution === mode) &&
-      (!query || hit(row.id) || AuditHub.matches(row, hit) || hit(row.unit) || hit(row.source) || hit(row.joined)
+      (!query || hit(row.id) || (row.tag && hit(row.tag)) ||
+        RegisterBridge.matches(data().documentLinks?.registry,row.tag ?? row.id,hit) || AuditHub.matches(row, hit) || hit(row.unit) || hit(row.source) || hit(row.joined)
         || row.recipients.some(r => hit(r.recipient) || hit(r.assignment) || hit(r.amount)) || row.locators.some(hit)));
     page = 0;
     draw();
@@ -200,6 +206,8 @@ const AuditReview = (() => {
       page = 0;
     }
     active = item;
+    byId("audit-links").hidden=!data().documentLinks;
+    links.refresh();
     AuditHub.bind(item.packet, navigation);
     show(true);
     context();
@@ -236,7 +244,7 @@ const AuditReview = (() => {
   byId("audit-save").addEventListener("click", () => save("audit-review", active.packet));
   byId("audit-receipt").addEventListener("click", () => save("handover-receipt", active.receipt));
   byId("language").addEventListener("change", () => {
-    show(!view.hidden);
+    links.refresh();show(!view.hidden);
     message(notice, problem);
     if (active) { context(); draw(); }
   });

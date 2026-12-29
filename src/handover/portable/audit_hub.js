@@ -1,10 +1,11 @@
 // Row references are temporary and require a separate live channel from Audit.
-// No costs, recipients, comments, login data or original files go to Hub.
+// The catalog can include link history and notes. It omits the reconciliation conversation and files.
 const AuditHub = (() => {
   const button = byId("audit-hub-send");
   const status = byId("audit-hub-status");
   let packet, session, label = "", busy = false;
-  let reportSend;
+  let reportSend, caseLabel="";
+  const caseStatus=byId("case-hub-status");
   const browse = byId("hub-reference"), picker = byId("hub-reference-file"), back = byId("hub-return");
   let channel, search, catalog, navigation, pending, selected;
   const reasons = new Set(["denied","project","revision","document","missing","unavailable"]);
@@ -27,6 +28,7 @@ const AuditHub = (() => {
     const requirements = ["revision","publicationSha256","stageId","classId","propertyId","requirementId"];
     return plain(a, [...keys,"standard"]) && keys.every(k => valid(a[k])) &&
       a.source === packet.payload.inputs[0].sha256 && a.cell === row.locators[0] &&
+      (!packet.payload.documentLinks || (a.project===packet.payload.documentLinks.registry.project && a.tag===(row.tag??row.id))) &&
       (a.standard === null || (plain(a.standard, requirements) && requirements.every(k => valid(a.standard[k])) &&
         /^[0-9a-f]{64}$/.test(a.standard.publicationSha256)));
   }
@@ -210,14 +212,18 @@ const AuditHub = (() => {
     browse.disabled = busy || !packet;
     button.disabled = busy || !packet || !!session;
     status.textContent = label ? text(label) : "";
+    caseStatus.textContent = caseLabel ? text(caseLabel) : "";
+    caseStatus.classList.toggle("audit-error",!!caseLabel && !["hubReceived","hubWaiting"].includes(caseLabel));
     status.classList.toggle("audit-error", ["hubWrong","hubInvalid","hubMissing","hubDate","hubLimit","hubUnavailable","hubRejected","hubUnconfirmed","hubRevoked"].includes(label));
   }
   function finish(next) {
+    const forCase=session?.forCase;
     session?.close();
     session = null;
     reportSend?.(next);
     reportSend = null;
-    label = next;
+    if (forCase) caseLabel=next;
+    else label = next;
     paint();
   }
   function bind(current, link) {
@@ -247,6 +253,23 @@ const AuditHub = (() => {
       body.schema = "edwall.handover.catalog.v2";
       body.anchors = navigation.anchors;
     }
+    if (packet.payload.documentLinks) {
+      body.documentLinks = packet.payload.documentLinks;
+      if (rows.some(row=>row.tag !== undefined)) body.linkTags=rows.map(row=>row.tag ?? null);
+    }
+    launch(body,false);
+  }
+  function fromCase(body) {
+    if(session || busy) throw new Error("caseBusy");
+    launch(body,true);
+  }
+  function launch(body,forCase) {
+    if(forCase) {
+      session={forCase,close(){}};
+      if(location.protocol!=="file:" || top!==window) return finish("hubUnavailable");
+    }
+    const {tags}=body;
+    if(tags.some(tag=>tag.length>240)) return finish("hubLimit");
     const bytes = new TextEncoder().encode(JSON.stringify(body)).buffer;
     if (bytes.byteLength > 32 * 1024 * 1024) return finish("hubLimit");
     const suite = /\/Apps\/Handover\/Handover\.html$/i.test(location.pathname);
@@ -260,7 +283,8 @@ const AuditHub = (() => {
     const child = window.open(target.href, "_blank");
     if (!child) return finish("hubUnavailable");
     let port, timer, lookup;
-    const task = session = {revoke(reason) {
+    const task = session = {forCase,revoke(reason) {
+      if(forCase) return;
       lookup?.port1.postMessage({type:"edwall.handover.revoke.v1",catalog:task.digest,reason});
     }, close() {
       window.removeEventListener("message", ready);
@@ -289,21 +313,22 @@ const AuditHub = (() => {
               data.sha256 !== sha256 || Object.keys(data).length !== 5) return finish("hubUnconfirmed");
           if (data.status === "rejected" && data.count === 0) return finish("hubRejected");
           const received = data.status === "received" && data.count === count;
-          if (received) {
+          if (received && !forCase) {
             if (navigation && channel) channel.postMessage({type:"edwall.handover.revoke.v1",catalog,reason:"project"});
             enableLookup(lookup.port1, child, sha256);
             lookup = null;
           }
           finish(received ? "hubReceived" : "hubUnconfirmed");
         };
-        lookup = new MessageChannel();
+        if (!forCase) lookup = new MessageChannel();
         port.postMessage({type:"edwall.portable.send.v1", nonce, sender:"Handover", receiver:"Hub",
-          sha256, bytes, standard:null, count}, [bytes,lookup.port2]);
+          sha256, bytes, standard:null, count}, forCase ? [bytes] : [bytes,lookup.port2]);
       } catch { if (task === session) finish("hubUnconfirmed"); }
     }
     window.addEventListener("message", ready);
     timer = setTimeout(() => finish("hubUnavailable"), 15000);
-    label = "hubWaiting";
+    if(forCase) caseLabel="hubWaiting";
+    else label = "hubWaiting";
     paint();
   }
   button.addEventListener("click", () => {
@@ -313,5 +338,9 @@ const AuditHub = (() => {
   });
   byId("language").addEventListener("change", paint);
   window.addEventListener("pagehide", () => { clearSource("unavailable"); detach(); finish(""); });
-  return {bind, lock, address, fields, matches};
+  function closeCase() {
+    if(session?.forCase) finish("");
+    caseLabel="";paint();
+  }
+  return {bind, lock, address, fields, matches,fromCase,closeCase};
 })();

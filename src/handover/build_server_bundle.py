@@ -20,6 +20,8 @@ SOURCES = (
     "decisions.py", "intake.py", "readiness.py", "register.py", "portable/tokens.css",
     "server_transfer.py", "server_receive.py", "server_delivery.py", "exchange_out.py", "staging.py",
     "activation.py", "collaboration.py", "delivery_checks.py", "delivery_history.py", "delivery_view.py", "examples.py",
+    "document_register.py", "portable/document-register.js", "portable/pdf-reader.js", "portable/pdf-review.js",
+    "portable/server_register.js",
     "auth.py", "support_journal.py", "dispatch.py", "build_pair.py", "ui_theme.py",
 )
 USAGE = """# EDWall Handover · Local review exercise
@@ -46,6 +48,12 @@ create a training account and enter a new password at the prompt.
 
 Open the sign-in address shown at startup. Recording a review does not mean that
 the customer accepted the handover set. This exercise is for sample data only.
+
+In the collaboration area, open Document links to review the tags of this revision.
+Import a register from the same project or link a file. Changes are saved on the
+local server. If another reviewer saves first, reopen the page and check their work.
+Open PDF tag check to load your Standard workbook or CSV ZIP and save a draft for Audit.
+PDF text is checked locally. Inspect image-only pages manually.
 
 After an interruption, sign in with the same account and check the attachment
 list or import history. Files with the same name under one decision are numbered.
@@ -76,6 +84,12 @@ The reference identifies a failed attempt. Check decisions in the delivery log.
 Перед резервным копированием данных остановите оба сервера.
 Другие программы на компьютере могут обращаться к этому локальному сервису.
 Проверка инженером и решение заказчика о приёмке записываются отдельно.
+
+В разделе совместной работы откройте «Связи с документами» для тегов этой редакции.
+Загрузите реестр того же проекта или свяжите файл с тегом. Изменения сохраняются на сервере.
+Если другой участник внесёт изменения первым, откройте страницу заново и проверьте их.
+В разделе «Теги в PDF» загрузите книгу Standard или ZIP с таблицами CSV и сохраните
+черновик для Audit. Поиск локальный. Страницы без текста проверьте вручную.
 
 После обрыва войдите под прежней учётной записью и проверьте вложения или
 историю импорта. Файлы с одинаковым именем у одного решения пронумерованы.
@@ -173,6 +187,8 @@ def build(output, *, local_runtime=None, external_contracts=False):
             {"name": "validate-rehearsal-inputs", "command": "validate-inputs",
              "path": "CLI", "inputFormat": "handover-rehearsal/1"},
             {"name": "collaboration-workspace", "method": "GET", "path": "/collab"},
+            {"name": "documents", "method": "GET", "path": "/collab/documents"},
+            {"name": "document-links", "method": "GET/POST", "path": "/collab/documents/state"},
             {"name": "attachments", "method": "GET/POST", "path": "/collab/attachments"},
             {"name": "background-jobs", "method": "GET/POST", "path": "/collab/jobs"},
             {"name": "withdraw", "method": "POST", "path": "/collab/withdraw", "capability": "withdraw"},

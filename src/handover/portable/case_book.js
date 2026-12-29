@@ -32,7 +32,8 @@ const CaseBook = (() => {
     requireThat(Array.isArray(values) && values.length > 0 && values.length <= max);
   }
   function fromReview(data) {
-    exact(data, ["format","project","revision","standard","stage","issuedAt","decision","reason","reviewer","values"]);
+    exact(data, ["format","project","revision","standard","stage","issuedAt","decision","reason","reviewer","values",
+      ...(Object.hasOwn(data,"documentLinks") ? ["documentLinks"] : [])]);
     requireThat(data.format === reviewFormat && data.decision === "reviewed");
     for (const name of ["project","revision","standard","stage","reviewer"]) string(data[name]);
     string(data.reason,4096);
@@ -108,7 +109,12 @@ const CaseBook = (() => {
       row.gaps = [];
       row.state = "pending";
     }
-    return {rows,source,rules:new Map(),identity:await hash(source),events:[],issues:[],volume:0,sourceBytes:bytes(source).length};
+    const project=source.format===reviewFormat ? source.project :
+      trainingLabels.get(source.project)?.[0] || source.project;
+    const links=Object.hasOwn(source,"documentLinks") ?
+      await RegisterBridge.open(source.documentLinks,rows,project) : EDWallLinks.empty(project);
+    return {rows,source,links,rules:new Map(),identity:await hash(source),events:[],issues:[],volume:0,
+      sourceBytes:bytes(source).length};
   }
   const eligible = row => row.state === "approved" && !row.unresolved && !row.findings.size && !row.gaps.length;
   function number(value) {
@@ -213,25 +219,41 @@ const CaseBook = (() => {
       });
       recipients.set(name, {state:"pending",documents});
     }
-    return {id,tags,docs,recipients,event,withdrawn:false,history:[event]};
+    // Pin links to this edition, not the live case. Old issues without the flag
+    // retain their original request digest, including replies already in transit.
+    const links=event.includeLinks ? EDWallLinks.select(book.links,event.tags) : null;
+    if (links) requireThat(bytes(links).length<=fileLimit,"caseSize");
+    return {id,tags,docs,links,recipients,event,withdrawn:false,history:[event]};
   }
   const fields = {
     require:["tag","kind","property","unit","lower","upper","allowed"], remove:["rule"],
     note:["tag"], finding:["tag"], resolve:["tag","finding"], approve:["tag"], return:["tag"],
-    attach:["tag","doc"], issue:["tags","names"], withdraw:["issue"], sent:["issue","recipient"],
+    links:["added"], attach:["tag","doc"], issue:["tags","names"], withdraw:["issue"], sent:["issue","recipient"],
     seen:["issue","recipient"], received:["issue","recipient"],
     document:["issue","recipient","index","status"], conclude:["issue","recipient","status","expires"]
   };
   async function apply(book,event) {
     requireThat(book.events.length < 100000 && event && typeof event.action==="string" && Object.hasOwn(fields,event.action));
     const action = event.action;
-    exact(event,["action","by","at","reason",...fields[action]]);
+    const versioned=action==="issue" && event.includeLinks===true;
+    exact(event,["action","by","at","reason",...fields[action],...(versioned ? ["includeLinks"] : [])]);
     timestamp(event.at);
     string(event.by,120);
     string(event.reason,4096,["attach","sent","seen","received","document"].includes(action));
     const size=bytes(event).length;
     requireThat(book.sourceBytes + size < archiveLimit - 110000, "caseSize");
-    if (action==="require" || action==="remove") changeRule(book,event);
+    if (action==="links") {
+      items(event.added,150000);
+      const affected=new Set(event.added.map(link=>link.tag));
+      requireThat([...affected].every(tag=>book.rows.has(tag)),"caseLinkScope");
+      const next=EDWallLinks.validate({...book.links,events:book.links.events.concat(event.added)});
+      book.links=next;
+      for(const tag of affected) {
+        const row=book.rows.get(tag);
+        if(row.state==="approved") row.state="pending";
+        row.history.push(book.events.length+1);
+      }
+    } else if (action==="require" || action==="remove") changeRule(book,event);
     else if (action === "issue") {
       book.issues.push(addIssue(book,event));
     } else if (Object.hasOwn(event,"tag")) {
@@ -252,6 +274,17 @@ const CaseBook = (() => {
         requireThat(raw.length > 0 && raw.length <= fileLimit && book.volume+raw.length <= 16*1024*1024,"caseSize");
         requireThat(await hash(raw) === doc.sha256,"caseDamaged");
         requireThat(row.documents.get(doc.name)?.sha256 !== doc.sha256,"caseDuplicate");
+        // Same name and bytes share a revision across tags. Do not copy a
+        // passport comment into a customer-facing link or conflate a mention
+        // from another application with the explicit evidence attachment.
+        const versions=new Set(book.links.events.filter(item=>item.document===doc.name &&
+          item.id.startsWith("Handover:attachment:") && item.sha256).map(item=>item.sha256));
+        versions.add(doc.sha256);
+        book.links=EDWallLinks.add(book.links,{
+          id:"Handover:attachment:"+book.identity+":"+book.events.length+":"+doc.sha256,
+          tag:row.tag, document:doc.name, revision:String([...versions].indexOf(doc.sha256)+1),
+          sha256:doc.sha256, origin:"manual", module:"Handover", author:event.by, at:event.at
+        });
         row.documents.set(doc.name,doc);
         inspect(book,row);
         book.volume += raw.length;

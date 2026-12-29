@@ -221,6 +221,7 @@ class CollabApplication:
     """A minimal training read/write workspace around the existing decision store."""
 
     def __init__(self, decisions, workspace, clock):
+        self.documents = None
         self.decisions = decisions
         self.workspace = workspace
         self.clock = clock
@@ -309,6 +310,8 @@ class CollabApplication:
             q = qs.get("q", [""])[0].strip()
             lang, theme = parse_preferences(environ)
             return self.page(start_response, user, q, lang, theme, signed=bool(environ.get("handover.login")))
+        if self.documents and path in ("/collab/documents", "/collab/documents/state"):
+            return self.documents.serve(environ, start_response, user, self.can_write(user))
         if path == "/collab/summary" and method == "GET":
             return _response(start_response, HTTPStatus.OK, self.totals())
         if path == "/collab/export" and method == "GET":
@@ -533,6 +536,8 @@ class CollabApplication:
                         + ' <input name="reason" required></label><button type="submit">' + escape(T["withdraw"]) + '</button></form>')
             links.append(row + '</li>')
         ru = lang == "ru"
+        documents = ('<p><a href="/collab/documents?lang=' + lang + tparam + '">' +
+                     ("Связи с документами" if ru else "Document links") + '</a></p>') if self.documents else ""
         by_name = Counter((a["decisionId"], a["name"]) for a in matches)
         by_content = Counter((a["decisionId"], a["name"], a["checksum"]) for a in matches)
         sequence = Counter()
@@ -627,7 +632,7 @@ class CollabApplication:
                 '<main id="main-content" class="collab-main"><div class="prefs"><nav aria-label="' + escape(T["themeLanguage"]) + '">' + T["language"] + ': ' + switch + '</nav><nav aria-label="' + escape(T["theme"]) + '">' + theme_nav + '</nav></div>'
                 '<h1>' + escape(T["title"]) + '</h1>' + notice + '<p class="muted">' + escape(T["intro"]) + '</p>'
                 '<p>' + escape(T["principal"]) + ': <strong>' + escape(user) + '</strong> · '
-                + escape(case_label(self.decisions.case, lang)) + '</p>'
+                + escape(case_label(self.decisions.case, lang)) + '</p>' + documents +
                 '<dl><div><dt>' + escape(T["decisions"]) + '</dt><dd>' + str(totals["decisions"]) + '</dd></div>'
                 '<div><dt>' + escape(T["statuses"]) + '</dt><dd>' + escape(statuses_text) + '</dd></div>'
                 '<div><dt>' + escape(T["attachments"]) + '</dt><dd>' + str(totals["attachments"]) + '</dd></div>'

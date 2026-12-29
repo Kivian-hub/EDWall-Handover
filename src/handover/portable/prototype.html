@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; base-uri 'none'; form-action 'none'">
 <title>EDWall Handover</title>
 <style><!--STYLES--></style>
 <style id="print-heading"></style>
@@ -41,6 +41,7 @@
     <input id="case-input" type="file" hidden accept=".json,application/json">
     <button id="case-copy" type="button" data-text="caseCopy"></button>
     <button id="case-resume" type="button" data-text="caseResume" hidden></button>
+    <span id="standalone-links"></span><span id="standalone-pdf"></span>
     <button id="audit-open" type="button" data-text="auditOpen"></button>
     <input id="audit-file" type="file" hidden accept=".json,application/json">
     <button id="audit-save" type="button" data-text="auditSave" hidden></button>
@@ -78,6 +79,7 @@
         <p class="muted" data-text="hubHint"></p>
         <p id="hub-source-hint" data-text="hubSourceHint" hidden></p>
         <div class="audit-controls">
+          <span id="audit-links" hidden></span>
           <button type="button" id="audit-hub-send" data-text="hubSend" disabled></button>
           <button type="button" id="hub-reference" data-text="hubReference" disabled></button>
           <input type="file" id="hub-reference-file" accept=".json" hidden>

@@ -135,6 +135,8 @@ def main():
                 "graph": graph,
                 "transitiveLimits": "Closure covers pytest and its declared installed test dependencies on this local Windows/Python 3.14 environment. Optional extras and non-installed platforms are not exhaustive. No upstream wheel/index integrity was checked."},
             "components": components,
+            "browserRuntime": [{"name":"PDF.js", "version":"6.5.438","supplier":"Mozilla Foundation",
+                                "license":"Apache-2.0","file":"src/handover/portable/pdf-reader.js"}],
             "sourceFilesHash": {"algorithm": "sha256", "canonicalization": "LF for text files (CRLF and lone CR normalized to LF); raw bytes for binary assets (.png, .gif, .jpg, .webp, .zip, .ico, etc.)", "note": "Stable across Git LF checkouts, CRLF working trees and platforms; equals Git blob bytes for tracked LF-normalized text files and exact raw bytes for binaries."},
             "sourceFiles": [source_record(p) for p in files],
             "knownGaps": ["No upstream index/wheel/signature hash verified (offline).", "The optional edwall-contracts package requires a separate license inventory.", "No vulnerability database consulted.", "Colorama normalized from its local BSD 3-clause LICENSE text because metadata exposes only a generic BSD classifier."],
@@ -144,6 +146,7 @@ def main():
     lines = ["# License summary — Handover", "",
              "First-party source in this repository: Apache-2.0 (LICENSE, NOTICE). The source tree includes selected, unmodified Tectum Impact examples (legacy/impact-1.2) for regression tests; it is not relicensed here — review original terms before external publication.", "",
              "Local review uses the Python standard library. Registered transfer, inspection and delivery require a separately authorized copy of edwall-contracts 0.1.4.", "",
+             "Browser runtime: PDF.js 6.5.438, Mozilla Foundation, Apache-2.0. See NOTICE and the embedded license in pdf-reader.js.", "",
              "Development/test runners observed locally (not runtime dependencies):", ""]
     for c in components:
         lines.append(f"- {c['name']} {c['version']} — {c['license']} — basis: {c['licenseBasis']}")

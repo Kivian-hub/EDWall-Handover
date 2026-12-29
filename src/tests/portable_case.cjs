@@ -80,6 +80,16 @@ async function run(b,lang){
         assert((await p.innerText(id("tag"))).includes(fact.tag));
         for (const key of ["property","value","unit","source","sheet","cell"]) assert(facts.includes(fact[key]),key);
       }
+      if(original.documentLinks){
+        const name=original.documentLinks.registry.events[0].document;
+        assert(facts.includes(name));
+        await click("tag-links");
+        const reg=p.locator("dialog[open]");
+        await reg.locator("article").filter({hasText:name}).first().waitFor();
+        await reg.getByRole("button",{name:lang==="ru"?"Закрыть":"Close",exact:true}).click();
+        await fill("search",name);
+        assert.match(await p.innerText(id("count")),/1 \/ 1/);
+      }
       await capture("audit");
       console.log(lang,"Audit review",original.project,original.revision,original.values.length,"facts matched.");
     }
@@ -121,6 +131,14 @@ async function run(b,lang){
     assert.doesNotMatch(html,/M-106|Owner B|Internal note|<script/i);
     assert(!html.includes(owner));assert.match(html,/M-102/);assert.equal(a["evidence/0002.txt"].toString(),"Evidence C03");
     const request=JSON.parse(a["review.json"]);
+    const sealed=JSON.parse(a["Document-links.json"]);
+    assert.deepEqual(sealed,request.payload.documentLinks);
+    assert.equal(sealed.registry.events.length,1);
+    const link=sealed.registry.events[0];
+    assert.equal(link.tag,"M-102");assert.equal(link.document,"Proof.txt");
+    assert.equal(link.origin,"manual");assert.equal(link.revision,"1");
+    assert.equal(link.sha256,createHash("sha256").update(a["evidence/0002.txt"]).digest("hex"));
+    assert(!JSON.stringify(sealed).includes("M-106"));
     await click("sent");await wait();
     const peer=await open(b,lang);
     await peer.setInputFiles(id("input"),input(request));
@@ -159,6 +177,21 @@ async function run(b,lang){
     const invalid=structuredClone(saved);invalid.payload.source.values[0].value="1234";
     await upload("input",invalid);await wait();
     assert(await p.locator("#case-alert.audit-error").count());assert.doesNotMatch(await p.innerText(id("facts")),/1234 kW/);
+    await fill("search","Proof.txt");assert.match(await p.innerText(id("count")),/1 \/ 2/);
+    await click("tag-links");
+    const dialog=p.locator("dialog[open]");
+    await dialog.locator("article").filter({hasText:"Proof.txt"}).waitFor();
+    await dialog.getByRole("button",{name:lang==="ru"?"Подтвердить":"Confirm",exact:true}).click();
+    await dialog.locator('form input[type="text"]').fill("Engineer");
+    await dialog.locator('form button[type="submit"]').click();
+    await dialog.locator("article").filter({hasText:/Confirmed|Подтверждено/}).waitFor();
+    await dialog.getByRole("button",{name:lang==="ru"?"Закрыть":"Close",exact:true}).click();
+    await wait();
+    const updated=JSON.parse(await download("save","updated-links-"+lang+".json"));
+    assert.equal(updated.payload.events.at(-1).action,"links");
+    await p.reload();await upload("input",updated);await p.waitForSelector(id("pane"));await wait();
+    assert.match(await p.innerText(id("facts")),/Confirmed|Подтверждено/);
+    assert(await p.isDisabled(id("seal")));
     await fill("search","M-106");assert(await p.isDisabled(id("approve")));assert.match(await p.innerText(id("facts")),/90 kW/);
     await p.keyboard.press("Control+k");assert(await p.locator("#case-search:focus").count());
     await click("return");await p.selectOption("#snapshot","1");await click("copy");await wait();

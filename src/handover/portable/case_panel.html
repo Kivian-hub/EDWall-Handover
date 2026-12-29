@@ -9,8 +9,11 @@
     <button type="button" id="case-save" data-text="caseSave" class="primary"></button>
     <button type="button" id="case-folder" data-text="caseFolder"></button>
     <button type="button" id="case-register-save" data-text="caseRegisterSave"></button>
+    <span id="case-links"></span><span id="case-pdf"></span>
+    <output id="case-pdf-notice" role="status"></output>
     <button type="button" id="case-return" data-text="caseExample"></button>
   </div>
+  <p class="muted" data-text="caseLinkSave"></p>
   <details id="case-metadata">
     <summary data-text="caseSources"></summary>
     <dl class="facts" id="case-origin"></dl>
@@ -47,6 +50,7 @@
         <h2 id="case-tag" tabindex="-1"></h2>
         <button type="button" id="case-print" class="print-command" data-text="print"></button>
       </div>
+      <button id="case-tag-links" type="button" data-text="caseLinks"></button>
       <div id="case-facts"></div>
       <section id="case-review">
         <h3 data-text="caseRecord"></h3>
@@ -98,6 +102,9 @@
       <label><span data-text="caseIssueReason"></span><textarea id="case-basis" rows="2" maxlength="4096"></textarea></label>
     </div>
     <button id="case-seal" class="primary" data-text="caseSeal"></button>
+    <button id="case-send-links" type="button" data-text="caseSendLinks"></button>
+    <output id="case-hub-status" role="status"></output>
+    <p class="muted" data-text="caseLinkHint"></p>
     <p class="muted" data-text="caseSealHint"></p>
     <output id="case-issue-notice" role="status"></output>
   </section>
@@ -141,6 +148,7 @@
   <div class="panel-heading"><h2 id="case-reply-title" data-text="caseReply" tabindex="-1"></h2>
     <button id="case-cancel-reply" data-text="caseClose"></button></div>
   <p id="case-reply-summary"></p>
+  <span id="case-reply-links" hidden></span>
   <p data-text="caseReplyHint" class="audit-warning"></p>
   <div class="case-grid">
     <label><span data-text="caseOperator"></span><input id="case-contact" maxlength="120"></label>

@@ -30,7 +30,7 @@ For registers originating in 3D, check the Standard project and revision in the 
 
 ## Search the register in Hub
 
-Choose **Send register to Hub** for a verified local Suite or a trusted EDWall.html beside Handover.html. This optional action opens a new file tab and sends every source row ID in order, including filtered rows, with the scope, UTC instant and original packet hash. It sends no costs, recipients, discussions or approvals. The identifiers can themselves be sensitive. Only use a trusted recipient. Check the receipt before retrying.
+Choose **Send register to Hub** for a verified local Suite or a trusted EDWall.html beside Handover.html. This optional action opens a new file tab and sends every source row ID in order, including filtered rows, with the scope, UTC instant and original packet hash. If present, the document register travels with it, including the link history, names, notes and excerpts. Check the contents before sharing. The catalog omits the cost and recipient columns and the reconciliation discussion. The identifiers can themselves be sensitive. Only use a trusted recipient. Check the receipt before retrying.
 
 The catalog contains up to 100,000 unique IDs of up to 240 characters each and is limited to 32 MiB. The scope is preserved as provided. An arbitrary scope is never interpreted as an authenticated project. Hub provides a search index. Continue the actual review and discussion in the original windows.
 
@@ -71,6 +71,18 @@ Build with `python -B scripts/build_portable_zip.py .local/review.zip`. Extract 
 
 До закрытия окна или смены пакета нажмите **Сохранить пакет**. Сохраните историю и квитанцию отдельно. Команда **Добавить локально** позволяет вести обсуждение без связи с другим окном. Для слияния JSON выберите **Открыть историю** в том же пакете. Повторный импорт не добавляет дубли. Открытие файла разрывает прежний прямой канал. В текущей вкладке повтор того же пакета распознаётся по области, моменту UTC и SHA-256. Конфликт для этого момента отклоняется. Новая вкладка начинает отдельный сеанс.
 
-Кнопка **Передать реестр в Hub** открывает поиск в проверенном комплекте либо в соседнем EDWall.html. Передаются все коды строк, область, дата и хеш исходного пакета. Стоимости, получатели и комментарии остаются в Handover. До повтора проверьте подтверждение.
+Кнопка **Передать реестр в Hub** открывает поиск в проверенном комплекте либо в соседнем EDWall.html. Передаются все коды строк, область, дата и хеш исходного пакета. Вместе с ними передаётся реестр связей с документами, если он есть. Проверьте историю связей, имена, заметки и фрагменты документов до отправки. Поля стоимости, получатели и обсуждение сверки в каталог не входят. До повтора проверьте подтверждение.
 
 Локальная отметка проверяющего, контрольная сумма и квитанция не удостоверяют личность и не дают официального согласования. Рабочая сверка отделена от учебного примера и выдачи заказчику.
+
+## Document links in a case
+
+The project and tag must match exactly. A new link or decision changes the passport, so review it again. To share fewer tags, select approved passports in a case and send their links to Hub. The catalog includes the selected tags and their link history, without attachments or the rest of the case. A recipient ZIP includes the links as a separate JSON file and in the review, as well as any attached files for those passports. Previously issued sets retain their original contents. A checksum checks content integrity. Verify the sender separately.
+
+The Portable limit is 8 MiB per review, attachment or link register, 16 MiB for all attachments and 48 MiB per case. The server accepts a register request of up to 32 MiB for the current revision. PDF drafts are separate. Download a draft before leaving the tab or switching cases. Adding proposals to the case includes only its tags and does not approve them. Check the text and any pages that could not be read against the original.
+
+## Связи с документами в деле
+
+Проект и тег должны совпадать точно. После добавления связи или решения проверьте паспорт заново. Чтобы передать в Hub часть тегов, выберите согласованные паспорта в деле. В каталог попадут выбранные теги и история их связей. Остальные данные дела и вложения остаются у вас. В ZIP для получателя связи включены в запрос на проверку и в отдельный файл JSON вместе с вложениями выбранных паспортов. Прошлые выдачи остаются неизменными. Контрольная сумма помогает проверить целостность данных. Отправителя проверяйте отдельно.
+
+В Portable допускается до 8 МиБ на заключение, отдельное вложение или реестр связей, до 16 МиБ на все вложения и до 48 МиБ на дело. Сервер принимает запрос на сохранение реестра текущей редакции объёмом до 32 МиБ. Черновик проверки PDF сохраните отдельно перед выходом или сменой дела. В дело можно добавить только предложенные связи с его тегами. Решение по ним принимает проверяющий. Сверьте текст и непрочитанные страницы с оригиналом.

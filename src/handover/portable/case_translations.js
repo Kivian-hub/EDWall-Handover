@@ -1,4 +1,11 @@
 Object.assign(messages.en, {
+  casePDFError:"Attachment saved. Automatic PDF tag check failed. Check the file and retry from PDF tag check.",
+  caseLinkFiltered:"Only tags present in these passports were added. See the PDF report for the other matches.",
+  caseLinks:"Document links",caseLinkChange:"Document links updated",caseLinkScope:"Check the project and tags. All linked tags must belong to this register.",
+  linkPage:"Page",linkMention:"Mention found",linkManual:"Linked manually",linkConfirmed:"Confirmed",linkRejected:"Rejected",
+  linkRemoved:"Removed",linkConflict:"Conflicting reviews",linksMore:"Total links",
+  caseSendLinks:"Send selected links to Hub",caseLinkHint:"The set and Hub transfer include link history for selected tags, including names, notes and excerpts. Only the set contains attached files.",
+  caseLinksNone:"Select approved passports with document links.",caseLinkSave:"Changes to links reopen the affected passports. Download the case to keep the history.",
   caseAllowed:"Allowed values, one per line (optional)",caseChoice:"Value is missing from the allowed list",
   caseCheck:"Check properties and required files",caseCheckHelp:"Select a passport first. Match names exactly. For decimal numbers use a point or a comma. Changing a requirement reopens the affected approvals.",
   caseCriterion:"Apply to",caseByClass:"Property for this equipment class",caseByTag:"Attachment for this tag",
@@ -12,7 +19,7 @@ Object.assign(messages.en, {
   caseTitle:"Handover review", caseOpen:"Open Audit review or case", caseCopy:"Review this snapshot locally",
   caseResume:"Resume local work", caseExample:"Back to example", caseOperator:"Recorded by",
   caseSave:"Download case", caseFolder:"Save a copy in a folder", caseRegisterSave:"Download register (CSV)",
-  caseSources:"Source and review basis", caseSearch:"Find a tag or property", caseFilter:"Review", caseAll:"All records",
+  caseSources:"Source and review basis", caseSearch:"Find a tag, property or document", caseFilter:"Review", caseAll:"All records",
   casePending:"Pending", caseApproved:"Approved locally", caseReturned:"Returned", caseOpenFindings:"Open findings",
   caseInclude:"Include", casePick:"Select filtered approvals", caseClear:"Clear selection",
   caseExpired:"Expired. Review this decision again.",caseRecord:"Review this passport", caseReason:"Comment or reason", caseNote:"Add note", caseFinding:"Raise finding",
@@ -58,6 +65,13 @@ Object.assign(messages.en, {
   caseUnreviewed:"No decision", casePendingFiles:"Documents pending review", caseFileSaved:"Attachment saved. Review this passport again."
 });
 Object.assign(messages.ru, {
+  casePDFError:"Вложение сохранено. Не удалось разобрать PDF. Проверьте файл и повторите загрузку в разделе «Теги в PDF».",
+  caseLinkFiltered:"Добавлены только теги из паспортов. Остальные совпадения остались в отчёте по PDF.",
+  caseLinks:"Связи с документами",caseLinkChange:"Связи с документами обновлены",caseLinkScope:"Проверьте проект и теги. Все теги в связях должны быть в этом реестре.",
+  linkPage:"Страница",linkMention:"Найдено упоминание",linkManual:"Связано вручную",linkConfirmed:"Подтверждено",linkRejected:"Отклонено",
+  linkRemoved:"Удалено",linkConflict:"Решения расходятся",linksMore:"Всего связей",
+  caseSendLinks:"Передать выбранные связи в Hub",caseLinkHint:"В комплект и в Hub попадёт история связей выбранных тегов, включая имена, комментарии и фрагменты. Сами вложения входят только в комплект.",
+  caseLinksNone:"Выберите согласованные паспорта со связями с документами.",caseLinkSave:"Изменение связей требует повторной проверки затронутых паспортов. Скачайте дело, чтобы сохранить историю.",
   caseAllowed:"Допустимые значения по одному в строке (необязательно)",caseChoice:"Значения нет в списке допустимых",
   caseCheck:"Проверить характеристики и наличие документов",caseCheckHelp:"Сначала выберите паспорт. Названия должны совпадать полностью. Для дробных чисел подойдёт точка или запятая. После изменения требования затронутые паспорта нужно согласовать заново.",
   caseCriterion:"К чему относится требование",caseByClass:"Характеристика для всего класса",caseByTag:"Вложение к выбранному паспорту",
@@ -71,7 +85,7 @@ Object.assign(messages.ru, {
   caseTitle:"Проверка перед выдачей", caseOpen:"Открыть заключение Audit или дело", caseCopy:"Проверить копию среза",
   caseResume:"Вернуться к делу", caseExample:"К учебному примеру", caseOperator:"Кто вносит запись",
   caseSave:"Скачать дело", caseFolder:"Сохранить копию в папку", caseRegisterSave:"Скачать реестр (CSV)",
-  caseSources:"Источник и основание проверки", caseSearch:"Тег или характеристика", caseFilter:"Проверка", caseAll:"Все записи",
+  caseSources:"Источник и основание проверки", caseSearch:"Тег, характеристика или документ", caseFilter:"Проверка", caseAll:"Все записи",
   casePending:"На проверке", caseApproved:"Согласовано локально", caseReturned:"На доработке", caseOpenFindings:"Открытые замечания",
   caseInclude:"Включить", casePick:"Выбрать согласованные по фильтру", caseClear:"Снять выбор",
   caseExpired:"Срок истёк. Пересмотрите решение.",caseRecord:"Проверка паспорта", caseReason:"Комментарий или основание", caseNote:"Добавить запись", caseFinding:"Открыть замечание",

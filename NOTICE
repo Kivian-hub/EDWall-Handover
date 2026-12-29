@@ -1,6 +1,9 @@
 EDWall · Handover
 Copyright 2026 EDWall contributors
 
+The offline PDF reader includes PDF.js 6.5.438, Mozilla Foundation, Apache License 2.0.
+The reader includes its license. Document contents and equipment references stay local.
+
 EDWall Handover contains synthetic demonstration fixtures and source code. No real project or working data is included.
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
