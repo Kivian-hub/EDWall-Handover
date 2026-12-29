@@ -12,6 +12,13 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 START = """Open Handover.html locally in Edge or Chrome.
+Document links lets you check a register from Audit, 3D or Hub without opening a case.
+In a passport, an attachment adds a link to that tag. Check the page, revision and source.
+Load your Standard workbook or CSV ZIP in PDF tag check. Added PDFs are scanned locally.
+Check the proposed tags and classes, then save the draft separately for Audit.
+Choose a folder to repeat checks while this tab is open. Check image-only pages by hand. Save your draft before changing cases.
+Review link history, comments and excerpts before sending the selected links to Hub.
+
 To build passports, select Open Audit review or case and choose the reviewed JSON from Audit.
 You can also select Review this snapshot locally to practise on the example. Enter your name.
 Check properties and required files, resolve findings and approve the selected passports locally.
@@ -38,6 +45,14 @@ A receipt confirms transport only. Exchange files are unsigned. Use trusted file
 The example uses separate records. Server lets you practise approval and delivery without sending files to a real customer.
 
 Откройте Handover.html в Edge или Chrome.
+В разделе «Связи с документами» можно проверить реестр из Audit, 3D или Hub без открытия дела.
+В паспорте вложение связывается с тегом. Проверьте страницу, редакцию и источник.
+В разделе «Теги в PDF» загрузите книгу Standard или ZIP с таблицами CSV.
+При добавлении PDF программа ищет теги локально. Проверьте предложенные теги и классы.
+Для повторных проверок выберите папку и оставьте вкладку открытой.
+До смены дела сохраните черновик отдельно для Audit. Страницы без текста проверьте вручную.
+Перед отправкой выбранных связей в Hub проверьте историю, комментарии и фрагменты документов.
+
 Чтобы создать паспорта, нажмите «Открыть заключение Audit или дело» и выберите JSON с результатами проверки.
 Для тренировки выберите «Проверить копию среза». Укажите имя, проверьте характеристики и документы.
 Закройте замечания и согласуйте паспорта локально. Выберите их и создайте редакцию комплекта.

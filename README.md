@@ -49,6 +49,14 @@ Select **Open Audit review or case** and choose the JSON review exported after c
 
 [Passport built from an Audit review](docs/images/handover-audit-en.png) · [Delivery log after acceptance](docs/images/handover-delivery-en.png) · [File formats and limits](docs/AUDIT-PORTABLE.md)
 
+## Documents for each tag
+
+Open **Document links** to work without a case, or open the links in a passport to keep them in the case. You can import the same register from Audit, 3D or Hub. Check the project and exact tags before merging. Search by file name or tag, then review the page, revision and evidence. An attachment links the file to its tag. A link alone does not include a copy of the file. Changing links requires a fresh passport review.
+
+Open **PDF tag check** and load your Standard workbook or CSV ZIP. Adding a PDF starts a local check for exact and similar tags. Without rules the check waits for a Standard. Review the proposed classes and export the draft for Audit. Check scans without selectable text manually. Use **Choose folder** to check subfolders and schedule repeat checks while this tab is open. Save drafts separately before changing cases.
+
+Send only the approved passports you selected to Hub. Review the link history, names, comments and source excerpts before sharing. The recipient ZIP stores the selected links as they stood at issue. [Scope and limits](docs/AUDIT-PORTABLE.md)
+
 ## Discuss a calculation with Audit
 
 Choose **Open Audit packet** and select the file saved in [Audit](https://github.com/Kivian-hub/EDWall-Audit). To exchange comments directly, use the [complete suite](https://github.com/Kivian-hub/EDWall-Hub/releases/latest/download/EDWall-Portable.zip) and keep both tabs open. Save the packet and discussion before closing them. Reopen the packet first, then its history. [File exchange guide](docs/AUDIT-PORTABLE.md)
@@ -105,6 +113,14 @@ EDWall Handover помогает подготовить данные и доку
 </details>
 
 [Паспорт по заключению Audit](docs/images/handover-audit-ru.png) · [Журнал выдачи после приёмки](docs/images/handover-delivery-ru.png) · [Файлы и ограничения](docs/AUDIT-PORTABLE.md#русский)
+
+### Документы по тегам
+
+Для работы без дела откройте «Связи с документами». В паспорте связи сохраняются в деле. Можно загрузить тот же реестр из Audit, 3D или Hub. Перед объединением сверьте проект и точные обозначения тегов. По имени файла или тегу найдите документ, проверьте страницу, редакцию и основание. Вложение автоматически связывается с тегом. Сама ссылка копии файла не содержит. После изменения связей проверьте паспорт заново.
+
+В разделе «Теги в PDF» загрузите книгу Standard или ZIP с таблицами CSV. При добавлении PDF автоматически начинается локальный поиск точных и похожих тегов. Если правил ещё нет, проверка дождётся загрузки Standard. Проверьте предложенные классы и сохраните черновик для Audit. Сканы без текстового слоя проверьте вручную. Кнопка «Выбрать папку» позволяет проверить вложенные папки и задать повторные проверки, пока открыта вкладка. Перед сменой дела сохраните черновики отдельно.
+
+В Hub можно передать связи выбранных согласованных паспортов. Перед отправкой проверьте историю связей, имена, комментарии и фрагменты источников. В ZIP для получателя сохраняются связи выбранных тегов на момент выдачи. [Состав и ограничения](docs/AUDIT-PORTABLE.md)
 
 ### Передача замечаний в Audit
 

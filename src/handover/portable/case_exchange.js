@@ -94,6 +94,7 @@ const CaseExchange = (() => {
       trainingLabels.get(book.source.project)?.[0] || book.source.project;
     const payload={project,revision:revision(book.source),edition:issue.id,
       source:book.identity,at:issue.event.at,by:issue.event.by,reason:issue.event.reason,recipient,docs};
+    if(issue.links?.events.length) payload.documentLinks=await EDWallLinks.seal(issue.links);
     return {format:requestFormat,payload,sha256:await CaseBook.hash(payload)};
   }
   function html(book,issue,recipient,requestData) {
@@ -122,6 +123,7 @@ const CaseExchange = (() => {
     else page.body.append(el("p",null,text("caseSample")));
     const contents=el("ul"), sections=[];
     let n=0;
+    const references=RegisterBridge.byTag(issue.links);
     const grouped=new Map();
     for (const file of requestData.payload.docs) {
       if (!grouped.has(file.tag)) grouped.set(file.tag,[]);
@@ -141,6 +143,8 @@ const CaseExchange = (() => {
       if (row.properties.length) section.append(el("table",null,el("thead",null,el("tr",null,
         ...["attribute","value","caseRecordRef"].map(label=>el("th",null,text(label))))),tbody));
       for (const entry of grouped.get(tag)) section.append(el("p",null,el("a",{href:entry.file,download:""},entry.name)," · ",entry.sha256));
+      const links=references.get(tag);
+      if(links?.length) section.append(RegisterBridge.list(links));
       sections.push(section);
     }
     page.body.append(el("h2",null,text("caseExported")+" · "+n),contents,...sections);
@@ -153,6 +157,7 @@ const CaseExchange = (() => {
     for (const [index,item] of issue.docs.entries()) {
       if (item.doc) entries.push([fileName(item,index),CaseBook.decode(item.doc.body)]);
     }
+    if(req.payload.documentLinks) entries.push(["Document-links.json",CaseBook.bytes(req.payload.documentLinks)]);
     const hashes=[];
     for (const [name,raw] of entries) hashes.push(await CaseBook.hash(raw)+"  "+name);
     entries.push(["SHA256SUMS.txt",utf8(hashes.join("\n")+"\n")]);
@@ -165,6 +170,8 @@ const CaseExchange = (() => {
       field(p.recipient,120) && field(p.reason,4096) && field(p.by,120) && field(p.at,64) &&
       Array.isArray(p.docs) && p.docs.length>0 && p.docs.length<=20000);
     for (const d of p.docs) check(field(d.tag) && (d.name===null || field(d.name,160)) && field(d.file));
+    if(Object.hasOwn(p,"documentLinks"))
+      await RegisterBridge.open(p.documentLinks,new Set(p.docs.map(item=>item.tag)),p.project);
     return data;
   }
   async function reply(data,by,status,reason,docs,expires=null) {
@@ -202,5 +209,5 @@ const CaseExchange = (() => {
     }
     return candidate;
   }
-  return {requestFormat, replyFormat, revision, modelInfo, csv, register, delivery, validateRequest, reply, merge};
+  return {request,requestFormat, replyFormat, revision, modelInfo, csv, register, delivery, validateRequest, reply, merge};
 })();

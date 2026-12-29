@@ -37,7 +37,9 @@ const AuditPacket = (() => {
   }
   const fields = ["source", "joined", "assigned", "ambiguous", "unassigned"];
   function check(payload) {
-    shape(payload, ["scope", "asOf", "profile", "inputs", "blocked", "issues", "review", "rows", "totals"]);
+    const linked=!!payload && Object.hasOwn(payload,"documentLinks");
+    shape(payload, ["scope", "asOf", "profile", "inputs", "blocked", "issues", "review", "rows", "totals",
+      ...(linked ? ["documentLinks"] : [])]);
     const {scope, asOf, profile, inputs, blocked, issues, review, rows, totals} = payload;
     valid(string(scope, 512) && utc(asOf) && string(profile, 1024) &&
       profile.lastIndexOf("@") > 0 && !profile.endsWith("@"));
@@ -58,7 +60,9 @@ const AuditPacket = (() => {
     const rowShape = ["id", "source", "unit", "matches", "joined", "distribution", "locators", "recipients"];
     const targetShape = ["assignment", "recipient", "amount"];
     for (const row of rows) {
-      shape(row, rowShape);
+      const explicit=linked && row && Object.hasOwn(row,"tag");
+      shape(row, explicit ? [...rowShape,"tag"] : rowShape);
+      if (explicit) valid(string(row.tag,512));
       const {id, source, unit, matches, joined, distribution, locators, recipients} = row;
       valid(string(id) && !ids.has(id) && string(unit, 1024));
       ids.add(id);
@@ -111,7 +115,12 @@ const AuditPacket = (() => {
     const hash = await crypto.subtle.digest("SHA-256", bytes);
     const sha256 = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("");
     valid(sha256 === packet.sha256, "auditDigest");
-    return check(packet.payload);
+    const total=check(packet.payload);
+    if (Object.hasOwn(packet.payload,"documentLinks")) {
+      const tags=new Set(packet.payload.rows.map(row=>row.tag ?? row.id));
+      await RegisterBridge.open(packet.payload.documentLinks,tags);
+    }
+    return total;
   }
   async function read(file) {
     valid(file.size <= limit, "auditSize");

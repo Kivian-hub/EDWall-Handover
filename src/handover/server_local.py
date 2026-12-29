@@ -248,7 +248,9 @@ def run_bound(args, server):
                 "attachments": len(workspace.list_attachments())}
 
     workspace.stats_provider = stats
+    from .document_register import DocumentRegister
     collab = CollabApplication(decisions, workspace, lambda: at)
+    collab.documents = DocumentRegister(workspace, snapshot)
     receiver = None
     receive_routes = {}
     delivery = None

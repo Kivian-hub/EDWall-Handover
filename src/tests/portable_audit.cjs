@@ -310,6 +310,31 @@ async function test() {
         sha256:hash(large),tags:large.rows.map(r => r.id)});
       await target.close();
     }
+    // Equipment tags in an Audit packet can differ from the reconciliation IDs.
+    const linked=fixture(2);
+    linked.rows[1].tag="M-105";
+    const registry={schema:"edwall.document-links.v1",project:"Station",events:[{
+      id:"mention-one",parent:"",tag:"M-105",document:"Drawing.pdf",revision:"04",origin:"mention",module:"3D",
+      sha256:"e".repeat(64),page:3,fragment:"Equipment M-105",locator:"A6",note:"",author:"",at:"",action:"found"
+    }]};
+    linked.documentLinks={registry,sha256:hash(registry)};
+    await app.setInputFiles("#audit-file",save("linked",wrap(linked)));
+    await app.waitForSelector("#audit-links button");
+    await app.fill("#audit-search","Drawing.pdf");
+    assert.equal(await app.textContent("#audit-count"),"1 / 2");
+    assert.match(await app.textContent("#audit-detail"),/Drawing.pdf/);
+    await app.click("#audit-links button");
+    const dialog=app.locator("dialog[open]");
+    await dialog.locator("article").filter({hasText:"Drawing.pdf"}).waitFor();
+    assert.equal(await dialog.getByRole("button",{name:"Reject",exact:true}).count(),0);
+    await dialog.getByRole("button",{name:"Close",exact:true}).click();
+    const [linkedTarget]=await Promise.all([app.waitForEvent("popup"),app.click("#audit-hub-send")]);
+    await app.locator("#audit-hub-status").filter({hasText:"confirmed receipt"}).waitFor();
+    const body=await linkedTarget.evaluate(()=>payload);
+    assert.deepEqual(body,{schema:"edwall.handover.catalog.v1",scope:linked.scope,asOf:linked.asOf,
+      sha256:hash(linked),tags:linked.rows.map(r=>r.id),linkTags:[null,"M-105"],documentLinks:linked.documentLinks});
+    await linkedTarget.close();
+    console.log("Scoped link history, search, read-only view and split row/tag transfer passed.");
     await app.close();
     console.log("Hub verified all IDs in source order, privacy, scope and receipt binding",size);
     const anchor = {project:"Water",site:"North",tag:"M-102",position:"M-102",instance:"SN-001",
