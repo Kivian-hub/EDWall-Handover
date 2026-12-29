@@ -19,7 +19,7 @@ def payload(current, *events, project=None):
 
 
 def link(identity="first", tag="M-007"):
-    return dict(id=identity, parent="", module="3D", tag=tag, document="Насос.pdf", page=4, fragment="Схема",
+    return dict(id=identity, parent="", module="Audit", tag=tag, document="Насос.pdf", page=4, fragment="Схема",
                 locator="Sheet 2", revision="02", sha256="0"*64, author="", note="", at="",
                 origin="mention", action="found")
 
@@ -39,6 +39,7 @@ def test_project_register_keeps_exact_tag_history_and_checks_authority(tmp_path)
         assert empty["registry"]["events"] == []
         first = link()
         source = payload(empty, first)
+        assert submit(payload(empty, dict(first, module="3D")))[0] == 400
         assert _request(port, "POST", PATH, source)[0] == 403
         assert submit(payload(empty, first, project="different"))[0] == 400
         assert submit(payload(empty, first, link(tag="m-007", identity="another")))[0] == 400

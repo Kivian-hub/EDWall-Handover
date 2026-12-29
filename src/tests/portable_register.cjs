@@ -12,7 +12,7 @@ const source={format:"edwall.audit.review.v1",project:"Station",revision:"C03",s
   issuedAt:"2026-12-17T11:00:00.000Z",decision:"reviewed",reason:"Checked",reviewer:"Engineer",
   values:["M-102","M-106"].map((tag,i)=>({tag,classId:"Motor",property:"Power",value:"110",unit:"kW",
     source:"register.xlsx",sheet:"Equipment",cell:"B"+(i+2)}))};
-const base={module:"3D",origin:"mention",page:2,fragment:"Assembly",document:"Layout.pdf",revision:"C2"};
+const base={module:"Audit",origin:"mention",page:2,fragment:"Assembly",document:"Layout.pdf",revision:"C2"};
 const sign={at:source.issuedAt,by:"Reviewer",reason:"Checked"};
 async function run(){
   const found=L.addMany(L.empty("Station"),source.values.map(v=>({...base,tag:v.tag})));

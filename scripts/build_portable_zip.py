@@ -12,7 +12,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 START = """Open Handover.html locally in Edge or Chrome.
-Document links lets you check a register from Audit, 3D or Hub without opening a case.
+Document links lets you check a register from Audit or Hub without opening a case.
 In a passport, an attachment adds a link to that tag. Check the page, revision and source.
 Load your Standard workbook or CSV ZIP in PDF tag check. Added PDFs are scanned locally.
 Check the proposed tags and classes, then save the draft separately for Audit.
@@ -45,7 +45,7 @@ A receipt confirms transport only. Exchange files are unsigned. Use trusted file
 The example uses separate records. Server lets you practise approval and delivery without sending files to a real customer.
 
 Откройте Handover.html в Edge или Chrome.
-В разделе «Связи с документами» можно проверить реестр из Audit, 3D или Hub без открытия дела.
+В разделе «Связи с документами» можно проверить реестр из Audit или Hub без открытия дела.
 В паспорте вложение связывается с тегом. Проверьте страницу, редакцию и источник.
 В разделе «Теги в PDF» загрузите книгу Standard или ZIP с таблицами CSV.
 При добавлении PDF программа ищет теги локально. Проверьте предложенные теги и классы.
