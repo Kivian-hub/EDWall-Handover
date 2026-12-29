@@ -1,6 +1,18 @@
 # Audit to Handover offline review
 
-Use a verified pair of EDWall Audit Portable 0.1.0rc7 and Handover Portable 0.6.4 in a current Edge or Chrome browser. Open the HTML files locally. No web server or background connection is required.
+Open the extracted HTML files in a current Edge or Chrome browser. Both workflows run offline.
+
+## Equipment passports and handover sets
+
+Use **Open Audit review or case** for a reviewed JSON export from Audit, an existing case, or a recipient’s `review.json`. Use the original file from the application. Editing or reformatting the file can prevent it from opening. If one tag has conflicting classes, units or values, resolve them in Audit first. An imported review contains references to source files. Attach the documents you want to include.
+
+The review can contain 10,000 values and up to 8 MiB of compact JSON. An attachment can be up to 8 MiB. Attachments including previous versions can total 16 MiB per case. A requirement applies to one tag for files, or a whole class for properties. Match names exactly. Updating a requirement or attachment reopens affected approvals. An edition can contain up to 9,500 passports and attachments combined, with up to 50 recipients. Split large reviews into separate cases.
+
+**Download case** includes the source review, all recipients, decisions and files. The folder option saves a new copy and verifies the saved bytes in browsers that support folder access. The CSV register and check results are reports. Use the JSON case to resume. Keep an earlier copy before opening a new project.
+
+A recipient’s ZIP includes only the selected passports and their attachments, instructions, `review.json` and checksums. After reviewing the documents, select the outcome for each one and download the reply. A conditional decision needs an expiry date. For a partial decision, accept at least one item and leave at least one unresolved or returned. A reply belongs to the exact edition and recipient. Once you replace or withdraw an edition, earlier replies cannot change the current one. Verify the parties and files separately. Checksums detect changes but cannot confirm identity.
+
+## Discuss a calculation
 
 1. Use the supplied suite layout or place `Handover.html` beside the Audit HTML file. In Audit calculate the reconciliation. Add a local note only after checking a clean result.
 2. Click **Send to Handover**. Allow the new local window to open and keep Audit open. Audit sends the full calculation, including rows outside the current search. The receiving tab returns a receipt for the digest and row count. A receipt confirms transfer only.
@@ -40,6 +52,18 @@ The training example has separate views, passports and readiness data. **Import 
 Build with `python -B scripts/build_portable_zip.py .local/review.zip`. Extract into a fresh directory under `.local`. With Node.js, playwright-core and Edge already installed, run `node src/tests/portable_audit.cjs .local/review/Handover.html .local/browser-proof 100000`. This additional test uses a local synthetic sender and a real browser window with networking disabled. The Python suite runs independently. Use the two released applications for the full pair test.
 
 ## Русский
+
+### Паспорта и комплекты
+
+Команда **Открыть заключение Audit или дело** принимает исходный JSON с проверенными данными из Audit, сохранённое дело либо `review.json` из ZIP получателя. Не меняйте содержимое и форматирование этих файлов. Если у одного тега расходятся класс, единицы измерения или значения характеристики, устраните расхождение в Audit. Заключение содержит ссылки на источники. Сами документы для выдачи приложите к паспортам.
+
+В заключении может быть до 10 000 значений и до 8 МиБ данных. Одно вложение может занимать до 8 МиБ, все вложения с прежними версиями вместе — до 16 МиБ на дело. Требование к файлу относится к одному тегу, требование к характеристике — ко всему классу. Названия должны совпадать полностью. После изменения требования или файла согласуйте затронутые паспорта повторно. В одной редакции может быть до 9 500 паспортов и приложений суммарно и до 50 получателей. Крупные реестры разделите на несколько дел.
+
+**Скачать дело** сохраняет исходное заключение, список получателей, решения и вложения. Если браузер поддерживает запись в папку, можно создать копию с проверкой записанных данных. CSV пригодится для просмотра реестра и результатов проверки. Чтобы продолжить работу, откройте JSON дела. Сохраните копию перед переходом к другому проекту.
+
+Каждый получатель получает ZIP со своими паспортами, вложениями, инструкцией, файлом `review.json` и контрольными суммами. Проверьте каждый документ, выберите решение и скачайте ответ. Для условного принятия укажите срок. Для частичного принятия согласуйте хотя бы один документ и оставьте хотя бы один на проверке или верните его. Ответ относится к конкретному получателю и редакции. После замены и отзыва редакции прежние ответы не меняют текущую выдачу. Контрольные суммы помогают заметить изменения. Авторство проверяйте отдельно.
+
+### Обсуждение расчёта
 
 Откройте проверенный комплект или положите `Handover.html` рядом с HTML Audit. Рассчитайте сверку в Audit и выберите **Передать в Handover**. Оставьте окно Audit открытым. При запрете всплывающих окон сохраните пакет в Audit и выберите **Открыть пакет Audit** в Handover.
 

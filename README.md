@@ -2,17 +2,26 @@
 
 [Русский](#русский) · [Help](SUPPORT.md) · [Releases](https://github.com/Kivian-hub/EDWall-Handover/releases/latest)
 
-Before handing over a motor, you need to know where its power rating came from and whether any objections are still open. Handover puts the equipment record, supporting documents and model links together in a printable passport.
+EDWall Handover helps engineering teams prepare equipment records and supporting documents for the owner and the people who will operate the plant. It brings the agreed characteristics, source references and links to model objects together in an equipment passport.
+
+A handover is tied to a specific revision. You can check what was ready at the time, which findings were still open and what the recipient decided. This matters when a supplier sends a correction after a package has already gone out.
 
 **[Download Handover Portable (ZIP)](https://github.com/Kivian-hub/EDWall-Handover/releases/latest/download/EDWall-Handover-Portable.zip)**
 
 **This is an early alpha version of the product, tested on synthetic data.** Try the included example offline in Edge or Chrome. No installer, Python or other EDWall application required.
 
+## Preparing a delivery
+
+- **Check a record.** Find an equipment tag, open its passport and follow the references to the documents behind its characteristics. Print one passport or a summary of the selected register.
+- **Find gaps before issuing.** Review outstanding findings and exceptions. A temporary exception can expire, so an item accepted earlier may need attention again.
+- **Keep revisions separate.** A snapshot fixes the contents of the register at a point in time. Return to the earlier snapshot to see which evidence supported the decision.
+- **Track the response.** Record delivery and the recipient’s decision separately. A receipt tells you the files arrived. Acceptance, rejection and requests for corrections need their own record.
+
+[Audit](https://github.com/Kivian-hub/EDWall-Audit) is where engineers resolve conflicting source values. [3D](https://github.com/Kivian-hub/EDWall-3D) links those records to the equipment in the model. Handover is where the team decides which records and documents belong in the delivery.
+
 ## Quickstart
 
-1. Extract the ZIP and open `Handover.html`. The register opens on a sample project.
-2. Select `M-007` in **Revision 03**. Its passport shows a **110 kW** motor and a link to load sheet `L-014`. Choose **Print passport** for this record alone.
-3. Change **Snapshot** to **Revision 02**. Open **Issuance readiness** and select **Critical findings**. An exception has expired. The January decision was conditional and the finding still needs review.
+Extract the whole ZIP and open `Handover.html` in Edge or Chrome. The included project opens on the register. Choose a snapshot and select a tag to see its passport. **Issuance readiness** groups the findings that affect the delivery.
 
 ![Motor M-007 and its equipment passport in the February register](docs/images/handover-light.png)
 
@@ -20,7 +29,27 @@ Before handing over a motor, you need to know where its power rating came from a
 
 **Download printable summary** covers all five groups in the selected sample snapshot, even if you filtered the register. Imported Audit rows have their own review register and stay out of this summary.
 
-## Review a packet from Audit
+## From reviewed data to a handover set
+
+Select **Open Audit review or case** and choose the JSON review exported after checking your data in Audit. Handover groups the values by equipment tag. Each passport keeps the source file, sheet and cell alongside the value. To practise without Audit, choose **Review this snapshot locally**.
+
+1. Enter your name. Open **Check properties and required files** to set the required properties for an equipment class or specify a document for one tag. You can check units, ranges and allowed values, then download the results as a CSV.
+2. Attach evidence and record findings in the passport. Open findings and unmet requirements prevent approval. If a source value is wrong, correct it in Audit and start a new case with the revised review.
+3. Select the passports you approved. Under **Prepare a set**, list the recipients, explain why you are issuing this edition and select **Create edition**. Send each recipient their own ZIP.
+4. The recipient reads `index.html` and opens `review.json` in Handover to prepare a reply. Under **Delivery log**, record dispatch, choose the recipient and import the reply. You can withdraw an edition or replace it and review the changed documents again.
+
+**Download case** saves the complete history and attachments for all recipients. Keep this file private and reopen it to continue. Portable stores work in the current tab until you save it. Names and requirements are entered manually. The local record carries no digital signature and does not confer formal approval.
+
+<details>
+<summary>Watch a passport review, delivery and acceptance (19 seconds)</summary>
+
+![From a finding on an imported passport to acceptance of the attached document](docs/images/handover-review-en.gif)
+
+</details>
+
+[Passport built from an Audit review](docs/images/handover-audit-en.png) · [Recipient’s decision](docs/images/handover-delivery-en.png) · [File formats and limits](docs/AUDIT-PORTABLE.md)
+
+## Discuss a calculation with Audit
 
 Choose **Open Audit packet** and select the file saved in [Audit](https://github.com/Kivian-hub/EDWall-Audit). To exchange comments directly, use the [complete suite](https://github.com/Kivian-hub/EDWall-Hub/releases/latest/download/EDWall-Portable.zip) and keep both tabs open. Save the packet and discussion before closing them. Reopen the packet first, then its history. [File exchange guide](docs/AUDIT-PORTABLE.md)
 
@@ -30,17 +59,26 @@ The [Server ZIP](https://github.com/Kivian-hub/EDWall-Handover/releases/latest/d
 
 ## Русский
 
-Перед выдачей документации на двигатель нужно сверить мощность с ведомостью нагрузок и проверить открытые замечания. В Handover можно открыть паспорт оборудования, проследить связь с документами и моделью, а затем распечатать результат.
+EDWall Handover помогает подготовить данные и документы на оборудование для передачи заказчику и службе эксплуатации. В паспорте каждой единицы оборудования собраны согласованные характеристики, ссылки на подтверждающие документы и объекты 3D-модели.
+
+Каждая выдача относится к определённой редакции проекта. Даже если поставщик позже пришлёт исправления, можно установить, какие сведения вошли в прежний комплект, какие замечания оставались открытыми и что решил получатель.
 
 **[Скачать Handover Portable (ZIP)](https://github.com/Kivian-hub/EDWall-Handover/releases/latest/download/EDWall-Handover-Portable.zip)**
 
 **Ранняя альфа-версия продукта, протестированная на синтетических данных.** Встроенный пример работает без интернета в Edge или Chrome. Устанавливать программы не нужно.
 
-### Проверьте паспорт двигателя
+### Подготовка к выдаче
 
-1. Распакуйте архив, откройте `Handover.html` и выберите **Русский** в списке **Language**.
-2. В ревизии 03 выберите `M-007`. В паспорте указана мощность **110 кВт** и есть ссылка на ведомость нагрузок `L-014`. Для печати одного документа нажмите **Печать паспорта**.
-3. В списке **Срез** выберите **Ревизия 02**. Откройте **Готовность к выдаче** → **Критические замечания**. В январе комплект приняли условно. Срок исключения истёк, поэтому замечание нужно рассмотреть ещё раз.
+- **Проверка паспорта.** Найдите оборудование по обозначению, откройте его характеристики и проследите, какими документами они подтверждены. Для печати можно выбрать один паспорт или ведомость по реестру.
+- **Контроль комплектности.** Перед выдачей просмотрите замечания и исключения. Если срок согласованного исключения истёк, позицию нужно рассмотреть повторно.
+- **История редакций.** Срез фиксирует состояние реестра на определённый момент. Открыв его, можно восстановить состав данных, по которым принимали решение.
+- **Решение получателя.** Квитанция подтверждает доставку файлов. Принятие комплекта, отказ или запрос на исправление фиксируются отдельно.
+
+В [Audit](https://github.com/Kivian-hub/EDWall-Audit#русский) инженеры устраняют противоречия в исходных данных, в [3D](https://github.com/Kivian-hub/EDWall-3D/blob/main/README.ru.md) сверяют их с объектами модели. В Handover команда определяет, какие сведения и документы можно включить в выдачу.
+
+### Первый запуск
+
+Распакуйте архив, откройте `Handover.html` в Edge или Chrome и выберите **Русский** в списке **Language**. В реестре выберите срез и откройте паспорт по обозначению оборудования. В разделе **Готовность к выдаче** собраны замечания, влияющие на состав комплекта.
 
 ![В январской ревизии осталось открытое замечание с истёкшим сроком исключения](docs/images/handover-readiness-ru.png)
 
@@ -48,7 +86,27 @@ The [Server ZIP](https://github.com/Kivian-hub/EDWall-Handover/releases/latest/d
 
 Команда **Скачать ведомость для печати** охватывает все пять групп учебного среза, включая скрытые фильтром записи. У строк из Audit отдельный реестр сверки. В эту ведомость они не входят.
 
-### Обсудите расчёт из Audit
+### От проверенных данных до комплекта документов
+
+Нажмите **Открыть заключение Audit или дело** и выберите JSON с результатами проверки в Audit. Handover соберёт характеристики по тегам оборудования. Рядом с каждым значением в паспорте сохранятся имя файла, лист и адрес ячейки. Чтобы освоиться без Audit, выберите **Проверить копию среза**.
+
+1. Укажите своё имя. В разделе **Проверить характеристики и наличие документов** задайте обязательные характеристики для класса оборудования или имя документа для конкретного паспорта. Можно проверить единицы измерения, границы и список допустимых значений. Результаты сохраняются в CSV.
+2. Приложите документы и запишите замечания в паспорте. Пока есть открытые замечания или невыполненные требования, согласовать паспорт нельзя. Если ошибка в исходном значении, исправьте её в Audit и откройте новое дело по обновлённому заключению.
+3. Выберите согласованные паспорта. В разделе **Подготовка комплекта** перечислите получателей, укажите основание для выдачи и нажмите **Создать редакцию**. Передайте каждому получателю его ZIP.
+4. Получатель открывает `index.html` для просмотра и загружает `review.json` в Handover для ответа. В разделе **Журнал выдачи** отметьте отправку, выберите получателя и загрузите ответ. Редакцию можно отозвать либо заменить и повторно проверить изменённые документы.
+
+Перед закрытием вкладки нажмите **Скачать дело**. В этом файле вся история и вложения для всех получателей. Храните его у себя и открывайте для продолжения работы. Имена и требования вводятся вручную. В Portable нет электронной подписи, местные записи не заменяют официальное согласование.
+
+<details>
+<summary>Посмотреть проверку паспорта, выдачу и приёмку (19 секунд)</summary>
+
+![От замечания к паспорту из Audit до приёмки паспорта и приложения](docs/images/handover-review-ru.gif)
+
+</details>
+
+[Паспорт по заключению Audit](docs/images/handover-audit-ru.png) · [Решение получателя](docs/images/handover-delivery-ru.png) · [Файлы и ограничения](docs/AUDIT-PORTABLE.md#русский)
+
+### Передача замечаний в Audit
 
 Нажмите **Открыть пакет Audit** и выберите файл, сохранённый в [Audit](https://github.com/Kivian-hub/EDWall-Audit#русский). Для обмена комментариями между вкладками используйте [комплект приложений](https://github.com/Kivian-hub/EDWall-Hub/releases/latest/download/EDWall-Portable.zip). Перед выходом сохраните пакет и обсуждение. В следующий раз откройте сначала пакет, затем историю.
 

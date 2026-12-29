@@ -162,6 +162,12 @@ const ReviewHelp = (() => {
     AuditReview.message("auditBusy");
     try {
       const value = await AuditPacket.read(selected);
+      if (PortableCase.guard(value)) {
+        lock(false);
+        AuditReview.message("");
+        await PortableCase.load(value);
+        return;
+      }
       if (value.schema === format) await receive(value.packet, "", null, false, value);
       else await receive(value, "");
     } catch (error) {

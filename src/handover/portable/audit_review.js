@@ -17,7 +17,9 @@ const AuditReview = (() => {
     view.hidden = !open;
     byId("global-nav").hidden = byId("training").hidden = open;
     byId("audit-bundle").hidden = byId("audit-save").hidden = byId("audit-receipt").hidden = !open || !active;
-    byId("audit-toggle").textContent = text(open ? "auditDemo" : "auditReturn");
+    const local = byId("training").dataset.mode === "work";
+    byId("case-copy").hidden = open || byId("training").dataset.mode !== "sample";
+    byId("audit-toggle").textContent = text(open ? (local ? "caseResume" : "auditDemo") : "auditReturn");
     byId("audit-toggle").hidden = !open && !active;
     byId("audit-content").hidden = !active;
     byId("audit-status").hidden = !active;
