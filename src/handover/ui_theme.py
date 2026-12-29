@@ -2,7 +2,26 @@
 
 import base64
 import hashlib
+import re
 from urllib.parse import parse_qs
+
+
+def case_label(case, language):
+    """Keep original identities in the records and translate the built-in training case only."""
+    scope = case.scope
+    if (scope.case_id, scope.revision, scope.rule_version) == ("SERVER-HO3", "AU-02", "STD-01"):
+        # The exercise can be bound to a registered Standard publication. Keep its
+        # generated storage key in the record, and retain user-assigned project names.
+        training = case.project == "HO-SYN-01" or re.fullmatch(r"[0-9a-f]{32}", case.project)
+        if language == "ru":
+            project = "Учебный проект" if training else f"Проект {case.project}"
+            return project + " · Данные проверки, редакция 2 · Требования, редакция 1"
+        project = "Sample project" if training else f"Project {case.project}"
+        return project + " · Review revision 2 · Requirements revision 1"
+    if scope.case_id == "SERVER-HO3":
+        return (f"Проект {case.project} · Редакция {scope.revision} · Требования {scope.rule_version}"
+                if language == "ru" else f"Project {case.project} · Revision {scope.revision} · Requirements {scope.rule_version}")
+    return " · ".join((case.project, scope.case_id, scope.revision, scope.rule_version))
 
 THEMES = ("auto", "light", "dark")
 _LANGS = ("en", "ru")
@@ -56,12 +75,12 @@ def display_query(environ):
     return query
 
 
-def theme_links(path, language, theme):
+def theme_links(path, language, theme, *, suffix=""):
     """Query-based theme selector links (no script required)."""
     labels = THEME_LABELS[language]
     out = []
     for option in ("light", "dark", "auto"):
-        href = path + "?lang=" + language + "&theme=" + option
+        href = path + "?lang=" + language + "&theme=" + option + suffix
         out.append('<a href="' + href + '"' + (' aria-current="true"' if option == theme else "")
                    + ">" + labels[option] + "</a>")
     title = "Интерфейс" if language == "ru" else "Interface"
@@ -101,6 +120,7 @@ _PREFERENCES = '''(() => {
       form.setAttribute("action", url.pathname + url.search);
     }
     for (const link of document.querySelectorAll("a[href]")) {
+      if (link.getAttribute("href").startsWith("#")) continue;
       const url = new URL(link.href);
       if (url.origin !== location.origin || !url.searchParams.has("lang")) continue;
       if (!themes.includes(link)) url.searchParams.set("theme",root.dataset.theme);

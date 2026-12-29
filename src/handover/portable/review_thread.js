@@ -30,9 +30,9 @@ function reviewThread({prefix, role, select, incoming, save, fresh, change}) {
     const entries = new Map(), pending = new Map(), delivered = new Map();
     const pageSize = 20;
     let packet, ids, port, nonce, count = 0, clock = 0, page = 0, sorted = [], state = "";
-    function valid(entry) {
+    function valid(entry, keys = ids) {
         return exact(entry, fields) && typeof entry.key === "string" && /^[0-9a-f]{32}$/.test(entry.key) &&
-            [role, other].includes(entry.from) && ids.has(entry.id) &&
+            [role, other].includes(entry.from) && keys.has(entry.id) &&
             typeof entry.comment === "string" && entry.comment.length > 0 && entry.comment.length <= 1000 &&
             entry.comment === entry.comment.trim() && Number.isSafeInteger(entry.clock) && entry.clock > 0 &&
             entry.clock < Number.MAX_SAFE_INTEGER / 2;
@@ -170,19 +170,21 @@ function reviewThread({prefix, role, select, incoming, save, fresh, change}) {
         append({key: random(), from: other, id, comment, clock: clock + 1}, imported ? "imported" : "received");
         announce(imported ? "imported" : "received");
     }
-    function merge(data) {
+    function merge(data, target = packet, preview = false) {
+        const keys = target === packet ? ids : new Set(target.payload.rows.map(row => row.id));
         if (!exact(data, ["schema", "sha256", "comments"]) || data.schema !== schema ||
-            data.sha256 !== packet.sha256 || !Array.isArray(data.comments) || !data.comments.length) return false;
+            data.sha256 !== target.sha256 || !Array.isArray(data.comments) || (!preview && !data.comments.length)) return false;
         const additions = new Map();
         let previous;
         for (const item of data.comments) {
-            if (!valid(item) || additions.has(item.key) ||
+            if (!valid(item, keys) || additions.has(item.key) ||
                 (previous && compare(previous, item) >= 0)) return false;
-            const known = entries.get(item.key);
+            const known = target.sha256 === packet?.sha256 && entries.get(item.key);
             if (known && !same(known.item, item)) return false;
             additions.set(item.key, item);
             previous = item;
         }
+        if (preview) return true;
         for (const [key, item] of additions) {
             if (entries.has(key)) continue;
             clock = Math.max(clock, item.clock);
@@ -213,5 +215,13 @@ function reviewThread({prefix, role, select, incoming, save, fresh, change}) {
             if (current === packet && fresh()) announce("invalid");
         }
     };
-    return {paint, connect, add, legacy, bind, detach, connected: () => !!port};
+    function snapshot() {
+        return {schema, sha256: packet.sha256, comments: sorted.map(key => entries.get(key).item)};
+    }
+    function restore(data) {
+        if (data.comments.length && !merge(data)) throw Error("auditInvalid");
+        paint();
+    }
+    return {paint, connect, add, legacy, bind, detach, connected: () => !!port,
+        snapshot, restore, count: () => entries.size, accepts: (data, target) => merge(data, target, true)};
 }

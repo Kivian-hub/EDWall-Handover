@@ -197,12 +197,13 @@ class DecisionStore:
                 if row is None:
                     raise KeyError(decision_id)
                 existing = db.execute("""
-                    SELECT withdrawal_id, actor, reason, at, decision_sha256
+                    SELECT withdrawal_id, actor, reason, decision_sha256
                     FROM decision_withdrawals
                     WHERE project=? AND case_id=? AND revision=? AND rule_version=? AND decision_id=?
                 """, key).fetchone()
                 if existing is not None:
-                    same = existing == (withdrawal_id, actor, reason, utc_text(at), sha256(row[0].encode()).hexdigest())
+                    # The server clock can advance between a commit and a lost-response retry.
+                    same = existing == (withdrawal_id, actor, reason, sha256(row[0].encode()).hexdigest())
                     if not same:
                         raise DecisionConflict(f"Decision already withdrawn with different record: {decision_id}")
                     db.rollback()

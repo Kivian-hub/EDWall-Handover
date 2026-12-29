@@ -15,7 +15,7 @@ class Case:
     project: str
     scope: Scope
     assessments: tuple[Assessment, ...]
-    proposal: ExceptionGrant
+    proposal: ExceptionGrant | None
     allowed_policy_id: str
 
     @property
@@ -69,7 +69,8 @@ class DecisionServer:
         permissions = self.permissions.get(user, frozenset())
         if not {"read", "decide"} <= permissions:
             return ()
-        if "approve-exception" in permissions and user != self.case.proposal.author:
+        if (self.case.proposal is not None and "approve-exception" in permissions
+                and user != self.case.proposal.author):
             return ("full", "conditional")
         return ("full",)
 
@@ -100,7 +101,7 @@ class DecisionServer:
             result = self.evaluate("full", self.clock(), user, active)
             return reply(HTTPStatus.OK, {
                 "revision": self.case.scope.revision,
-                "generation": self.store.generation(self.case.project, self.case.scope),
+                "generation": len(history) + len(withdrawals),
                 "history": entries,
                 "withdrawals": withdrawals,
                 "reviewRequired": result.review_required,

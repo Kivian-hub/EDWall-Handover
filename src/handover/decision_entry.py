@@ -7,13 +7,19 @@ import json
 from pathlib import Path
 from urllib.parse import parse_qs
 
-from .ui_theme import PAGE_CSP, AUTO_DARK_CSS, THEME_LABELS, parse_preferences, theme_suffix, theme_links
+from .ui_theme import PAGE_CSP, AUTO_DARK_CSS, THEME_LABELS, case_label, parse_preferences, theme_suffix, theme_links
+
+
+def exception_text(reason, language):
+    if language == "ru" and reason == "Temporary exception for an open synthetic observation.":
+        return "Временное исключение для открытого замечания в учебном проекте."
+    return escape(reason)
 
 
 TEXT = {
     "en": {
         "title": "Handover decisions", "id": "Decision ID", "submit": "Record decision", "reset": "Reset / Clear form",
-        "action": "Decision type", "proposal": "Proposed exception",
+        "action": "Decision type", "proposal": "Proposed exception", "choose": "Choose a decision",
         "full": "Full acceptance", "conditional": "Conditional acceptance",
         "history": "Decision history", "empty": "No decisions recorded.",
         "accepted": "Accepted", "created": "Decision recorded.",
@@ -23,6 +29,9 @@ TEXT = {
         "exception-approval-forbidden": "You cannot approve this exception.",
         "invalid-submission": "Check the decision ID and action.",
         "decision-id-conflict": "This ID is already assigned to a different decision.",
+        "STALE_REVISION": "The decision history changed. Review the current entries before submitting again.",
+        "decision-withdrawn": "This decision was withdrawn. Review the history before recording a new decision.",
+        "withdrawn": "Withdrawn",
         "decision-blocked": "The decision is blocked by the current conditions.",
         "invalid-origin": "The form must be submitted from its original page.",
         "navCollab": "Collaboration workspace", "navEntry": "Decision form", "navStandalone": "Autonomous training module · other modules are not connected",
@@ -30,7 +39,7 @@ TEXT = {
     },
     "ru": {
         "title": "Решения Handover", "id": "ID решения", "submit": "Записать решение", "reset": "Очистить форму",
-        "action": "Вид решения", "proposal": "Предложенное исключение",
+        "action": "Вид решения", "proposal": "Предложенное исключение", "choose": "Выберите решение",
         "full": "Полная приёмка", "conditional": "Условная приёмка",
         "history": "История решений", "empty": "Решений пока нет.",
         "accepted": "Принято", "created": "Решение записано.",
@@ -40,9 +49,12 @@ TEXT = {
         "exception-approval-forbidden": "У вас нет права утвердить это исключение.",
         "invalid-submission": "Проверьте ID решения и действие.",
         "decision-id-conflict": "Этот ID уже присвоен другому решению.",
+        "STALE_REVISION": "История решений изменилась. Перед повторной отправкой проверьте текущие записи.",
+        "decision-withdrawn": "Решение отозвано. Проверьте историю перед записью нового решения.",
+        "withdrawn": "Отозвано",
         "decision-blocked": "Текущие условия блокируют решение.",
         "invalid-origin": "Отправьте форму с исходной страницы.",
-        "navCollab": "Рабочее место сотрудничества", "navEntry": "Форма решения", "navStandalone": "Автономный учебный модуль · другие модули не подключены",
+        "navCollab": "Совместная работа", "navEntry": "Форма решения", "navStandalone": "Учебный режим · другие модули не подключены",
         "themeLanguage": "Язык", "skip": "Перейти к содержимому",
     },
 }
@@ -56,9 +68,15 @@ def request_fields(environ):
     if len(raw) != size:
         raise ValueError("Incomplete form.")
     fields = parse_qs(raw.decode("ascii"), keep_blank_values=True, strict_parsing=True,
-                      errors="strict", max_num_fields=2)
-    if fields.keys() != {"decisionId", "action"} or any(len(values) != 1 for values in fields.values()):
+                      errors="strict", max_num_fields=3)
+    if (fields.keys() not in ({"decisionId", "action"}, {"decisionId", "action", "expectedGeneration"})
+            or any(len(values) != 1 for values in fields.values())):
         raise ValueError("Invalid form fields.")
+    if "expectedGeneration" in fields:
+        version = fields["expectedGeneration"][0]
+        if not version.isascii() or not version.isdecimal():
+            raise ValueError("Invalid decision history version.")
+        fields["expectedGeneration"] = [int(version)]
     return {name: values[0] for name, values in fields.items()}
 
 
@@ -67,6 +85,7 @@ class DecisionEntry:
         self.server = server
         self.origin = origin
         self.path = server.case.path + "/entry"
+        self.review = "/review"
         self.tokens = (Path(__file__).with_name("portable") / "tokens.css").read_text(encoding="utf-8")
 
     def api(self, environ, method, fields=None):
@@ -79,7 +98,10 @@ class DecisionEntry:
         return HTTPStatus(int(statuses[0].split()[0])), json.loads(b"".join(body))
 
     def __call__(self, environ, start_response):
-        if environ.get("PATH_INFO") != self.path:
+        if environ.get("PATH_INFO") == self.review and environ.get("REQUEST_METHOD") != "GET":
+            start_response("405 Method Not Allowed", [("Allow", "GET"), ("Content-Length", "0")])
+            return [b""]
+        if environ.get("PATH_INFO") not in (self.path, self.review):
             return self.server(environ, start_response)
 
         language, theme = parse_preferences(environ)
@@ -114,7 +136,7 @@ class DecisionEntry:
     def reply(self, start_response, status, language, environ=None, history=None,
               message="", decision_id="", action="", theme="light"):
         labels = TEXT[language]
-        path = escape(self.path)
+        path = escape(self.review)
         tparam = theme_suffix(theme)
         content = ""
         if history is not None:
@@ -125,16 +147,21 @@ class DecisionEntry:
                     for value in operations
                 )
                 content += (
-                    f'<form method="post" action="{path}?lang={language}{tparam}">'
+                    f'<form method="post" action="{escape(self.path)}?lang={language}{tparam}">'
+                    f'<input type="hidden" name="expectedGeneration" value="{history["generation"]}">'
                     f'<label>{labels["id"]}<input name="decisionId" value="{escape(decision_id)}" '
-                    f'maxlength="128" required></label><label>{labels["action"]}<select name="action">'
+                    f'maxlength="128" required></label><label>{labels["action"]}<select name="action" required>'
+                    f'<option value="" disabled{"" if action in operations else " selected"}>{labels["choose"]}</option>'
                     f'{options}</select></label><button>{labels["submit"]}</button> <button type="reset">{labels["reset"]}</button></form>'
                 )
                 if "conditional" in operations:
                     proposal = self.server.case.proposal
+                    policy = escape(proposal.policy_id)
+                    if proposal.policy_id == "SERVER-DEMO":
+                        policy = "Учебное исключение" if language == "ru" else "Training exception"
                     content += (
-                        f'<h2>{labels["proposal"]}</h2><p>{escape(proposal.reason)}</p>'
-                        f'<p>{escape(proposal.policy_id)} · {escape(proposal.author)} · '
+                        f'<h2>{labels["proposal"]}</h2><p>{exception_text(proposal.reason, language)}</p>'
+                        f'<p>{policy} · {"Автор" if language == "ru" else "Author"}: {escape(proposal.author)} · '
                         f'{escape(proposal.starts_at.isoformat())} — {escape(proposal.expires_at.isoformat())}</p>'
                     )
             content += f'<h2>{labels["history"]}</h2>'
@@ -143,17 +170,17 @@ class DecisionEntry:
                 review = labels["review"] if entry["decisionId"] in history["reviewRequired"] else ""
                 review_html = f'<p class="stamp">{review}</p>' if review else ""
                 grant = entry["exception"]
-                basis = (f'<p>{escape(grant["reason"])} · {escape(grant["expires"])}</p>' if grant else "")
+                basis = (f'<p>{exception_text(grant["reason"], language)} · {escape(grant["expires"])}</p>' if grant else "")
                 kind = labels.get(entry["status"], escape(entry["status"]))
+                if entry.get("withdrawn"):
+                    kind = labels["withdrawn"] + " · " + escape(entry["withdrawn"]["reason"])
                 rows.append(f'<li>{escape(entry["decisionId"])} · {kind} · {escape(entry["author"] or "")}'
                             f' · {escape(entry["at"])}{review_html}{basis}</li>')
             content += "<ul>" + "".join(rows) + "</ul>" if rows else f'<p>{labels["empty"]}</p>'
 
-        notice = f'<p role="status">{labels.get(message, escape(message))}</p>' if message else ""
+        notice = f'<p role="status">{labels.get(message, labels["invalid-submission"])}</p>' if message else ""
         case = self.server.case
-        context = (f'<p>{escape(case.project)} · {escape(case.scope.case_id)} · '
-                   f'{escape(case.scope.revision)} · {escape(case.scope.rule_version)}</p>'
-                   if history is not None else "")
+        context = f'<p>{escape(case_label(case, language))}</p>' if history is not None else ""
         theme_nav = theme_links(path, language, theme)
         language_nav = ('<a href="' + path + '?lang=en' + tparam + '" lang="en">English</a> · '
                         '<a href="' + path + '?lang=ru' + tparam + '" lang="ru">Русский</a>')

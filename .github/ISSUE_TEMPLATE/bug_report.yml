@@ -33,7 +33,7 @@ body:
     id: version
     attributes:
       label: Version and commit
-      placeholder: "Alpha 0.6.5, Portable"
+      placeholder: "v2026.12.29, Portable"
   - type: textarea
     id: steps
     attributes:

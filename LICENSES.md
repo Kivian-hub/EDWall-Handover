@@ -2,7 +2,7 @@
 
 First-party source in this repository: Apache-2.0 (LICENSE, NOTICE). Legacy Tectum Impact import (legacy/impact-1.2) is historical training material included unchanged for regression tests; it is not relicensed here — review original terms before external publication.
 
-Runtime: Python standard library only. No external runtime packages are declared.
+Local review uses the Python standard library. Registered transfer, inspection and delivery require a separately authorized copy of edwall-contracts 0.1.4.
 
 Development/test runners observed locally (not runtime dependencies):
 
@@ -13,6 +13,6 @@ Development/test runners observed locally (not runtime dependencies):
 - pygments 2.21.0 — BSD-2-Clause — basis: metadata License-Expression
 - colorama 0.4.6 — BSD-3-Clause — basis: local licenses/LICENSE.txt three-clause text plus BSD classifier
 
-The non-stdlib import names in source are edwall_contracts and tectum; these are supplied only to the built Server archive from the pinned local CT-3 source, not to the tracked source tree or its clean-copy tests.
+The imports edwall_contracts and tectum refer to the optional package. Its code is outside this source inventory and the public Server ZIP.
 
-Known gaps: local metadata only, no upstream wheel/signature verification, no CT-3 bundled-code license inventory, no network/license database or legal review. Not a clean-license claim.
+Known gaps: local metadata only, no upstream wheel/signature verification, no license inventory for the optional package, no network/license database or legal review. Not a clean-license claim.

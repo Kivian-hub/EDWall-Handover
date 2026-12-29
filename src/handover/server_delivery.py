@@ -6,7 +6,8 @@ from http import HTTPStatus
 from io import BytesIO
 import json
 from pathlib import Path
-from urllib.parse import parse_qs
+import re
+from urllib.parse import parse_qs, quote
 from zipfile import BadZipFile, ZipFile
 import zlib
 
@@ -15,8 +16,11 @@ from edwall_contracts.projection import ID, SHA, _match
 from tectum.contracts.transport import safe_path
 from tectum.contracts.validation import ContractError, limit, parse, require, utc
 
+from . import delivery_history
+from .delivery_view import document_copy, edition_panel, readiness, sender_query
 from .decision_server import response
 from .delivery_checks import matches_publications, matches_register
+from .examples import projection_file
 from .register import materialize_register
 from .exchange_out import E21_OUTCOMES, build_e30_status, record_e21_response
 from .server_receive import reference
@@ -27,7 +31,8 @@ from .ui_theme import PAGE_CSP, AUTO_DARK_CSS, display_query, parse_preferences,
 _ERROR_TEXT = {
     "en": {
         "INVALID_FORM": "Invalid form submission. Check the selected decision and comments.",
-        "DIGEST_MISMATCH": "Package digest does not match the pinned E20 handover set.",
+        "COMMENT_LENGTH": "Use at most 512 characters for comments.",
+        "DIGEST_MISMATCH": "Package digest does not match the pinned handover set.",
         "IDEMPOTENCY_CONFLICT": "A different decision or release was already recorded for this identifier.",
         "STATE_CONFLICT": "Required pinned inputs are not active.",
         "DELIVERY_UNAVAILABLE": "The requested handover release has not been issued yet.",
@@ -36,7 +41,8 @@ _ERROR_TEXT = {
     },
     "ru": {
         "INVALID_FORM": "Неверные данные формы. Проверьте выбранное решение и замечания.",
-        "DIGEST_MISMATCH": "Контрольная сумма пакета не совпадает с закреплённым комплектом E20.",
+        "COMMENT_LENGTH": "Сократите замечание до 512 символов.",
+        "DIGEST_MISMATCH": "Контрольная сумма пакета не совпадает с закреплённым комплектом.",
         "IDEMPOTENCY_CONFLICT": "Для этого идентификатора уже записано другое решение или выпуск.",
         "STATE_CONFLICT": "Требуемые закреплённые входы не активны.",
         "DELIVERY_UNAVAILABLE": "Запрошенный выпуск комплекта ещё не выдан.",
@@ -46,7 +52,8 @@ _ERROR_TEXT = {
 }
 
 
-DELIVERY_PATHS = {"/delivery", "/delivery/issue", "/delivery/package", "/delivery/response", "/delivery/customer"}
+DELIVERY_PATHS = {"/delivery", "/delivery/issue", "/delivery/package", "/delivery/response", "/delivery/customer",
+                  "/delivery/event", "/delivery/original", "/delivery/dispatch"}
 INPUTS = {"E04", "E16", "E17"}
 MAX_PACKAGE = 16 * 1024 * 1024
 MAX_MANIFEST = 128 * 1024
@@ -61,6 +68,26 @@ def canonical(value):
 
 def digest(value):
     return sha256(value).hexdigest()
+
+
+def decision_fields(raw, media):
+    """Accept only the browser's three text controls, with no files, nesting or extra headers."""
+    match = re.fullmatch(r'multipart/form-data;\s*boundary=(?:"([\w.-]{1,70})"|([\w.-]{1,70}))',
+                         media, re.ASCII)
+    require(match, "customer.form", "form boundary")
+    delimiter = b"--" + (match[1] or match[2]).encode("ascii")
+    parts = (b"\r\n" + raw).split(b"\r\n" + delimiter)
+    require(len(parts) == 5 and not parts[0] and parts[-1] in (b"--", b"--\r\n"),
+            "customer.form", "three form fields")
+    data = {}
+    for part in parts[1:-1]:
+        header, separator, value = part.partition(b"\r\n\r\n")
+        field = re.fullmatch(rb'\r\nContent-Disposition: form-data; name="(packageSha256|outcome|notes)"', header)
+        require(field and separator, "customer.form", "text field")
+        key = field[1].decode("ascii")
+        require(key not in data, "customer.form", "unique fields")
+        data[key] = value.decode("utf-8")
+    return data
 
 
 def bounded(path, size):
@@ -79,15 +106,71 @@ def local_member(root, name):
     return path
 
 
+def delivery_error(environ, start_response, status, details):
+    if (environ["PATH_INFO"] in ("/delivery/customer", "/delivery/dispatch", "/delivery/package", "/delivery/original")
+            and "text/html" in environ.get("HTTP_ACCEPT", "")):
+        language, _ = parse_preferences(environ)
+        if status == HTTPStatus.FORBIDDEN:
+            message = ("Нет доступа к этому комплекту. Проверьте, под какой учётной записью вы вошли."
+                       if language == "ru" else "You do not have access to this set. Check the account you signed in with.")
+        else:
+            message = ("Не удалось открыть эту редакцию. Проверьте доступ и запросите действующий комплект."
+                       if language == "ru" else "Cannot open this revision. Check access and request the current set.")
+        raw = message.encode()
+        start_response(f"{status.value} {status.phrase}", [("Content-Type", "text/plain; charset=utf-8"),
+                       ("Cache-Control", "no-store"), ("Content-Length", str(len(raw)))])
+        return [raw]
+    return response(start_response, status, details)
+
+
+class DeliveryRoutes:
+    """One startup plan per recipient. Customer routes ignore operator selectors."""
+
+    def __init__(self, plans):
+        self.plans = {app.release["recipientId"]: app for app in plans}
+        require(len(self.plans) == len(plans) and (len(plans) == 1 or all(app.versioned for app in plans)),
+                "delivery.plans", "one revision plan per recipient")
+
+    def landing(self, actor, capabilities, query):
+        if "delivery-respond" in capabilities and actor in self.plans:
+            return "/delivery/customer" + query
+        if {"delivery-issue", "delivery-read"}.issubset(capabilities):
+            for name, plan in self.plans.items():
+                if plan.versioned and name != actor:
+                    return "/delivery/dispatch" + query + sender_query(name)
+        return "/collab" + query
+
+    def __call__(self, environ, start_response):
+        actor = environ.get("REMOTE_USER")
+        if not actor:
+            return response(start_response, HTTPStatus.UNAUTHORIZED, {"error": "authentication-required"})
+        if len(self.plans) == 1:
+            app = next(iter(self.plans.values()))
+        else:
+            path = environ["PATH_INFO"]
+            selector = parse_qs(environ.get("QUERY_STRING", ""), keep_blank_values=True).get("recipient", [])
+            operator = path in {"/delivery", "/delivery/issue", "/delivery/dispatch"} or (
+                path == "/delivery/event" and selector)
+            key = actor if not operator else selector[0] if len(selector) == 1 else None
+            app = self.plans.get(key)
+            if app is None:
+                return delivery_error(environ, start_response, HTTPStatus.FORBIDDEN, {"error": "forbidden"})
+        if environ["PATH_INFO"] == "/delivery/dispatch":
+            environ["handover.addresses"] = tuple(name for name in self.plans if name != actor)
+        return app(environ, start_response)
+
+
 class RegisteredDelivery:
     """The operator supplies a bounded release plan for one training handover set."""
 
     def __init__(self, plan_path, fixtures, receiver, capabilities, clock):
         root = plan_path.resolve(strict=True).parent
         plan = parse(bounded(plan_path, MAX_MANIFEST))
-        require(type(plan) is dict and plan.keys() == {"schema", "baselineSha256", "inputs", "archive",
+        self.versioned = type(plan) is dict and plan.get("schema") == "handover-local-delivery/2"
+        extras = {"previousPackageSha256", "documents"} if self.versioned else set()
+        require(type(plan) is dict and plan.keys() == extras | {"schema", "baselineSha256", "inputs", "archive",
                                                      "archiveSha256", "assessment", "assessmentSha256"}
-                and plan["schema"] == "handover-local-delivery/1" and type(plan["inputs"]) is dict
+                and (self.versioned or plan["schema"] == "handover-local-delivery/1") and type(plan["inputs"]) is dict
                 and plan["inputs"].keys() == INPUTS
                 and all(_match(plan[key], SHA) for key in ("baselineSha256", "archiveSha256", "assessmentSha256")),
                 "delivery.plan", "bounded registered delivery plan")
@@ -104,6 +187,9 @@ class RegisteredDelivery:
         require(digest(self.archive) == self.archive_sha, "delivery.archive", "pinned ZIP", "DIGEST_MISMATCH")
         self.release = self.read_release()
         self.key = self.release["releaseId"] + "/" + self.release["releaseRevision"]
+        self.stream = self.release["releaseId"] + "/" + self.release["recipientId"]
+        if self.versioned:
+            self.key += "/" + self.release["recipientId"]
         self.assessment_sha = plan["assessmentSha256"]
         raw = bounded(local_member(root, plan["assessment"]), MAX_PACKAGE)
         assessment = parse(raw)
@@ -115,6 +201,9 @@ class RegisteredDelivery:
         self.issue_record = {"release": self.release, "inputs": self.inputs, "baselineSha256": self.baseline_sha,
                              "archiveSha256": self.archive_sha, "assessmentSha256": self.assessment_sha,
                              "policySha256": receiver.policy_sha256}
+        if self.versioned:
+            self.issue_record.update({k: plan[k] for k in extras})
+            delivery_history.verify_documents(self.issue_record)
 
     def read_release(self):
         try:
@@ -172,7 +261,7 @@ class RegisteredDelivery:
                     and pub["flow"] not in projections and pub.get("projectId") == self.receiver.project_id
                     and _match(pub.get("sha256"), SHA), "delivery.assessment.publications", "project input")
             flow = pub["flow"]
-            raw = bounded(fixtures / (flow.lower() + ".json"), MAX_PACKAGE)
+            raw = bounded(projection_file(fixtures, flow), MAX_PACKAGE)
             projection = parse(raw)
             require(digest(raw) == pub["sha256"] and type(projection) is dict and
                     projection.get("upstream") == self.inputs[flow], "delivery.assessment.publications",
@@ -201,6 +290,10 @@ class RegisteredDelivery:
             require(flow is not None and packed is not None, "delivery.publications",
                     "registered original publication", "DIGEST_MISMATCH")
             envelope = Envelope.unpack(packed)
+            if flow == "E16" and "data/inspection.json" in envelope.files:
+                inspection = getattr(self.receiver, "inspection", None)
+                require(inspection is not None and all(reference(self.inputs[k]) == inspection.pins[k] for k in INPUTS),
+                        "delivery.inspection", "registered inspection and exact model", "ACCESS_DENIED")
             package = inspect_package(envelope.manifest, envelope.files, project_id=self.receiver.project_id,
                                       purpose=flow, training=True, expected_scope=self.receiver.scope,
                                       expected_manifest_sha256=pin.manifest_sha256)
@@ -230,32 +323,67 @@ class RegisteredDelivery:
         if not actor:
             return response(start_response, HTTPStatus.UNAUTHORIZED, {"error": "authentication-required"})
         path, method = environ["PATH_INFO"], environ.get("REQUEST_METHOD")
-        capability = {"/delivery": "delivery-read", "/delivery/issue": "delivery-issue",
+        if path in {"/delivery/event", "/delivery/original", "/delivery/dispatch"} and not self.versioned:
+            return response(start_response, HTTPStatus.NOT_FOUND, {"error": "unavailable"})
+        capability = {"/delivery/dispatch": "delivery-issue",
+                      "/delivery/event": "delivery-respond" if actor == self.release["recipientId"] else "delivery-issue",
+                      "/delivery/original": "delivery-respond", "/delivery": "delivery-read", "/delivery/issue": "delivery-issue",
                       "/delivery/package": "delivery-respond", "/delivery/response": "delivery-respond",
                       "/delivery/customer": "delivery-respond"}[path]
         customer = capability == "delivery-respond"
-        if capability not in self.capabilities(actor) or (customer and actor != self.release["recipientId"]):
-            return response(start_response, HTTPStatus.FORBIDDEN, {"error": "forbidden"})
-        expected_method = "POST" if path in ("/delivery/issue", "/delivery/response") else "GET"
-        if path != "/delivery/customer" and method != expected_method:
+        permissions = self.capabilities(actor)
+        if (capability not in permissions or (customer and actor != self.release["recipientId"])
+                or (path == "/delivery/dispatch" and ("delivery-read" not in permissions
+                    or actor == self.release["recipientId"]))):
+            return delivery_error(environ, start_response, HTTPStatus.FORBIDDEN, {"error": "forbidden"})
+        expected_method = "POST" if path in ("/delivery/issue", "/delivery/response", "/delivery/event") else "GET"
+        if path not in {"/delivery/customer", "/delivery/dispatch"} and method != expected_method:
             return response(start_response, HTTPStatus.METHOD_NOT_ALLOWED, {"error": "method-not-allowed"})
         try:
-            if path == "/delivery/customer":
+            if path in {"/delivery/customer", "/delivery/dispatch"}:
                 return self.customer_page(environ, start_response, actor, method)
             data = self.read_request(environ, path) if method == "POST" else None
+            args = parse_qs(environ.get("QUERY_STRING", ""), keep_blank_values=True)
+            readable = path in {"/delivery/package", "/delivery/original"} and "documents" in args
+            if readable:
+                selected = args.pop("documents")
+                languages = args.pop("lang", [])
+                require(args.pop("theme", []) in ([], ["light"], ["dark"], ["auto"])
+                        and args.pop("ui", []) in ([], ["atlas"], ["eims"]),
+                        "delivery.preferences", "valid display preferences")
+                require(len(selected) == 1 and _match(selected[0], SHA) and languages in (["en"], ["ru"])
+                        and (path == "/delivery/original" or not args),
+                        "delivery.download", "one edition and language")
+            if path == "/delivery/original":
+                require(args.keys() == {"package"} and len(args["package"]) == 1
+                        and _match(args["package"][0], SHA), "delivery.original", "one package checksum")
+                data = args["package"][0]
+            if readable:
+                require(selected[0] == (data or self.release["packageSha256"]), "delivery.download",
+                        "requested edition", "STALE_REVISION")
             result = self.receiver.store.transact(self.receiver.project_id, "Handover",
                                                   lambda state: self.operation(state, path, actor, data))
         except ContractError as error:
-            status = {"DELIVERY_UNAVAILABLE": HTTPStatus.NOT_FOUND, "STATE_CONFLICT": HTTPStatus.CONFLICT,
+            status = {"ACCESS_DENIED": HTTPStatus.FORBIDDEN, "STALE_REVISION": HTTPStatus.CONFLICT,
+                      "DELIVERY_UNAVAILABLE": HTTPStatus.NOT_FOUND, "STATE_CONFLICT": HTTPStatus.CONFLICT,
                       "IDEMPOTENCY_CONFLICT": HTTPStatus.CONFLICT, "DIGEST_MISMATCH": HTTPStatus.CONFLICT,
                       "INPUT_LIMIT": HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
                       "MEDIA_TYPE": HTTPStatus.UNSUPPORTED_MEDIA_TYPE}.get(error.code, HTTPStatus.BAD_REQUEST)
-            return response(start_response, status, {"error": error.code, "location": error.locator})
-        if path == "/delivery/package":
-            start_response("200 OK", [("Content-Type", "application/zip"), ("Content-Length", str(len(self.archive))),
-                                      ("Content-Disposition", 'attachment; filename="E20.zip"'),
+            return delivery_error(environ, start_response, status, {"error": error.code, "location": error.locator})
+        if path in {"/delivery/package", "/delivery/original"}:
+            archive = result if self.versioned else self.archive
+            disposition = 'attachment; filename="Handover-set.zip"'
+            if readable:
+                ru = languages == ["ru"]
+                with ZipFile(BytesIO(archive)) as source:
+                    edition = parse(source.read("E20.json"))
+                archive = document_copy(archive, edition, ru)
+                filename = "Комплект документов.zip" if ru else "Handover documents.zip"
+                disposition = "attachment; filename=\"Handover documents.zip\"; filename*=UTF-8''" + quote(filename)
+            start_response("200 OK", [("Content-Type", "application/zip"), ("Content-Length", str(len(archive))),
+                                      ("Content-Disposition", disposition),
                                       ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff")])
-            return [self.archive]
+            return [archive]
         return response(start_response, HTTPStatus.OK, result)
 
     @staticmethod
@@ -275,6 +403,11 @@ class RegisteredDelivery:
         return self.validate_request(parse(self.request_bytes(environ, "application/json")), path)
 
     def validate_request(self, data, path):
+        if path == "/delivery/event":
+            delivery_history.validate_event(data)
+            require(data["packageSha256"] == self.release["packageSha256"], "delivery.event",
+                    "current package", "DIGEST_MISMATCH")
+            return data
         keys = {"packageSha256"} if path == "/delivery/issue" else {"packageSha256", "requestId", "outcome", "notes"}
         require(type(data) is dict and data.keys() == keys, "request", "exact operation fields")
         require(data["packageSha256"] == self.release["packageSha256"], "request.packageSha256", "exact E20 pin",
@@ -289,22 +422,51 @@ class RegisteredDelivery:
 
     def customer_page(self, environ, start_response, actor, method):
         language, theme = parse_preferences(environ)
+        page = environ["PATH_INFO"]
+        sender = page == "/delivery/dispatch"
+        suffix = sender_query(self.release["recipientId"]) if sender else ""
+        requested = parse_qs(environ.get("QUERY_STRING",""), keep_blank_values=True).get("readiness")
+        if requested is not None:
+            require(method == "GET" and self.versioned and len(requested) == 1 and _match(requested[0], SHA),
+                    "delivery.review", "one current document review")
         if method not in ("GET", "POST"):
             return response(start_response, HTTPStatus.METHOD_NOT_ALLOWED, {"error": "method-not-allowed"})
         error = None
+        draft_outcome = draft_notes = ""
         if method == "POST":
             try:
-                raw = self.request_bytes(environ, "application/x-www-form-urlencoded")
-                fields = parse_qs(raw.decode("ascii"), keep_blank_values=True, strict_parsing=True, max_num_fields=3)
-                require(fields.keys() == {"packageSha256", "outcome", "notes"}
-                        and all(len(values) == 1 for values in fields.values()), "customer.form", "exact form fields")
-                data = {key: row[0] for key, row in fields.items()}
-                data["requestId"] = "E21-FORM-" + self.release["packageSha256"][:16]
-                data["notes"] = [data["notes"].strip()] if data["notes"].strip() else []
-                self.validate_request(data, "/delivery/response")
+                media = environ.get("CONTENT_TYPE", "")
+                if not sender and media.split(";", 1)[0] == "multipart/form-data":
+                    # UTF-8 text fits in the existing 4096-byte request, even for 512 four-byte characters.
+                    data = decision_fields(self.request_bytes(environ, "multipart/form-data"), media)
+                else:
+                    raw = self.request_bytes(environ, "application/x-www-form-urlencoded")
+                    fields = parse_qs(raw.decode("ascii"), keep_blank_values=True, strict_parsing=True,
+                                      max_num_fields=3, errors="strict")
+                    require(all(len(values) == 1 for values in fields.values()), "customer.form", "unique fields")
+                    data = {key: row[0] for key, row in fields.items()}
+                if sender and data.get("issue") == "confirm":
+                    path = "/delivery/issue"
+                    del data["issue"]
+                elif self.versioned and "event" in data:
+                    require("requestId" not in data, "customer.form")
+                    path = "/delivery/event"
+                    data["requestId"] = "review-" + digest(canonical(data))
+                else:
+                    require(not sender and data.keys() == {"packageSha256", "outcome", "notes"},
+                            "customer.form", "exact form fields")
+                    path = "/delivery/response"
+                    data["requestId"] = "E21-FORM-" + self.release["packageSha256"][:16]
+                    notes = data["notes"].replace("\r\n", "\n")
+                    if data["packageSha256"] == self.release["packageSha256"]:
+                        draft_notes = notes
+                        draft_outcome = data["outcome"]
+                    require(len(notes.strip()) <= 512, "customer.notes", "at most 512 characters", "COMMENT_LENGTH")
+                    data["notes"] = [notes.strip()] if notes.strip() else []
+                self.validate_request(data, path)
                 self.receiver.store.transact(self.receiver.project_id, "Handover", lambda state: self.operation(
-                    state, "/delivery/response", actor, data))
-                start_response("303 See Other", [("Location", "/delivery/customer" + display_query(environ)),
+                    state, path, actor, data))
+                start_response("303 See Other", [("Location", page + display_query(environ) + suffix),
                                                   ("Cache-Control", "no-store"), ("Referrer-Policy", "no-referrer"),
                                                   ("Content-Length", "0")])
                 return [b""]
@@ -313,42 +475,97 @@ class RegisteredDelivery:
         view = self.receiver.store.transact(self.receiver.project_id, "Handover",
                                             lambda state: self.operation(state, "/delivery", actor, None))
         ru = language == "ru"
+        if requested is not None:
+            require(view["issue"] and not view["withdrawn"], "delivery.review", "live set", "DELIVERY_UNAVAILABLE")
+            _, report = readiness(view, ru)
+            require(requested == [sha256(report).hexdigest()], "delivery.review", "current review", "STALE_REVISION")
+            needs = {"delivery-read","delivery-issue"} if sender else {"delivery-respond"}
+            require(needs.issubset(self.capabilities(actor)), "delivery.review", "current access", "ACCESS_DENIED")
+            filename = "Ведомость проверки.html" if ru else "Document review.html"
+            attachment = "attachment; filename=\"Document review.html\"; filename*=UTF-8" + chr(39)*2 + quote(filename)
+            start_response("200 OK", [("Content-Type","text/html; charset=utf-8"),("Content-Length",str(len(report))),
+                ("Content-Disposition",attachment),("Cache-Control","no-store"),("X-Content-Type-Options","nosniff"),
+                ("Referrer-Policy","no-referrer")])
+            return [report]
         title = "Приёмка комплекта" if ru else "Handover set acceptance"
+        if sender:
+            title = "Журнал выдачи" if ru else "Delivery log"
         labels = {"accepted": "Принято" if ru else "Accepted",
                   "accepted_with_comments": "Принято с замечаниями" if ru else "Accepted with comments",
                   "rejected": "Отклонено" if ru else "Rejected"}
         tparam = theme_suffix(theme)
-        action = f"/delivery/customer?lang={language}{tparam}"
+        action = f"{page}?lang={language}{tparam}{suffix}"
         package_sha = escape(self.release["packageSha256"])
-        body = (f'<h1>{title}</h1><p>{escape(self.release["releaseId"])} / {escape(self.release["releaseRevision"])}</p>'
-                f'<p><code>{package_sha}</code></p>')
+        verification = "Контрольная сумма комплекта" if ru else "Handover set checksum"
+        decision_hash = "Контрольная сумма решения" if ru else "Decision checksum"
+        display_name = self.release["releaseId"]
+        if display_name == "COHERENT-E20":
+            display_name = "Учебная выдача" if ru else "Training issue"
+        body = (f'<h1>{title}</h1><p>{escape(display_name)} / {escape(self.release["releaseRevision"])}</p>'
+                f'<details><summary>{verification}</summary><code>{package_sha}</code></details>')
+        if sender:
+            selected = self.release["recipientId"]
+            heading = "Выберите адресата" if ru else "Select recipient"
+            body += f'<nav class="controls" aria-label="{heading}">{heading} · '
+            for name in environ.get("handover.addresses", (selected,)):
+                href = page + display_query(environ) + sender_query(name)
+                body += (f'<strong aria-current="page">{escape(name)}</strong>' if name == selected
+                         else f'<a href="{escape(href)}">{escape(name)}</a>')
+            body += '</nav>'
         if view["issue"] is None:
             body += "<p>" + ("Комплект ожидает выдачи." if ru else "The handover set awaits issue.") + "</p>"
+            if sender:
+                label = "Выдать комплект" if ru else "Issue handover set"
+                body += "<ul>" + "".join(
+                    f'<li>{escape(doc["path"])} · {escape(doc["objectId"])} · {escape(doc["obligation"])} · '
+                    f'{escape(doc["dueAt"])}</li>' for doc in self.issue_record["documents"]) + "</ul>"
+                body += (f'<form method="post" action="{escape(action)}">'
+                         f'<input type="hidden" name="packageSha256" value="{package_sha}">'
+                         f'<button name="issue" value="confirm">{label}</button></form>')
         else:
-            body += '<p><a class="download-link" href="/delivery/package">' + ("Скачать комплект E20" if ru else "Download E20 set") + "</a></p>"
+            if self.versioned:
+                body += edition_panel(view, action, ru, sender=sender)
+            if not sender and not view.get("withdrawn"):
+                link = f"/delivery/package?documents={package_sha}&amp;lang={language}"
+                caption = "Скачать документы с описью" if ru else "Download documents and contents"
+                if not self.versioned and len(self.release["files"]) == len(INPUTS):
+                    caption = "Скачать опись" if ru else "Download contents"
+                body += f'<p><a class="download-link" href="{link}">{caption}</a></p>'
             if view["decision"] is not None:
                 decision = view["decision"]
-                body += f'<h2>E21 · {labels[decision["response"]["outcome"]]}</h2><p><code>{decision["sha256"]}</code></p>'
+                body += (f'<h2>{labels[decision["response"]["outcome"]]}</h2>'
+                         f'<details><summary>{decision_hash}</summary><code>{decision["sha256"]}</code></details>')
                 notes = decision["response"]["notes"]
                 if notes:
                     body += "<ul>" + "".join(f"<li>{escape(note)}</li>" for note in notes) + "</ul>"
-            else:
-                options = "".join(f'<option value="{value}">{label}</option>' for value, label in labels.items())
-                error_text = _ERROR_TEXT[language].get(error, error) if error else ""
-                notice = f'<p role="alert">{escape(error_text)}</p>' if error_text else ""
-                body += (notice + f'<form method="post" action="{action}">'
+            elif not sender and not view.get("withdrawn"):
+                prompt = "Выберите решение" if ru else "Choose a decision"
+                selected = "" if draft_outcome in labels else " selected"
+                options = f'<option value=""{selected} disabled>{prompt}</option>' + "".join(
+                    f'<option value="{value}"{" selected" if value == draft_outcome else ""}>{label}</option>'
+                    for value, label in labels.items())
+                # Browsers count UTF-16 code units. Allow room for surrogate pairs and let the
+                # server count Unicode characters, returning the complete draft on a length error.
+                hint = "Замечания (до 512 символов)" if ru else "Comments (up to 512 characters)"
+                body += (f'<form method="post" action="{action}" enctype="multipart/form-data">'
                          f'<input type="hidden" name="packageSha256" value="{package_sha}">'
-                         + ('<label>Решение' if ru else '<label>Decision') + f'<select name="outcome">{options}</select></label>'
-                         + ('<label>Замечания' if ru else '<label>Comments') + '<textarea name="notes" maxlength="512"></textarea></label>'
-                         + ('<button>Записать решение E21</button>' if ru else '<button>Record E21 decision</button>') + '</form>')
+                         + ('<label>Решение' if ru else '<label>Decision') + f'<select name="outcome" required>{options}</select></label>'
+                         + f'<label>{hint}<textarea name="notes" maxlength="1024">\n{escape(draft_notes)}</textarea></label>'
+                         + ('<button>Записать решение</button>' if ru else '<button>Record decision</button>') + '</form>')
+        if error:
+            message = _ERROR_TEXT[language].get(error, _ERROR_TEXT[language]["INVALID_FORM"])
+            if self.versioned and error == "STATE_CONFLICT":
+                message = ("Проверьте решения по документам. Для приёмки с условиями укажите замечания." if ru else
+                           "Check the document decisions. For conditional acceptance, add comments.")
+            body = f'<p role="alert">{escape(message)}</p>' + body
         notice = "Учебный комплект · синтетические данные" if ru else "Training handover · synthetic data"
         other_lang = "en" if ru else "ru"
         lang_label = "EN" if ru else "RU"
         skip_label = "Перейти к содержимому" if ru else "Skip to main content"
         prefs_label = "Настройки" if ru else "Preferences"
         signout_label = "Выйти" if ru else "Sign out"
-        lang_href = f"/delivery/customer?lang={other_lang}{tparam}"
-        theme_nav = theme_links("/delivery/customer", language, theme)
+        lang_href = f"{page}?lang={other_lang}{tparam}{suffix}"
+        theme_nav = theme_links(page, language, theme, suffix=suffix)
         tokens = (Path(__file__).with_name("portable") / "tokens.css").read_text(encoding="utf-8")
         html = (
             f'<!doctype html><html lang="{language}" data-theme="{theme}"><head><meta charset="utf-8">'
@@ -368,11 +585,16 @@ class RegisteredDelivery:
             'main{max-width:54rem;margin:28px auto;padding:24px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent)}'
             '.stamp{display:inline-block;border:1px solid var(--active);color:var(--active);padding:4px 9px;font-size:.82rem;font-weight:600}'
             'h1,h2{font-family:var(--serif);font-weight:400;line-height:1.15}code{font-family:var(--mono);overflow-wrap:anywhere}'
+            'article:target,#readiness:target{outline:2px solid var(--link);outline-offset:3px}'
+            '#readiness,article{overflow-wrap:anywhere}#readiness a,.review-download{display:inline-block;padding:7px 0}'
             'a{color:var(--link)}.download-link{display:inline-flex;align-items:center;min-height:36px;padding:4px 0}'
             'label{display:grid;gap:4px;margin:12px 0;color:var(--muted)}'
             'select,textarea,button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--rule);'
             'border-radius:var(--radius);min-height:var(--control);padding:7px 10px}'
             'textarea{width:min(38rem,100%);min-height:6rem}'
+            'main{overflow-wrap:anywhere}main select,main textarea{max-width:100%;min-width:0}'
+            'article{border-top:1px solid var(--rule);padding:8px 0 16px}article h3{margin:.5em 0}'
+            '@media print{form,.download-link,details{display:none}article,li{break-inside:avoid}}'
             'main button{cursor:pointer;background:var(--accent);color:var(--on);border-color:var(--accent)}'
             'main button:hover{text-decoration:underline}[role=alert]{color:var(--bad);background:var(--badbg);padding:8px 10px}'
             ':focus-visible{outline:3px solid var(--focus);outline-offset:2px}'
@@ -430,7 +652,31 @@ class RegisteredDelivery:
         except (TypeError, ValueError, KeyError, RecursionError) as error:
             raise ContractError("DIGEST_MISMATCH", "delivery.history", "consistent issued evidence") from error
 
+    def prepare(self, state, actor):
+        require(all(state["slots"].get(flow, {}).get("active") == pin for flow, pin in self.inputs.items()),
+                "delivery.inputs", "every pinned input is active", "STATE_CONFLICT")
+        self.check_contents(state)
+        if getattr(self.receiver, "inspection", None) is not None:
+            inspection = self.receiver.inspection
+            packets = state["handoverStaging"]["packets"]
+            originals = {flow: Envelope.unpack(packets[pin.manifest_sha256])
+                         for flow, pin in inspection.pins.items()}
+            verified = {flow: inspect_package(env.manifest, env.files, project_id=self.receiver.project_id,
+                         purpose=flow, training=True, expected_scope=self.receiver.scope,
+                         expected_manifest_sha256=inspection.pins[flow].manifest_sha256)
+                        for flow, env in originals.items()}
+            inspection.assess(verified, originals, actor, state["slots"])
+        at = self.clock()
+        utc(at, "delivery.issuedAt")
+        issue = self.issue_record | {"issuedAt": at, "issuerId": actor,
+                                     "deliveryStatus": self.status("prepared", self.archive_sha, "E20-ISSUE", at)}
+        return issue
+
     def operation(self, state, path, actor, data):
+        if self.versioned:
+            return delivery_history.operation(self, state, path, actor, data)
+        require(self.stream not in state.get("handoverEditions", {}), "delivery.plan",
+                "current recipient plan", "STALE_REVISION")
         deliveries = state.get("handoverDeliveries", {})
         require(type(deliveries) is dict, "delivery.history", "stored delivery ledger", "DIGEST_MISMATCH")
         current = deliveries.get(self.key)
@@ -448,13 +694,7 @@ class RegisteredDelivery:
         if path == "/delivery/issue":
             if current is not None:
                 return current["issue"], False
-            require(all(state["slots"].get(flow, {}).get("active") == pin for flow, pin in self.inputs.items()),
-                    "delivery.inputs", "every pinned input is active", "STATE_CONFLICT")
-            self.check_contents(state)
-            at = self.clock()
-            utc(at, "delivery.issuedAt")
-            issue = self.issue_record | {"issuedAt": at, "issuerId": actor,
-                                         "deliveryStatus": self.status("prepared", self.archive_sha, "E20-ISSUE", at)}
+            issue = self.prepare(state, actor)
             state.setdefault("handoverDeliveries", {})[self.key] = {"issue": issue}
             return issue, True
         require(current is not None, "delivery.release", "issued release", "DELIVERY_UNAVAILABLE")

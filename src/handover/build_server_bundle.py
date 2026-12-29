@@ -1,28 +1,30 @@
-"""Build a self-contained source bundle of the local Handover Server rehearsal."""
+"""Build the public Handover Server ZIP or a pinned private local exercise."""
 
 import argparse
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from .server_local import HOST, PERMISSIONS, TRANSFER_PERMISSIONS, TRANSFER_ROUTES, VERSION
+from .examples import INPUT_NAMES, TRANSFER_NAME
 
 
 ROOT = Path(__file__).resolve().parents[2]
 CT3_ARCHIVE = (ROOT / ".local/checks/ho1-ct3-stage/pinned/edwall-contracts-ct3-0.1.0.zip")
 CT3_SHA256 = "4f6b276b701b814a44e58d1d64f4bd37289d320bed5ce82db949097e37dc0656"
+LOCAL_RUNTIME_SHA256 = "3fccc389c7058fe522f336f01cb6b681472025ceb3a23145aadca6102c09de4a"
 SOURCES = (
     "server_local.py", "decision_entry.py", "decision_server.py", "decision_store.py",
     "decisions.py", "intake.py", "readiness.py", "register.py", "portable/tokens.css",
     "server_transfer.py", "server_receive.py", "server_delivery.py", "exchange_out.py", "staging.py",
-    "activation.py", "collaboration.py",
-    "auth.py", "dispatch.py", "build_pair.py", "ui_theme.py",
+    "activation.py", "collaboration.py", "delivery_checks.py", "delivery_history.py", "delivery_view.py", "examples.py",
+    "auth.py", "support_journal.py", "dispatch.py", "build_pair.py", "ui_theme.py",
 )
-FIXTURES = ("e04.json", "e16.json", "e17.json")
-USAGE = """# EDWall Handover · Local Server rehearsal
+USAGE = """# EDWall Handover · Local review exercise
 
-Extract this archive into an empty local directory. From that directory run:
+Extract this archive into an empty local directory. With Python installed, run this command from that directory.
 
     python -B -m handover.server_local serve --data-dir ./local-state --principal reviewer
 
@@ -31,53 +33,131 @@ decision paths. Press Ctrl+C to stop. Omit the principal to start anonymously.
 The operator pins a synthetic identity for this process. The listener is
 restricted to IPv4 loopback. Use only the included synthetic data.
 
-Inspect the bundled rehearsal inputs before startup:
+The system chooses an available port by default. For two servers use separate
+data directories, account files and ports. If a port is busy, choose another
+before starting. Stop both servers before copying their data for backup.
 
-    python -B -m handover.server_local validate-inputs fixtures/ho-1-pre/e04.json fixtures/ho-1-pre/e16.json fixtures/ho-1-pre/e17.json
+Keep the extracted program and the saved records separate. Other programs on
+this computer can reach the local service. To practise with a named reviewer,
+create a training account and enter a new password at the prompt.
 
-To rehearse CT-3 staging and activation with the bundled synthetic E17 packets:
-
-    python -B -m handover.server_local serve --data-dir ./ct3-state --ct3-rehearsal --principal publisher
-
-Use the paths reported by startup in ct3Rehearsal. Each operation is a JSON
-POST. Restart with observer for status/preview or activator for activation, using
-the same data directory. See MODULE.json for the exact request fields.
-
-See MODULE.json for capabilities and gaps. Keep the extracted package separate
-from the SQLite state. Untrusted applications on the same host can reach the
-local listener. Cookie authentication is available as a local training mode:
-
-    python -B -m handover.server_local auth-add --auth-db ./auth.sqlite --username reviewer --password "at-least-8-chars" --role reviewer
+    python -B -m handover.server_local auth-add --auth-db ./auth.sqlite --username reviewer --role reviewer
     python -B -m handover.server_local serve --data-dir ./local-state --auth-db ./auth.sqlite
 
-Then open /login in the browser (or POST the username/password form). The session
-cookie is HttpOnly; capabilities are re-read on every request. --auth-db cannot be
-combined with --identities-file. To enable the registered synthetic receiver,
-pass --receive-policy with an operator-controlled handover-local-receive/1 policy.
-The startup descriptor lists the enabled paths and policy digest. Production
-exchange requires an approved publication profile and supported identity service.
+Open the sign-in address shown at startup. Recording a review does not mean that
+the customer accepted the handover set. This exercise is for sample data only.
+
+After an interruption, sign in with the same account and check the attachment
+list or import history. Files with the same name under one decision are numbered.
+The list shows which files have identical contents. An older program that sends
+no request number gets the existing attachment back if the decision, name and
+contents match. The same rule applies to a repeated import of the same data.
+If several earlier records match, check the saved copies before continuing.
+To add a separate copy, send a new request number. Check the progress of a
+calculation before restarting it. A calculation without a number runs again.
+
+To keep the last 500 refusal references on this computer, add `--support-journal`
+at startup. This optional history contains a number, time, version, step and
+reason. Check the preview before saving a text file. Nothing is sent.
+To look up an entry after restart, replace NUMBER with the reference in the note.
+
+    python -B -m handover.server_local support --data-dir ./local-state NUMBER
+
+The reference identifies a failed attempt. Check decisions in the delivery log.
+
+## Учебная проверка на этом компьютере
+
+Распакуйте архив в пустую папку. Из этой папки выполните первую команду выше.
+Откройте указанный при запуске адрес формы в браузере. Для остановки нажмите Ctrl+C.
+Для работы с паролем создайте учебную учётную запись второй командой, введите новый
+пароль по запросу и запустите программу третьей командой. Используйте только примеры.
+Свободный порт выбирается автоматически. Для двух серверов используйте разные
+папки данных, файлы учётных записей и порты. Если порт занят, выберите другой.
+Перед резервным копированием данных остановите оба сервера.
+Другие программы на компьютере могут обращаться к этому локальному сервису.
+Проверка инженером и решение заказчика о приёмке записываются отдельно.
+
+После обрыва войдите под прежней учётной записью и проверьте вложения или
+историю импорта. Файлы с одинаковым именем у одного решения пронумерованы.
+В списке отмечены точные копии. Если старая программа не передала номер
+запроса, сервер вернёт прежнее вложение при совпадении решения, названия и
+содержимого. Это правило действует и при повторном импорте тех же данных.
+Если найдено несколько прежних записей, сначала проверьте сохранённые копии.
+Для добавления отдельной копии передайте новый номер запроса. Перед повторным
+запуском расчёта проверьте его состояние. Без номера расчёт запускается заново.
+
+Чтобы хранить на этом компьютере номера последних 500 отказов, добавьте при
+запуске `--support-journal`. Журнал содержит номер обращения, время, версию,
+действие и причину. Перед сохранением файла проверьте текст. Отправки нет.
+После перезапуска вместо НОМЕР укажите номер обращения из файла.
+
+    python -B -m handover.server_local support --lang ru --data-dir ./local-state НОМЕР
+
+Номер относится к неудачной попытке. Решение проверяйте в журнале выдачи.
 """
 
 
-def build(output):
-    files = {"handover/" + name: (ROOT / "src/handover" / name).read_bytes() for name in SOURCES}
-    files.update({"fixtures/ho-1-pre/" + name: (ROOT / "fixtures/ho-1-pre" / name).read_bytes()
-                  for name in FIXTURES})
-    scenario = "fixtures/ct3-server/packets.json"
-    files[scenario] = (ROOT / scenario).read_bytes()
-    if sha256(CT3_ARCHIVE.read_bytes()).hexdigest() != CT3_SHA256:
+PUBLIC_REQUIREMENTS = """
+## System requirements
+
+Use Python 3.10 or later. The local form, decision history, attachments and jobs
+work with the standard library. The examples folder contains the requirements,
+observations, model and transfer data. Keep the folder beside the program.
+
+Registered transfers, inspection and delivery require a separately authorized
+installation of edwall-contracts 0.1.4 in the same Python environment. Use only
+the package provided by your administrator. No package is downloaded at startup.
+
+## Системные требования
+
+Используйте Python 3.10 или новее. Для формы проверки, истории решений,
+вложений и заданий достаточно стандартной библиотеки. В папке examples
+находятся требования, наблюдения, модель и данные для передачи. Оставьте
+папку рядом с программой.
+
+Для зарегистрированных передач, ведомости проверки и выдачи установите
+edwall-contracts 0.1.4 в том же окружении Python. Получите пакет у администратора.
+Программа не загружает его при запуске.
+"""
+
+
+def add_private_runtime(files, local_runtime):
+    source = CT3_ARCHIVE if local_runtime is None else local_runtime
+    pin = CT3_SHA256 if local_runtime is None else LOCAL_RUNTIME_SHA256
+    raw = source.read_bytes()
+    if sha256(raw).hexdigest() != pin:
         raise ValueError("CT-3 source archive digest mismatch.")
-    with ZipFile(CT3_ARCHIVE) as archive:
+    with ZipFile(BytesIO(raw)) as archive:
         for name in archive.namelist():
             if not name.endswith("/") and name.startswith(("src/edwall_contracts/", "src/tectum/")):
                 files[name.removeprefix("src/")] = archive.read(name)
-    files["README.md"] = USAGE.encode("utf-8")
-    files["REGISTERED-RECEIVE.md"] = (ROOT / "docs/REGISTERED-RECEIVE.md").read_bytes()
+    return {"CT-3": {"version": "0.1.0" if local_runtime is None else "local-inspection",
+                     "sourceArchiveSha256": pin}}
+
+
+def build(output, *, local_runtime=None, external_contracts=False):
+    if external_contracts and local_runtime is not None:
+        raise ValueError("The public ZIP cannot include a private runtime.")
+    files = {"handover/" + name: (ROOT / "src/handover" / name).read_bytes() for name in SOURCES}
+    for flow, label in INPUT_NAMES.items():
+        original = "fixtures/ho-1-pre/" + flow.lower() + ".json"
+        files["examples/" + label if external_contracts else original] = (ROOT / original).read_bytes()
+    packets = "fixtures/ct3-server/packets.json"
+    scenario = "examples/" + TRANSFER_NAME if external_contracts else packets
+    files[scenario] = (ROOT / packets).read_bytes()
+    bundled = {} if external_contracts else add_private_runtime(files, local_runtime)
+    if external_contracts or local_runtime is not None:
+        for name in ("inspection.py", "inspection_view.py"):
+            files["handover/" + name] = (ROOT / "src/handover" / name).read_bytes()
+    if external_contracts:
+        for name in ("LICENSE", "NOTICE"):
+            files[name] = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
+    files["README.md"] = (USAGE + (PUBLIC_REQUIREMENTS if external_contracts else "")).encode("utf-8")
     manifest = {
         "moduleId": "handover", "edition": "Server", "version": VERSION,
         "status": "synthetic-local-rehearsal", "registeredReceiver": False,
         "dependencies": {"python": ">=3.10", "testedPython": "3.14.7", "externalPackages": [],
-                         "bundled": {"CT-3": {"version": "0.1.0", "sourceArchiveSha256": CT3_SHA256}},
+                         "bundled": bundled,
                          "storage": "SQLite via Python standard library"},
         "launch": ["python", "-B", "-m", "handover.server_local", "serve",
                    "--data-dir", "./local-state"], "bind": HOST,
@@ -97,7 +177,7 @@ def build(output):
             {"name": "background-jobs", "method": "GET/POST", "path": "/collab/jobs"},
             {"name": "withdraw", "method": "POST", "path": "/collab/withdraw", "capability": "withdraw"},
             {"name": "login", "method": "GET/POST", "path": "/login"},
-            {"name": "logout", "method": "GET", "path": "/logout"},
+            {"name": "logout", "method": "POST", "path": "/logout"},
             {"name": "auth-add", "command": "auth-add", "path": "CLI"},
         ],
         "receive": {"available": False, "productionFormats": [], "reason":
@@ -110,12 +190,15 @@ def build(output):
         "registeredSyntheticDelivery": {
             "enabledByDefault": False, "flag": "--delivery-plan",
             "requires": ["--receive-policy", "--auth-db"], "planSchema": "handover-local-delivery/1",
-            "paths": ["/delivery", "/delivery/customer", "/delivery/issue", "/delivery/package", "/delivery/response"],
+            "revisionPlanSchema": "handover-local-delivery/2",
+            "paths": ["/delivery", "/delivery/customer", "/delivery/issue", "/delivery/package", "/delivery/response",
+                      "/delivery/event", "/delivery/original", "/delivery/dispatch"],
         },
         "ct3Rehearsal": {
             "mode": "bundled-synthetic-only", "enabledByDefault": False, "flag": "--ct3-rehearsal",
             "identitySource": "operator-pinned synthetic principal at process startup",
             "roles": {role: sorted(permissions) for role, permissions in TRANSFER_PERMISSIONS.items()},
+            "accountCapabilities": {action: "rehearsal-" + action for action in TRANSFER_ROUTES.values()},
             "storage": "ct3-rehearsal.sqlite", "fixture": scenario, "candidateRevisions": ["R1", "R2"],
             "operations": {
                 action: {"method": "POST", "path": path, "fields": ["revision", "transferId", *{
@@ -128,6 +211,12 @@ def build(output):
         "files": {name: {"bytes": len(data), "sha256": sha256(data).hexdigest()}
                   for name, data in sorted(files.items())},
     }
+    if external_contracts or local_runtime is not None:
+        manifest["registeredSyntheticReceive"]["inspectionPolicy"] = "handover-local-receive/2"
+    if external_contracts:
+        manifest["dependencies"]["optionalPackages"] = ["edwall-contracts==0.1.4"]
+    else:
+        manifest["distribution"] = "private-local-only"
     files["MODULE.json"] = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
     output.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(output, "w", compression=ZIP_DEFLATED) as archive:
@@ -140,8 +229,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path,
                         default=ROOT / ".local/server-bundle" / VERSION / "Handover-Server.zip")
-    output = parser.parse_args().output
-    build(output)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--external-contracts", action="store_true",
+                      help="Build the public archive without private dependencies (default)")
+    mode.add_argument("--local-runtime", type=Path, help="Pinned private runtime for local inspection exercises")
+    mode.add_argument("--private-rehearsal", action="store_true", help="Use the original pinned local exercise")
+    args = parser.parse_args()
+    output = args.output
+    public = args.local_runtime is None and not args.private_rehearsal
+    build(output, local_runtime=args.local_runtime, external_contracts=public)
     print(output.resolve())
 
 

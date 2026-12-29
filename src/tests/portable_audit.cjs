@@ -166,21 +166,70 @@ async function test() {
     }
     await read(packet,/Already received/);
     await read(save("conflict",wrap({...base,review:null})),/Conflict/);
-    await read(save("bad-hash",{...delivered,sha256:"b".repeat(64)}),/SHA-256/);
+    const privateInput = {...delivered,payload:{...base,scope:"Alice@example.org D:\\Secret\\Motor.xlsx"},sha256:"b".repeat(64)};
+    await read(save("private-record",privateInput),/SHA-256/);
+    const help = page.locator("#review-help"), note = help.locator("pre");
+    assert.equal(await note.textContent(),"");
+    assert(await help.locator("button").isDisabled());
+    await help.locator("summary").press("Enter");
+    let number;
+    for (const lang of ["ru","en"]) {
+      await page.selectOption("#language",lang);
+      await help.locator("button:enabled").waitFor();
+      const preview = await note.textContent();
+      const id = preview.match(/\d{6}-\d{6}-\d{6}/)[0];
+      assert.equal(id,number ?? id);
+      number = id;
+      assert.match(preview,lang === "ru" ? /Открытие отчёта Audit/ : /Open an Audit report/);
+      assert.match(preview,/Handover Portable \d+\.\d+\.\d+/);
+      assert(!/Alice|Secret|@|\.xlsx|private-record|auditDigest|[a-f0-9]{32}|file:|\\/.test(preview));
+      const [file] = await Promise.all([page.waitForEvent("download"),help.locator("button").press("Enter")]);
+      assert.equal(file.suggestedFilename(),"Handover-"+id+".txt");
+      assert.equal(fs.readFileSync(await file.path(),"utf8"),preview);
+      await file.saveAs(path.join(output,"support-"+lang+".txt"));
+    }
+    console.log("Support note matches preview in two languages and excludes names, paths, hashes and project data");
     const duplicate = fixture(2);
     duplicate.rows[1].id = duplicate.rows[0].id;
     await read(save("bad-id",wrap(duplicate)), /Rejected/);
+    assert.equal(await help.evaluate(el=>el.open),false);
+    assert.equal(await note.textContent(),"");
+    await help.locator("summary").press("Enter");
+    await help.locator("button:enabled").waitFor();
+    assert(!(await note.textContent()).includes(number));
     const blocked = fixture(2);
     blocked.asOf = "2026-12-26T18:36:00Z";
     blocked.blocked = true;
     blocked.issues = ["UNASSIGNED"];
     Object.assign(blocked.rows[1],{distribution:"unassigned", recipients:[], matches:0});
     Object.assign(blocked.totals[0],{assigned:"1271.17", unassigned:"1271.17"});
+    const brokenText = fixture(2);
+    brokenText.asOf = blocked.asOf;
+    brokenText.rows[0].id = "M-102-\uD800";
+    await read(save("incomplete-id",wrap(brokenText)),/Rejected/);
+    assert.equal(await page.textContent("#audit-sha"),delivered.sha256);
     await read(save("bad-review",wrap({...blocked,review:base.review})),/Rejected/);
     await read(save("bad-totals",wrap({...blocked,totals:base.totals})),/reconcile/);
     assert.equal(await page.textContent("#audit-sha"),delivered.sha256);
     await read(save("blocked",wrap(blocked)),/Packet received/);
+    assert(await help.isHidden());
+    assert.equal(await note.textContent(),"");
     await page.selectOption("#audit-filter","unassigned");
+    // Ctrl+K must work in either keyboard layout without taking over
+    // browser or OS shortcuts with additional modifiers.
+    for (const key of ["k", "л"]) {
+      for (const modifiers of [{shiftKey:true}, {altKey:true}, {}]) {
+        await page.focus("#audit-comment");
+        const observed = await page.evaluate(({key, modifiers}) => {
+          const event = new KeyboardEvent("keydown", {bubbles:true, cancelable:true,
+            ctrlKey:true, code:"KeyK", key, ...modifiers});
+          document.activeElement.dispatchEvent(event);
+          return [event.defaultPrevented, document.activeElement.id];
+        }, {key, modifiers});
+        assert.deepEqual(observed, Object.keys(modifiers).length ?
+          [false,"audit-comment"] : [true,"audit-search"]);
+      }
+    }
     await page.fill("#audit-comment","Manual review");
     assert.ok(await page.isDisabled("#audit-comment-send"));
     const manual = await download(page,"#audit-comment-save","comment");
@@ -193,6 +242,14 @@ async function test() {
     large.asOf = "2026-12-26T18:37:00Z";
     const file = save("large",wrap(large));
     const start = Date.now();
+    // A manual download may be cancelled. Replacing the draft needs an explicit choice.
+    let question;
+    page.once("dialog", async dialog => { question = dialog.message(); await dialog.dismiss(); });
+    await read(file,/^$/);
+    assert.match(question,/unsaved comments/);
+    assert.equal(await page.inputValue("#audit-comment"),"Manual review");
+    assert.equal(await page.textContent("#audit-count"),"1 / 2");
+    page.once("dialog", dialog => dialog.accept());
     await read(file,/Packet received/);
     console.log("rows",size,"bytes",fs.statSync(file).size,"import ms",Date.now()-start);
     assert.equal(await page.locator("#audit-rows tr").count(),25);
@@ -255,6 +312,42 @@ async function test() {
     }
     await app.close();
     console.log("Hub verified all IDs in source order, privacy, scope and receipt binding",size);
+    const anchor = {project:"Water",site:"North",tag:"M-102",position:"M-102",instance:"SN-001",
+      revision:"A",document:"Motor",cell:"works.csv#B2",source:base.inputs[0].sha256,standard:null};
+    for (const [caseName, candidate] of [["valid",anchor],["extra",{...anchor,comment:"private"}],
+      ["source",{...anchor,source:base.inputs[1].sha256}],["cell",{...anchor,cell:"works.csv#B3"}],
+      ["revision",{...anchor,revision:""}],["standard",{...anchor,standard:{revision:"R1"}}]]) {
+      const markup = `<button>Review</button><script>
+        let child;const link = new MessageChannel();
+        document.querySelector("button").onclick=()=>child=open(${JSON.stringify(pathToFileURL(senderFile).href+"?lang=en#audit="+nonce)});
+        onmessage=e=>{
+          if(e.source!==child||e.data.navigation!==1||e.data.nonce!=="${nonce}") return;
+          e.ports[0].postMessage({type:"edwall.audit.send.v1",nonce:e.data.nonce,
+            packet:${JSON.stringify(delivered).replaceAll("<","\\u003c")},anchors:[${JSON.stringify(candidate)},null]},[link.port2]);
+        };
+        window.revoke=()=>link.port1.postMessage({revoke:"denied"});
+      </script>`;
+      const launch = path.join(output,"review-"+caseName+".html");
+      fs.writeFileSync(launch,markup);
+      await sender.goto(pathToFileURL(launch).href);
+      const [review] = await Promise.all([sender.waitForEvent("popup"),sender.click("button")]);
+      await review.locator("#audit-hub-send:enabled").waitFor();
+      assert.equal(await review.isVisible("#hub-source-hint"), caseName === "valid");
+      if (caseName === "valid") {
+        await review.fill("#audit-search","M-102");
+        assert.equal(await review.textContent("#audit-count"), "1 / 2");
+        assert((await review.innerText("#audit-detail")).includes("SN-001"));
+        const copy = await download(review,"#audit-save","original-review");
+        assert.deepEqual(JSON.parse(fs.readFileSync(copy)),delivered);
+        await sender.evaluate(()=>window.revoke());
+        await review.locator("#hub-source-hint").waitFor({state:"hidden"});
+        assert.equal(await review.inputValue("#audit-search"),"");
+      }
+      assert(!(await review.innerText("#audit-detail")).includes("SN-001"));
+      assert((await review.innerText("#audit-hub-status")).includes("no longer available"));
+      await review.close();
+    }
+    console.log("Exact source bindings, archive compatibility, rejection and revocation passed");
     await page.click("#audit-toggle");
     assert.equal(await page.locator("#audit-review").isVisible(),false);
     assert.equal(await page.locator("#passport").isVisible(),true);

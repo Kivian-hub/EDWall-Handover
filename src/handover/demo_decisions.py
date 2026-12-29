@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from .decision_store import DecisionStore, utc_text
 from .decisions import Assessment, ExceptionGrant, Scope, evaluate_decision
 from .readiness import Position, model_link_positions
+from .register import identity
 
 
 def attach_demo_decisions(snapshot: dict, store: DecisionStore) -> dict:
@@ -46,4 +47,13 @@ def attach_demo_decisions(snapshot: dict, store: DecisionStore) -> dict:
                 "author": exception.author, "expires": utc_text(exception.expires_at),
             } if exception else None,
         })
-    return {**snapshot, "decisions": decisions, "decisionReviewAt": utc_text(reviewed_at)}
+    # The exception permits a conditional decision, not closure of the finding.
+    # Attach only to its actual object, never to every object in the decision.
+    entries = snapshot["entries"]
+    if grant:
+        finding = {"met": issue.position.met, "applicability": issue.position.applicability,
+                   "reason": grant.reason, "author": grant.author, "expires": utc_text(grant.expires_at),
+                   "reviewRequired": "DEMO-DECISION-01" in review.review_required}
+        entries = [{**item, "criticalIssues": [*item.get("criticalIssues", ()), finding]}
+                   if identity(item) == issue.object_key else item for item in entries]
+    return {**snapshot, "entries": entries, "decisions": decisions, "decisionReviewAt": utc_text(reviewed_at)}

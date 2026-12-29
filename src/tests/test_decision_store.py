@@ -20,6 +20,12 @@ def test_persisted_history_is_replayable_and_revision_scoped(tmp_path):
         "Temporary deviation approved for the January pilot."
     )
     assert past_view["decisions"][0]["reviewRequired"] is True
+    assert not any("criticalIssues" in row for view in (current, current_view, past) for row in view["entries"])
+    affected, = [row for row in past_view["entries"] if row.get("criticalIssues")]
+    assert (affected["objectId"], affected["objectRevision"]) == ("EQ-007", "R02")
+    finding, = affected["criticalIssues"]
+    assert finding["reviewRequired"] and not finding["met"] and finding["applicability"] == "required"
+    assert finding["expires"] == past_view["decisions"][0]["exception"]["expires"]
 
     reopened = DecisionStore(path)
     assert attach_demo_decisions(current, reopened) == current_view

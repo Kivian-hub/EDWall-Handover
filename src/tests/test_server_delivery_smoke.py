@@ -48,6 +48,27 @@ def test_login_html_has_csp_skip_link_header_and_light_default():
     assert "prefers-reduced-motion" in html
 
 
+def test_collaboration_counts_filtered_decisions_and_attachments(tmp_path):
+    case = build_case(demo_snapshots()[1])
+    server = DecisionServer(DecisionStore(tmp_path / "decisions.sqlite"), case, PERMISSIONS, lambda: AT)
+    workspace = CollabWorkspace(tmp_path / "collab.sqlite")
+    collab = CollabApplication(server, workspace, lambda: AT)
+    assert server.submit("reviewer", "Review-001", "conditional", lambda status, data: status) == 201
+    for name in ("Pump-01.txt", "Pump-02.txt"):
+        workspace.add_attachment("Review-001", name, "Notes", "reviewer", AT)
+
+    for lang, links, attachments, matches in (
+        ("en", "Decision links", "Attachments", "Matches"),
+        ("ru", "Ссылки на решения", "Вложения", "Совпадения"),
+    ):
+        for query, decisions, files in (("Review", 1, 2), ("Pump-01", 0, 1), ("missing", 0, 0)):
+            status, _, html = _call_with_headers(collab, "/collab", f"lang={lang}&q={query}")
+            assert status == 200
+            assert f"<h2>{links} · {matches} · {decisions}</h2>" in html
+            assert f"<h2>{attachments} · {matches} · {files}</h2>" in html
+            assert html.count('href="/collab/attachments/') == files
+
+
 def test_collab_and_entry_security_headers_and_structure(tmp_path):
     snapshot = demo_snapshots()[1]
     case = build_case(snapshot)
@@ -97,7 +118,8 @@ def test_banner_svgs_parse_as_strict_xml():
         assert root.tag.endswith("svg")
         text = path.read_text(encoding="utf-8")
         assert "E28–E30" not in text
-        assert "E04 · E16–E21 · E30" in text
+        assert "CUSTOMER HANDOVER" in text
+        assert all(code not in text for code in ("E04", "E16", "E21", "E30"))
 
 
 def test_server_delivery_source_security_headers_and_error_map():

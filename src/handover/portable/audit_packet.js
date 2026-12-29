@@ -4,7 +4,7 @@ const AuditPacket = (() => {
   const digest = value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
   const valid = (ok, reason = "auditInvalid") => { if (!ok) throw new Error(reason); };
   const string = (v, length = 4096) =>
-    typeof v === "string" && v.length <= length && v.trim() !== "" && !v.includes("\0");
+    typeof v === "string" && v.length <= length && v.trim() !== "" && !/[\0\uD800-\uDFFF]/u.test(v);
   function shape(value, names) {
     valid(value !== null && typeof value === "object" && !Array.isArray(value) &&
       Object.keys(value).length === names.length && names.every(name => Object.hasOwn(value, name)));
@@ -127,15 +127,16 @@ const AuditPacket = (() => {
   function inbox() {
     // Retain only content identities. The UI keeps one current packet in memory.
     const accepted = new Map();
-    return async (packet, nonce = "") => {
+    return async (packet, nonce = "", allowReplace = () => true) => {
       const recipients = await inspect(packet);
       const {sha256, payload} = packet;
       const key = JSON.stringify([payload.scope, new Date(payload.asOf).toISOString()]);
       const prior = accepted.get(key);
       valid(!prior || prior === sha256, "auditConflict");
+      if (!allowReplace()) return null;
       accepted.set(key, sha256);
       return {packet, recipients, receipt: receipt(nonce, sha256, payload.rows.length, prior ? "duplicate" : "received")};
     };
   }
-  return {inbox, read, receipt};
+  return {inbox, read, receipt, inspect};
 })();
