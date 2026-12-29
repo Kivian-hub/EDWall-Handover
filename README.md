@@ -137,3 +137,23 @@ EDWall Handover помогает подготовить данные и доку
 From a source checkout, run `python -B -m pytest -rs src/tests` for standalone checks. With the matching Audit and Contracts packages installed, add `--with-integration` for [cross-application checks](fixtures/contracts/README.md).
 
 OCR читает кириллицу и латиницу вместе и выводит теги латиницей. Например, в обозначении «Р-101» кириллическая «Р» становится латинской «P». Сверяйте результат с исходным фрагментом и подсветкой, особенно если в обозначении есть другие кириллические буквы. Написание в текстовом слое PDF и правила Standard сохраняются.
+
+## Sharing a project
+
+**With Hub.** On the same computer, configure one project per server and set the process variable `EDWALL_HUB_CONFIG` to that module's private connection file. Use the same project name throughout. Restart the server. Restoring the connection retries pending changes. Check the displayed connection status before using cached data.
+
+**Without Hub, including Portable.** In Audit, review the PDF and mark it as checked. Choose **Excel** or **CSV** under **Register format**. Save confirmed links for Handover separately. In the receiving module, open **Document links**, load the register, check the project and confirm. Transfer the original file without editing or resaving it. Use the PDF or Excel review report for comments. Documents and links created in 3D stay there. Export model tags separately for Audit. Keep all files in storage authorized for the project.
+
+## Обмен данными проекта
+
+**С Hub.** На одном компьютере настройте один проект на каждый сервер. Задайте каждому процессу свою переменную `EDWALL_HUB_CONFIG` с путём к закрытому файлу подключения этого модуля. Название проекта должно совпадать. Перезапустите сервер. При восстановлении связи сервер повторит передачу. Перед работой с сохранёнными записями проверьте состояние подключения.
+
+**Без Hub, в том числе в Portable.** В Audit завершите проверку PDF и нажмите «Проверен». В поле «Формат реестра» выберите **Excel** или **CSV**. Отдельно сохраните подтверждённые связи для Handover. В принимающем модуле откройте «Связи с документами», выберите файл, проверьте проект и подтвердите загрузку. Передавайте исходную выгрузку без правок и пересохранения. Для замечаний используйте отчёт в PDF или Excel. Документы и связи из 3D остаются в 3D. Теги модели для Audit можно сохранить отдельно. Храните файлы только в разрешённой папке проекта.
+
+## Project selection and revisions
+
+Choose the project before receiving links. Each checked revision retains its own approved tag references. The current view excludes earlier revisions. Choose a specific revision to inspect the earlier evidence, including revisions with no accepted tags.
+
+## Выбор проекта и ревизии
+
+Выберите проект перед приёмом связей. За каждой проверенной редакцией сохраняются подтверждённые связи. Для просмотра истории выберите нужную ревизию. В списке видны и ревизии без принятых тегов.

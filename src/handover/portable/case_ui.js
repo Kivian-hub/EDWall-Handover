@@ -25,6 +25,41 @@ const PortableCase = (() => {
   const api=globalThis.EDWallPDF;
   const panelSettings={module:"Handover",language:()=>byId("language").value};
   let standaloneProject="";
+  const registryProjects=new Map(),projectPicker=document.createElement("select");
+  const projectInput=document.createElement("input"),chooseProject=document.createElement("button");
+  const switcher=document.createElement("div");
+  chooseProject.type="button";
+  function projectNames(){
+    const ru=byId("language").value==="ru";
+    projectPicker.setAttribute("aria-label",ru?"Выбор проекта":"Select project");
+    projectInput.placeholder=ru?"Название проекта":"Project name";projectInput.maxLength=512;
+    chooseProject.textContent=ru?"Открыть проект":"Open project";
+    projectPicker.replaceChildren(new Option(ru?"Проект":"Project",""),
+      ...[...registryProjects.keys()].map(name=>new Option(name,name)));
+    projectPicker.value=standaloneProject;
+  }
+  function saveProject(state){
+    checkProject(state.project);
+    standaloneState=state;standaloneProject=state.project;
+    registryProjects.set(standaloneProject,{state,pdf:standalonePDF.current()});
+    projectNames();
+  }
+  function switchProject(name){
+    if(!name||name===standaloneProject)return;
+    if(standaloneState)saveProject(standaloneState);
+    standalonePDF.clear();
+    const restored=registryProjects.get(name);
+    standaloneProject=name;standaloneState=restored?.state||EDWallLinks.empty(name);
+    if(restored?.pdf)standalonePDF.load(restored.pdf);
+    saveProject(standaloneState);
+    projectInput.value="";standalone.refresh();
+  }
+  switcher.append(projectPicker,projectInput,chooseProject);
+  byId("standalone-links").before(switcher);
+  projectPicker.onchange=()=>switchProject(projectPicker.value);
+  chooseProject.onclick=()=>switchProject(projectInput.value.trim());
+  byId("language").addEventListener("change",projectNames);
+  projectNames();
   function checkProject(project) {
     const selectedProject=standaloneProject || standaloneState?.project || standalonePDF.current()?.project;
     if(selectedProject && project!==selectedProject) throw new Error("project");
@@ -38,11 +73,11 @@ const PortableCase = (() => {
   };
   const standalonePDF=api.mount({...panelSettings,host:byId("standalone-pdf"),project:()=>standaloneState?.project || standaloneProject,
     onLinks:snapshot=>{
-      standaloneState=standaloneState ? EDWallLinks.merge(standaloneState,snapshot) : snapshot;
+      saveProject(standaloneState ? EDWallLinks.merge(standaloneState,snapshot) : snapshot);
       standalone.refresh();
     }});
   const standalone=RegisterBridge.mount({host:byId("standalone-links"),onFile:scanFile(standalonePDF),
-    get:()=>standaloneState,set:state=>{checkProject(state.project);standaloneState=state;}});
+    get:()=>standaloneState,set:saveProject});
   const casePDF=api.mount({...panelSettings,host:$("pdf"),project:()=>book?.links.project || "",
     async onLinks(snapshot) {
       if(!book) throw new Error("changed");
@@ -109,7 +144,7 @@ const PortableCase = (() => {
     $("reply").hidden=value!=="reply";
     byId("global-nav").dataset.mode=value;
     $("copy").hidden=value!=="sample";
-    byId("standalone-pdf").hidden=byId("standalone-links").hidden=value!=="sample";
+    switcher.hidden=byId("standalone-pdf").hidden=byId("standalone-links").hidden=value!=="sample";
     $("resume").hidden=!book || value==="work";
     if (!byId("audit-review").hidden) AuditReview.show(false);
     if (value==="work") $("title").focus();

@@ -23,6 +23,9 @@
   try {
     const data=await read(await fetch(endpoint,{cache:"no-store"}));
     current=data.documentLinks;
+    const picker=document.createElement("div");
+    host.before(picker);
+    api.projectPicker(picker,current.registry.project,data.hub,lang==="ru");
     writable=data.writable;
     async function save(state) {
         const next=await api.seal(state);
@@ -41,14 +44,15 @@
           throw error;
         }
     }
-    const settings={module:"Handover",language:()=>lang};
+    let sources=data.sources;
+    const settings={module:"Handover",sources:()=>sources,connected:!!data.hub,language:()=>lang};
     pdf=globalThis.EDWallPDF.mount({...settings,host:document.getElementById("pdf"),
       project:()=>current?.registry.project || "",
       onLinks:writable ? async state=>{
         const permitted=api.select(state,data.tags);
-        if(!permitted.events.length) throw new Error("project");
+        if(!permitted.events.length&&!permitted.editions?.length) throw new Error("project");
         await save(api.merge(current.registry,permitted));
-        if(permitted.events.length!==state.events.length) {
+        if(permitted.events.length!==state.events.length||permitted.editions?.length!==state.editions?.length) {
           say("Only tags in this revision were saved. Check the other matches in the PDF report.",
               "Сохранены только теги текущей редакции. Остальные совпадения проверьте в отчёте по PDF.");
         }
@@ -58,6 +62,32 @@
       onFile:async(file,revision)=>pdf.scan({name:file.name,revision,file}),
       set:save});
     view.show();
+    if(data.hub){
+      const tell=hub=>hub.online ? say("Linked through Hub","Подключено через Hub") :
+        say("Hub offline. Showing saved links.","Hub недоступен. Показаны сохранённые связи.");
+      tell(data.hub);
+      let polling=false;
+      const timer=setInterval(async()=>{
+        if(!current || polling || document.hidden)return;
+        polling=true;
+        try{
+          const reply=await fetch(endpoint,{cache:"no-store"});
+          if([401,403].includes(reply.status)){disable();clearInterval(timer);return;}
+          const fresh=await read(reply);
+          if(!current)return;
+          if(!fresh.hub){disable();clearInterval(timer);return;}
+          if(JSON.stringify(fresh.hub.projects)!==JSON.stringify(data.hub.projects)){
+            data.hub.projects=fresh.hub.projects;
+            picker.replaceChildren();api.projectPicker(picker,current.registry.project,fresh.hub,lang==="ru");
+          }
+          sources=fresh.sources;
+          if(current.sha256!==fresh.documentLinks.sha256){current=fresh.documentLinks;view.refresh();}
+          tell(fresh.hub);
+        }catch{say("Check the server connection.","Проверьте подключение к серверу.");}
+        finally{polling=false;}
+      },4000);
+      window.addEventListener("pagehide",()=>clearInterval(timer));
+    }
   } catch { disable(); }
   window.addEventListener("pagehide",disable);
 })();
