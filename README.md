@@ -65,6 +65,8 @@ The [Server ZIP](https://github.com/Kivian-hub/EDWall-Handover/releases/latest/d
 
 [Server guide](docs/SERVER.md) · [Checksums](https://github.com/Kivian-hub/EDWall-Handover/releases/latest/download/SHA256SUMS.txt) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSE)
 
+OCR reads Cyrillic and Latin together. It outputs Latin tag codes, for example Р-101 becomes P-101. Check the source excerpt and the highlighted area, especially when the designation uses other Cyrillic characters. Selectable PDF text and published Standard rules keep their original spelling.
+
 ## Русский
 
 EDWall Handover помогает подготовить данные и документы на оборудование для передачи заказчику и службе эксплуатации. В паспорте каждой единицы оборудования собраны согласованные характеристики, ссылки на подтверждающие документы и объекты 3D-модели.
@@ -133,3 +135,5 @@ EDWall Handover помогает подготовить данные и доку
 ## Verification scope
 
 From a source checkout, run `python -B -m pytest -rs src/tests` for standalone checks. With the matching Audit and Contracts packages installed, add `--with-integration` for [cross-application checks](fixtures/contracts/README.md).
+
+OCR читает кириллицу и латиницу вместе и выводит теги латиницей. Например, в обозначении «Р-101» кириллическая «Р» становится латинской «P». Сверяйте результат с исходным фрагментом и подсветкой, особенно если в обозначении есть другие кириллические буквы. Написание в текстовом слое PDF и правила Standard сохраняются.
