@@ -37,3 +37,11 @@ Thumbs.db
 credentials*.json
 secrets*.json
 auth*.sqlite
+/legacy/impact-1.2/Tectum-Impact-1.2/08-LOGIC.md
+/legacy/impact-1.2/Tectum-Impact-1.2/10-UI.md
+/legacy/impact-1.2/Tectum-Impact-1.2/11-ACCEPTANCE.md
+/legacy/impact-1.2/Tectum-Impact-1.2/TRACE.md
+/legacy/impact-1.2/Tectum-Impact-1.2/plan/cards/H03.md
+/legacy/impact-1.2/Tectum-Impact-1.2/plan/cards/I04.md
+/legacy/impact-1.2/Tectum-Impact-1.2/plan/cards/Q01.md
+/legacy/impact-1.2/Tectum-Impact-1.2/plan/cards/Q02.md

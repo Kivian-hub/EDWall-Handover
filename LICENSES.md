@@ -1,6 +1,6 @@
 # License summary — Handover
 
-First-party source in this repository: Apache-2.0 (LICENSE, NOTICE). Legacy Tectum Impact import (legacy/impact-1.2) is historical training material included unchanged for regression tests; it is not relicensed here — review original terms before external publication.
+First-party source in this repository: Apache-2.0 (LICENSE, NOTICE). The source tree includes selected, unmodified Tectum Impact examples (legacy/impact-1.2) for regression tests; it is not relicensed here — review original terms before external publication.
 
 Local review uses the Python standard library. Registered transfer, inspection and delivery require a separately authorized copy of edwall-contracts 0.1.4.
 

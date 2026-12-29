@@ -4,7 +4,7 @@
   "serialNumber": "ew08-handover-local-sbom-3",
   "version": 3,
   "metadata": {
-    "timestamp": "2026-12-29T04:41:36+00:00",
+    "timestamp": "2026-12-29T06:24:57+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
@@ -368,8 +368,8 @@
     },
     {
       "path": ".gitignore",
-      "bytes": 473,
-      "sha256": "d97b6081f764c4c9fdd0c1d0994f50d64d516f93da9a5fca04b60519e36b909e"
+      "bytes": 889,
+      "sha256": "dbdbf1940ea27806b99f5b74a034ee38ca07d81fd5734dc86a66d1138fa11ee3"
     },
     {
       "path": "CHANGELOG.md",
@@ -383,8 +383,8 @@
     },
     {
       "path": "CONTRIBUTING.md",
-      "bytes": 1481,
-      "sha256": "ac9b9c884b74feccbe3cc2780c8692b87f6b0ac622a724c9ea723fb1a1f20056"
+      "bytes": 1488,
+      "sha256": "bd7c262d2f06a6d983f8d56f142e4fed9ff9e05e90b48b3fe4f48413f78154c5"
     },
     {
       "path": "LEGACY-MAP.json",
@@ -403,13 +403,13 @@
     },
     {
       "path": "NOTICE",
-      "bytes": 923,
-      "sha256": "2bc0113a2802044d158b4fd6af610c48090b0efccd91210ad0c0b8662a0b3839"
+      "bytes": 933,
+      "sha256": "e67c64db7c3f09f086bd209360bbaef41c4d1390a25aba3f1baf5a3524731239"
     },
     {
       "path": "README.md",
-      "bytes": 14608,
-      "sha256": "ae37780e30c9ca24415c0f59a69359e2624ee9a74fdc366b743129778026cb16"
+      "bytes": 6948,
+      "sha256": "4c52936979446e5c564177bedbcb38a905e16dfbe08264e04ee9b83ca7b30b34"
     },
     {
       "path": "RELEASE-NOTES.md",
@@ -432,24 +432,19 @@
       "sha256": "0bc39d7a36464b1dc04b7f2d2a84ece926ddd53576a97659809bbeedf9a5d46e"
     },
     {
-      "path": "docs/CLAIMS-MATRIX-HANDOVER.md",
-      "bytes": 5384,
-      "sha256": "3b0962fedc76c1f312d5e0daa6f3f8ddb16606b509ca70f2e3be947ff357d0ca"
-    },
-    {
-      "path": "docs/EW-08-HANDOVER.md",
-      "bytes": 3496,
-      "sha256": "10aca9532c65d238cb0a3cdefa5d64e03181b49ad321806cfd022ad0d4fd0f48"
-    },
-    {
       "path": "docs/REGISTERED-RECEIVE.md",
       "bytes": 6588,
       "sha256": "c9082730142c023e53dc1b400a5fbb58c4e86bb05817778e00a797c17f6faf1e"
     },
     {
+      "path": "docs/SERVER.md",
+      "bytes": 10337,
+      "sha256": "528e08dc3dc4412025604806c35e9e4c2ae7eee44bce4c24419f02ca304e6959"
+    },
+    {
       "path": "docs/THREAT-MODEL-HANDOVER.md",
-      "bytes": 5227,
-      "sha256": "ae3ef26a84c0c88896ed355c572da61e707af9667d9cb8a69895eb0be7d7266f"
+      "bytes": 4050,
+      "sha256": "9bf6d1c9b4193b5295488574f2c01db051e1943f446d1676907d16d09188879d"
     },
     {
       "path": "docs/images/banner-dark.svg",
@@ -462,54 +457,39 @@
       "sha256": "6ec99b5ab845b457583a70f533514212b2106adb170431bd92a8170357541cd1"
     },
     {
-      "path": "docs/images/handover-atlas-dark.png",
-      "bytes": 72884,
-      "sha256": "28e420131c51080be8221591d195f3b03a658b4f047a24a859baa1d5dc901621"
-    },
-    {
       "path": "docs/images/handover-dark.png",
-      "bytes": 74126,
-      "sha256": "9a8ac539d200043fc96a68137794cd5e4f350bf0c81fd79c3db9e09f1e2e94ca"
-    },
-    {
-      "path": "docs/images/handover-decision.png",
-      "bytes": 42948,
-      "sha256": "65d77a6ab3485091b686495704d9011e768c200c44fb9849f507f30b1678e447"
-    },
-    {
-      "path": "docs/images/handover-eims-light.png",
-      "bytes": 74723,
-      "sha256": "3996cfa11bc3ee47992e36772a027973c96916e4e3fd37f00278dda3da129bab"
+      "bytes": 65977,
+      "sha256": "4d6b47e553f505ad472c02ecc42cb672a1f7e4d3aba9f99bec4e4acfe8af41e9"
     },
     {
       "path": "docs/images/handover-light.png",
-      "bytes": 71886,
-      "sha256": "5960a0f109008e4231bf8238fc14ea6418722a9e1df4d8be414ecee948c919a4"
+      "bytes": 66584,
+      "sha256": "ec44e5d0c4a63b829886294ae4f24a99c5720b69f95d40ef39372b0a4f862e5d"
     },
     {
       "path": "docs/images/handover-mobile.png",
-      "bytes": 35025,
-      "sha256": "04b06dc3cb80bdae2654532419abb6026826821a14fc81d01d6a40091f0f5b8e"
+      "bytes": 31361,
+      "sha256": "9d7b2ff397912f26b30c10e10359e94732ae36c85245aab5a7b3329819328bce"
+    },
+    {
+      "path": "docs/images/handover-readiness-ru.png",
+      "bytes": 55158,
+      "sha256": "465267c173d8e55738b311c826424dc1f5e3a21a5cca7454f01fb6e226f388a2"
     },
     {
       "path": "docs/images/handover-readiness.png",
-      "bytes": 47253,
-      "sha256": "09095d20ee2b13f08532576b9fc9af577534524200122d289bdbecd0b382211c"
+      "bytes": 50939,
+      "sha256": "2c6bba67d43314f8e1819d8153a20d13a0fd2944e545a5bb8ec15c0a18e87f87"
     },
     {
       "path": "docs/images/handover-ru.png",
-      "bytes": 76151,
-      "sha256": "28bdfef20822fa09b922246d4697aeb5e2b53a4a9791ae4e4ca9359b517ac2c1"
+      "bytes": 70499,
+      "sha256": "55208d773adbc3094714487455132d3167f5b4855387d1d700825ee8363f709b"
     },
     {
       "path": "docs/images/handover-search.png",
-      "bytes": 76790,
-      "sha256": "ccd9e68bb4ea27a92efdd2ca653ac4ba26f5bf8c82a0b291d6afe89aff16f9f3"
-    },
-    {
-      "path": "docs/images/handover-workspace.png",
-      "bytes": 53518,
-      "sha256": "6128949d57e4bf8c3dad6d42e6f40dc01e5ba8f012264f3282afcfb3d58288bd"
+      "bytes": 68990,
+      "sha256": "b2f039a0735372eb70caa5e1ba85a58f421153b6cdbf8acacce389f52b97bb5f"
     },
     {
       "path": "fixtures/contracts/README.md",
@@ -565,26 +545,6 @@
       "path": "legacy/impact-1.2/Tectum-Impact-1.2/04-DECISIONS.md",
       "bytes": 16478,
       "sha256": "c0935e23e55ed7ad1ff7809e2034384a7185d998a0bda73bdc9118712b5b20c8"
-    },
-    {
-      "path": "legacy/impact-1.2/Tectum-Impact-1.2/08-LOGIC.md",
-      "bytes": 56323,
-      "sha256": "8e857571b738a9f86c370040206737574f2e0fc1e584f3549e36e4ade1286dc3"
-    },
-    {
-      "path": "legacy/impact-1.2/Tectum-Impact-1.2/10-UI.md",
-      "bytes": 16530,
-      "sha256": "7b62a1d0de8392441737aab9966862cdb405e9f7fe1e7c9008b15d7a92ab640d"
-    },
-    {
-      "path": "legacy/impact-1.2/Tectum-Impact-1.2/11-ACCEPTANCE.md",
-      "bytes": 15908,
-      "sha256": "9d223a2443aa02f4dc0e7bc021292c57b2490f8e127134caefabd8ffc275a2ed"
-    },
-    {
-      "path": "legacy/impact-1.2/Tectum-Impact-1.2/TRACE.md",
-      "bytes": 5495,
-      "sha256": "39e9cd7671b3e75e941c3cb3ebb185af553cec4129a40bea195fc5ed9ad86f8e"
     },
     {
       "path": "legacy/impact-1.2/Tectum-Impact-1.2/contracts/manifest.schema.json",
@@ -822,26 +782,6 @@
       "sha256": "497607d6f50cc12b24da14619935f98720c580c7eacfd7d27d6bc66283da6bfa"
     },
     {
-      "path": "legacy/impact-1.2/Tectum-Impact-1.2/plan/cards/H03.md",
-      "bytes": 4071,
-      "sha256": "ad6e513cc03466fb435a1302e44f6a8cc0b17683c4a1427ee40bac0686ec0f34"
-    },
-    {
-      "path": "legacy/impact-1.2/Tectum-Impact-1.2/plan/cards/I04.md",
-      "bytes": 4074,
-      "sha256": "0b1ef1f2b469aa6a0f1eec0f4a8b033c6e4092c4ab1997ba88363ee902b68280"
-    },
-    {
-      "path": "legacy/impact-1.2/Tectum-Impact-1.2/plan/cards/Q01.md",
-      "bytes": 3972,
-      "sha256": "c499bf37cd68bdc42e5a35995d0b73403789cae5c2af2ae23c7e6399b9289fcc"
-    },
-    {
-      "path": "legacy/impact-1.2/Tectum-Impact-1.2/plan/cards/Q02.md",
-      "bytes": 3882,
-      "sha256": "5924c4a1061cd9c0787d8bad1c827103a253cf13424b1c5d48c6c5b60e5fa081"
-    },
-    {
       "path": "legacy/impact-1.2/Tectum-Impact-1.2/sample/README.md",
       "bytes": 3832,
       "sha256": "75b5552e86159246ec768b642acf5b0a90d2e3f232a51ad629a170adadb6bede"
@@ -943,8 +883,8 @@
     },
     {
       "path": "scripts/generate_sbom.py",
-      "bytes": 9912,
-      "sha256": "225db79fc13f78157e68e86fbda58961c0d87e2d686947583a04b1966ddcd798"
+      "bytes": 9885,
+      "sha256": "a5817e329c913204ce2b91212015b15e1fadc9a39db4f14a28a24928279fa64e"
     },
     {
       "path": "src/handover/activation.py",

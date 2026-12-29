@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate an offline CycloneDX-style SBOM and license summary for Handover (EW-08 metadata)."""
+"""Generate an offline CycloneDX-style SBOM and license summary for Handover."""
 from ast import Import, ImportFrom, parse, walk
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -142,7 +142,7 @@ def main():
             "boundary": "Offline local inventory. No network/license database. Not a legal or vulnerability certification; no clean-license claim."}
     (ROOT/"SBOM.json").write_text(json.dumps(sbom, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     lines = ["# License summary — Handover", "",
-             "First-party source in this repository: Apache-2.0 (LICENSE, NOTICE). Legacy Tectum Impact import (legacy/impact-1.2) is historical training material included unchanged for regression tests; it is not relicensed here — review original terms before external publication.", "",
+             "First-party source in this repository: Apache-2.0 (LICENSE, NOTICE). The source tree includes selected, unmodified Tectum Impact examples (legacy/impact-1.2) for regression tests; it is not relicensed here — review original terms before external publication.", "",
              "Local review uses the Python standard library. Registered transfer, inspection and delivery require a separately authorized copy of edwall-contracts 0.1.4.", "",
              "Development/test runners observed locally (not runtime dependencies):", ""]
     for c in components:
