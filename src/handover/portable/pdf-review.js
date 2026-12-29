@@ -233,7 +233,7 @@
     return [...new Set((report?.documents||[]).filter(d=>d.standard.package===standard.package)
       .flatMap(d=>d.inspection?.masks||[]))].slice(0,200);
   }
-  async function recognize(bytes,locations,progress=()=>{},language="eng") {
+  async function recognize(bytes,locations,progress=()=>{},language="eng+rus") {
     const result=[];
     for(const block of locations) {
       if(block.text?.trim() || !bytes || !global.EDWallOCR) {result.push(block);continue;}
@@ -258,13 +258,23 @@
     }
     return result;
   }
-  function ocrLanguage(standard){
-    const all=prepare(standard).supported.map(c=>c.ref.expression).join("");
-    return /[А-Яа-яЁё]/.test(all)?(/[a-zA-Z]/.test(all)?"eng+rus":"rus"):"eng";
+  // OCR only. Preserve the original token and coordinates in the review.
+  const glyphs = Object.freeze({
+    А:"A",Б:"B",В:"B",Г:"G",Д:"D",Е:"E",Ё:"E",Ж:"ZH",З:"Z",И:"I",Й:"Y",К:"K",
+    Л:"L",М:"M",Н:"H",О:"O",П:"P",Р:"P",С:"C",Т:"T",У:"Y",Ф:"F",Х:"X",Ц:"TS",
+    Ч:"CH",Ш:"SH",Щ:"SHCH",Ъ:"",Ы:"Y",Ь:"",Э:"E",Ю:"YU",Я:"YA",І:"I",Ї:"I",Є:"E",
+    Ґ:"G",Ў:"Y",Ј:"J",Ѕ:"S",Ә:"A",Ғ:"G",Қ:"K",Ң:"N",Ө:"O",Ұ:"U",Ү:"Y",Һ:"H"
+  });
+  function latinTag(value) {
+    return value.replace(/\p{Script=Cyrillic}/gu,c => {
+      const upper = c.toUpperCase(), mapped = glyphs[upper];
+      if (mapped === undefined) return c;
+      return c === upper ? mapped : mapped.toLowerCase();
+    });
   }
   async function inspectPDF({name,revision="",bytes,standard,project,origin="Audit",masks=[]}) {
     const sha256=await hash(bytes);
-    const locations=await recognize(bytes,await global.EDWallReadPDF(bytes),undefined,ocrLanguage(standard));
+    const locations=await recognize(bytes,await global.EDWallReadPDF(bytes));
     return scan({name,revision,sha256,locations,project,origin,standard,masks});
   }
   // Self-contained Open XML workbook. All user input is inline text, never a formula.
@@ -490,13 +500,24 @@
       if(!content.trim()){doc.unreadable.push(page);continue;}
       const tokens=/[\p{L}\p{N}]+(?:[_.:\/\-\u2010-\u2015\u2212]+[\p{L}\p{N}]+)*/gu;
       for(const m of content.matchAll(tokens)) {
-        const tag=m[0];
-        if(tag.length>128)continue;
-        const match=classify(tag);
+        const raw=m[0];
+        if(raw.length>128)continue;
+        const location=block.boxes?.find(b=>m.index>=b.at && m.index+raw.length<=b.at+b.length);
+        const tag=block.boxes ? latinTag(raw) : raw;
+        if(!tag || tag.length>128)continue;
+        let match=classify(tag);
+        if(block.boxes && raw!==tag) {
+          // Raw matches can identify a class, never approve a Latin
+          // spelling that does not itself satisfy the published rule.
+          const original=classify(raw);
+          if(original && (!match || (match.kind==="near" && original.kind==="exact")))
+            match={kind:"near",classes:original.classes};
+          if(match && /[ъь]/iu.test(raw))match={...match,kind:"near"};
+        }
         if(!match)continue;
         ok(doc.items.length<150000,"limit");
-        const fragment=clean(content.slice(Math.max(0,m.index-60),m.index+tag.length+60)).trim();
-        const location=block.boxes?.find(b=>m.index>=b.at && m.index+tag.length<=b.at+b.length);
+        const context=clean(content.slice(Math.max(0,m.index-60),m.index+raw.length+60)).trim();
+        const fragment=raw===tag ? context : context+" → "+tag;
         const where=location?{method:"ocr",box:location.box}:{};
         doc.items.push({tag,...match,page,offset:m.index,fragment,reviews:[],...where});
       }
@@ -1108,7 +1129,7 @@ function columnLabel(index) {
       const existing=current()?.documents.find(d=>key(d)===key({...src,revision:String(src.revision||""),standard}));
       if(existing){cache(existing,src);pending.delete(signature);label();return current();}
       if(!src.locations?.length)src.locations=await (opts.extract || global.EDWallReadPDF)(src.bytes);
-      src.locations=await recognize(src.bytes,src.locations,(i,n)=>announce(t("ocr")+" "+i+" / "+n),ocrLanguage(data));
+      src.locations=await recognize(src.bytes,src.locations,(i,n)=>announce(t("ocr")+" "+i+" / "+n));
       src.masks=masksOf(current(),standard);
       fresh(token);
       const nextReport=scan({...src,origin:opts.module,project:app() || current()?.project || standard.project,standard:data});
@@ -1424,8 +1445,8 @@ function columnLabel(index) {
         const clip=document.createElement("canvas");
         clip.width=Math.ceil(rect[2]*canvas.width);clip.height=Math.ceil(rect[3]*canvas.height);
         clip.getContext("2d").drawImage(canvas,-rect[0]*canvas.width,-rect[1]*canvas.height);
-        global.EDWallOCR?.(clip,{single:true}).then(words=>{
-          if(!text.value && text.isConnected){text.value=words.map(w=>w.text).join("").trim();text.oninput();}
+        global.EDWallOCR?.(clip,{single:true,language:"eng+rus"}).then(words=>{
+          if(!text.value && text.isConnected){text.value=latinTag(words.map(w=>w.text).join("").trim());text.oninput();}
         }).catch(()=>{});
       };
     }
