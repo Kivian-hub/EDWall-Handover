@@ -23,9 +23,9 @@ A handover is tied to a specific revision. You can check what was ready at the t
 
 Extract the whole ZIP and open `Handover.html` in Edge or Chrome. The included project opens on the register. Choose a snapshot and select a tag to see its passport. **Issuance readiness** groups the findings that affect the delivery.
 
-![Motor M-007 and its equipment passport in the February register](docs/images/handover-light.png)
+![February register with motor M-007 selected and its passport open](docs/images/handover-register-en.png)
 
-[January finding](docs/images/handover-readiness.png) · [Search](docs/images/handover-search.png) · [Dark view](docs/images/handover-dark.png) · [Narrow screen](docs/images/handover-mobile.png)
+[Search by tag](docs/images/handover-search-en.png) · [Expired exception in January](docs/images/handover-readiness-en.png) · [Register on a narrow screen](docs/images/handover-mobile-en.png)
 
 **Download printable summary** covers all five groups in the selected sample snapshot, even if you filtered the register. Imported Audit rows have their own review register and stay out of this summary.
 
@@ -43,11 +43,11 @@ Select **Open Audit review or case** and choose the JSON review exported after c
 <details>
 <summary>Watch a passport review, delivery and acceptance (19 seconds)</summary>
 
-![From a finding on an imported passport to acceptance of the attached document](docs/images/handover-review-en.gif)
+![Checking the passport from Audit, resolving a finding and recording acceptance of the passport and its attachment](docs/images/handover-review-en.gif)
 
 </details>
 
-[Passport built from an Audit review](docs/images/handover-audit-en.png) · [Recipient’s decision](docs/images/handover-delivery-en.png) · [File formats and limits](docs/AUDIT-PORTABLE.md)
+[Passport built from an Audit review](docs/images/handover-audit-en.png) · [Delivery log after acceptance](docs/images/handover-delivery-en.png) · [File formats and limits](docs/AUDIT-PORTABLE.md)
 
 ## Discuss a calculation with Audit
 
@@ -80,9 +80,9 @@ EDWall Handover помогает подготовить данные и доку
 
 Распакуйте архив, откройте `Handover.html` в Edge или Chrome и выберите **Русский** в списке **Language**. В реестре выберите срез и откройте паспорт по обозначению оборудования. В разделе **Готовность к выдаче** собраны замечания, влияющие на состав комплекта.
 
-![В январской ревизии осталось открытое замечание с истёкшим сроком исключения](docs/images/handover-readiness-ru.png)
+![Февральский реестр с выбранным электродвигателем M-007 и его паспортом](docs/images/handover-register-ru.png)
 
-[Реестр и паспорт](docs/images/handover-ru.png) · [Инструкция по обмену файлами](docs/AUDIT-PORTABLE.md)
+[Поиск по тегу](docs/images/handover-search-ru.png) · [Истёкшее исключение в январском срезе](docs/images/handover-readiness-ru.png) · [Реестр на узком экране](docs/images/handover-mobile-ru.png)
 
 Команда **Скачать ведомость для печати** охватывает все пять групп учебного среза, включая скрытые фильтром записи. У строк из Audit отдельный реестр сверки. В эту ведомость они не входят.
 
@@ -100,11 +100,11 @@ EDWall Handover помогает подготовить данные и доку
 <details>
 <summary>Посмотреть проверку паспорта, выдачу и приёмку (19 секунд)</summary>
 
-![От замечания к паспорту из Audit до приёмки паспорта и приложения](docs/images/handover-review-ru.gif)
+![Проверка паспорта из Audit, закрытие замечания и запись о приёмке паспорта и приложения](docs/images/handover-review-ru.gif)
 
 </details>
 
-[Паспорт по заключению Audit](docs/images/handover-audit-ru.png) · [Решение получателя](docs/images/handover-delivery-ru.png) · [Файлы и ограничения](docs/AUDIT-PORTABLE.md#русский)
+[Паспорт по заключению Audit](docs/images/handover-audit-ru.png) · [Журнал выдачи после приёмки](docs/images/handover-delivery-ru.png) · [Файлы и ограничения](docs/AUDIT-PORTABLE.md#русский)
 
 ### Передача замечаний в Audit
 
