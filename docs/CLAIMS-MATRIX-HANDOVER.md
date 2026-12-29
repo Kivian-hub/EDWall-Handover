@@ -22,7 +22,7 @@ Reviewed 25.12.2026 against the EW-08 candidate working tree and local EW-06/EW-
 | Reviewer F-01 remediation | Fixed: raw worktree CRLF hashes → canonical LF; all three prior mismatches now match reviewer's clean LF digests (`a4918a53…`, `c0935e23…`, `506e0b9c…`); cross-EOL tests added | `docs/EW-08-HANDOVER.md`, SBOM v3, EW-08 F-01 evidence; new candidate tag r2. |
 | Fuzz | Extended deterministic offline run: 20,000 iterations, four targets, findings 0, 0 unexpected exceptions; accepted mutated values are in result | `fuzz-extended-result.json`; bounded `validate_inputs`/`read_submission`/collab JSON/form smoke, not proof. |
 | Security web cases | EW-08 regression tests assert Origin rejection, database-only IDs (404 for traversal-like values), malformed/oversize/ZIP-like import 400, count mismatch 422, missing decision 422, pinned ZIP digest rejection before ZipFile | `src/tests/test_ew08_security.py`; no ZIP upload runtime route; no claim of exhaustive attack coverage. |
-| Release/community | Local clean-clone/source tarball/draft release and community files prepared; repos remain private pre-release candidates | EW-08 report/evidence; CODEOWNERS handle is `@Kivian-hub`; no publication/push performed. |
+| Release/community | Local clean-clone/source tarball/draft release and community files prepared locally for this historical check | EW-08 report/evidence; CODEOWNERS handle is `@Kivian-hub`; no publication/push performed. |
 
 ## EW-07 findings reconciliation (retained)
 - Earlier findings are superseded only where EW-08 says so: axe remains unavailable/skipped; VULN remains not assessed. EW-08 Narrator attempt now has a targeted PASS for three actual controls; it is still not a full screen-reader or WCAG claim.

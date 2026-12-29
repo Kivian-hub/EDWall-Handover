@@ -1,6 +1,10 @@
-# EDWall Handover · Alpha builds
+# EDWall Handover · Changes
 
-Changes for testing with sample data. Keep a backup of your project.
+## 2026-12-29 · Local review
+
+The public Server archive runs the review form and collaboration tools with Python alone. Registered transfers and deliveries use a separately installed package. See the archive README.
+
+Форма проверки и совместная работа в архиве Server доступны с установленным Python. Для зарегистрированных передач и выдачи нужен отдельный пакет. Порядок запуска описан в README внутри архива.
 
 ## 0.6.5 · Equipment register and passports
 

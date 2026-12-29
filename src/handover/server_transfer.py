@@ -47,7 +47,7 @@ class TransferRehearsal:
             manifest = parse(packet.manifest)
             ref = self.reference({**manifest, "manifestSha256": digest})
             self.parents[ref] = packet
-        self.permissions = permissions
+        self.actions_for = permissions if callable(permissions) else lambda actor: permissions.get(actor, ())
         staging = Staging(database, authorize=self.authorize, clock=clock)
         activation = Activation(database, authorize=self.authorize, clock=clock)
         self.operations = {"stage": staging.stage, "status": activation.resume,
@@ -58,7 +58,7 @@ class TransferRehearsal:
         return PackageReference(*(fields[key] for key in REFERENCE_FIELDS))
 
     def authorize(self, actor, operation, project, purpose, scope, producer):
-        permissions = self.permissions.get(actor, ())
+        permissions = self.actions_for(actor)
         if not permissions or (project, scope) != (
             self.candidates["R1"].project_id, "HO-CT3-TEST",
         ):
@@ -76,7 +76,7 @@ class TransferRehearsal:
         actor = environ.get("REMOTE_USER")
         if not actor:
             return response(start_response, HTTPStatus.UNAUTHORIZED, {"error": "authentication-required"})
-        if action not in self.permissions.get(actor, ()):
+        if action not in self.actions_for(actor):
             return response(start_response, HTTPStatus.FORBIDDEN, {"error": "forbidden"})
         if environ.get("REQUEST_METHOD") != "POST":
             return response(start_response, HTTPStatus.METHOD_NOT_ALLOWED, {"error": "method-not-allowed"})

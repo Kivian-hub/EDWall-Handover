@@ -4,6 +4,7 @@ const text = key => messages[byId("language").value][key];
 const activeSnapshot = () => snapshots[Number(byId("snapshot").value)];
 const key = row => JSON.stringify([row.objectId, row.objectRevision]);
 const print = () => window.print();
+initializeReport();
 
 function option(value, label) {
   return new Option(label, value);
@@ -36,11 +37,37 @@ function el(tag, attrs, ...children) {
   return node;
 }
 
+const trainingLabels = new Map([
+  ["HO-SYN-01", ["Training project 01", "Учебный проект 01"]],
+  ["motor", ["Motor", "Электродвигатель"]],
+  ["load-sheet", ["Load sheet", "Ведомость нагрузок"]],
+  ["described-by", ["Described by", "Описание в документе"]],
+  ["power", ["Power", "Мощность"]],
+  ["DEMO-DECISION-01", ["Example decision 01", "Учебное решение 01"]],
+  ["DEMO-REVIEWER", ["Training reviewer", "Проверяющий учебного проекта"]],
+  ["DEMO-POLICY", ["Training project rules", "Правила учебного проекта"]],
+  ["Temporary deviation approved for the January pilot.",
+   ["Temporary deviation approved for the January pilot.", "На время январской проверки согласовано временное отступление."]],
+  ["Document reference has no geometry.",
+   ["Document reference has no geometry.", "У ссылки на документ нет геометрии."]]
+]);
+function trainingLabel(value) {
+  return trainingLabels.get(value)?.[byId("language").value === "ru" ? 1 : 0] ?? value;
+}
+function editionLabel(id) {
+  const number = /^(?:AU|STD|3D)-(\d+)$/.exec(id)?.[1];
+  return number ? text("revision")+" "+number : id;
+}
+function reviewTime(value) {
+  return String(value).replace(/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d:\d\d)(?:Z|\+00:00)$/, "$1 $2 UTC");
+}
 const codeNode = value => el("code", null, value);
+
+const sourceTitle = source => text(({E04:"requirementsSource", E16:"agreedSource", E17:"modelSource"})[source.flow] || "sources");
 
 function sourceNodes(sources) {
   return sources.map(source => el("li", null,
-    codeNode(source.flow), " · ", codeNode(source.packageId), " · ", codeNode(source.revision),
+    sourceTitle(source), " · ", codeNode(editionLabel(source.revision)),
     el("br"), codeNode(source.sha256)));
 }
 
@@ -58,8 +85,8 @@ function evidenceNode(row) {
 function propertiesNode(rows) {
   if (!rows.length) return el("p", { class: "muted" }, text("noFacts"));
   const body = rows.map(row => el("tr", null,
-    el("td", null, codeNode(row.attributeId)),
-    el("td", null, codeNode([row.value, row.unit].filter(Boolean).join(" ")), evidenceNode(row))));
+    el("td", null, codeNode(trainingLabel(row.attributeId))),
+    el("td", null, codeNode([row.value, row.unit].filter(v => v != null && v !== "").join(" ")), evidenceNode(row))));
   return el("div", { class: "table-wrap" },
     el("table", null,
       el("thead", null, el("tr", null,
@@ -80,19 +107,19 @@ function passportDecisionsNode(snapshot, row) {
   const entries = recordListNode(decisions, entry => {
     const label = { accepted: "accepted", partial: "partiallyAccepted", conditional: "conditionallyAccepted" }[entry.status];
     const exception = entry.exception;
-    const nodes = [el("strong", null, text(label)), " · ", codeNode(entry.decisionId), " · ", codeNode(entry.at)];
+    const nodes = [el("strong", null, text(label)), " · ", codeNode(trainingLabel(entry.decisionId)), " · ", codeNode(reviewTime(entry.at))];
     if (exception) {
       nodes.push(
-        el("p", null, text("decisionBasis") + " " + exception.reason),
+        el("p", null, text("decisionBasis") + " " + trainingLabel(exception.reason)),
         el("span", { class: "decision" },
-          text("exceptionPolicy") + " ", codeNode(exception.policy),
-          " · " + text("exceptionAuthor") + " ", codeNode(exception.author),
-          " · " + text("exceptionExpiry") + " ", codeNode(exception.expires)));
+          text("exceptionPolicy") + " ", codeNode(trainingLabel(exception.policy)),
+          " · " + text("exceptionAuthor") + " ", codeNode(trainingLabel(exception.author)),
+          " · " + text("exceptionExpiry") + " ", codeNode(reviewTime(exception.expires))));
     } else {
       nodes.push(el("p", null, text("syntheticDecisionBasis")));
     }
     if (entry.reviewRequired) {
-      nodes.push(el("p", { class: "stamp" }, text("reviewRequired") + " · ", codeNode(snapshot.decisionReviewAt)));
+      nodes.push(el("p", { class: "stamp" }, text("reviewRequired") + " · ", codeNode(reviewTime(snapshot.decisionReviewAt))));
     }
     return nodes;
   }, "select");
@@ -102,14 +129,21 @@ function passportDecisionsNode(snapshot, row) {
 function renderPassport(row) {
   const snapshot = activeSnapshot();
   const passport = byId("passport");
+  const printHeading = byId("print-heading");
   if (!row) {
+    printHeading.textContent = "";
     passport.replaceChildren(el("h2", { id: "passport-title" }, text("passport")), el("p", null, text("select")));
     return;
   }
   const sheetFields = {
-    project: snapshot.projectId, snapshot: snapshot.revision + " · " + snapshot.effectiveOn,
-    tag: row.tag, class: row.classId, object: row.objectId, revision: row.objectRevision,
+    project: trainingLabel(snapshot.projectId), snapshot: editionLabel(snapshot.revision) + " · " + snapshot.effectiveOn,
+    tag: row.tag, class: trainingLabel(row.classId), object: row.objectId, revision: row.objectRevision,
   };
+  // Keep the heading in the page margin. A fixed negative top can overlap
+  // the preceding page's last row in a long, paginated table.
+  const headingText = "EDWall Handover · " + sheetFields.snapshot;
+  const literal = Array.from(headingText, c => "\\" + c.codePointAt(0).toString(16) + " ").join("");
+  printHeading.textContent = '@page passport { @top-center { font:9pt system-ui; content:"' + literal + '"; } }';
   const facts = Object.entries(sheetFields).map(([field, value]) =>
     el("div", null, el("dt", null, text(field)), el("dd", null, codeNode(value))));
   const links = recordListNode(row.relations, (link, index) => {
@@ -117,13 +151,13 @@ function renderPassport(row) {
       codeNode(link.tag), " · ", codeNode(link.objectId), " · ", codeNode(link.objectRevision));
     btn.addEventListener("click", () => navigate(link, {related: index}));
     return [btn, " " + text(link.direction === "incoming" ? "in" : "out") + " · ",
-      codeNode(link.relationTypeId), " · ", codeNode(link.relationId), evidenceNode(link)];
+      codeNode(trainingLabel(link.relationTypeId)), " · ", codeNode(link.relationId), evidenceNode(link)];
   }, "noLinks");
   const applicability = row.modelApplicability;
   const model = applicability?.status === "not-applicable"
     ? el("div", null,
       el("p", null, el("strong", null, text("modelNotApplicable"))),
-      el("p", null, text("modelReason") + " " + applicability.reason))
+      el("p", null, text("modelReason") + " " + trainingLabel(applicability.reason)))
     : recordListNode(row.bindings, binding => [
       text("element") + " ", codeNode(binding.elementId),
       " · " + text("modelRevision") + " ", codeNode(binding.modelRevision),
@@ -132,70 +166,26 @@ function renderPassport(row) {
   const printBtn = el("button", { class: "primary print-command", id: "print" }, text("print"));
   printBtn.addEventListener("click", print);
   const children = [
-    el("div", { class: "print-only" }, el("strong", null, "EDWall Handover"), el("p", { class: "stamp" }, text("syntheticOnly"))),
+    el("div", { class: "print-only" }, el("p", { class: "stamp" }, text("syntheticOnly"))),
     el("div", { class: "sheet-heading" }, el("h2", { id: "passport-title", tabindex: "-1" }, heading), printBtn),
     el("section", null, el("dl", { class: "facts" }, ...facts)),
     sectionNode("facts", propertiesNode(row.properties)),
     sectionNode("links", links),
     sectionNode("model", model),
   ];
+  const concerns = summaries.get(snapshot).concerns.get(row);
+  if (concerns) children.push(sectionNode("openChecks",
+    recordListNode(concerns, reportReason, "readinessEmpty")));
   const decisionsNode = passportDecisionsNode(snapshot, row);
   if (decisionsNode) children.push(decisionsNode);
   children.push(sectionNode("inputs", el("ul", { class: "records" }, ...sourceNodes(snapshot.sources))));
   passport.replaceChildren(...children);
 }
 
-function readinessMetrics(snapshot) {
-  const entries = snapshot.entries || [];
-  const attributes = entries.flatMap(row => row.properties || []);
-  const documents = entries.flatMap(row => row.documents || []);
-  const relations = new Map();
-  for (const row of entries) for (const relation of row.relations || []) {
-    if (!relations.has(relation.relationId)) relations.set(relation.relationId, relation);
-  }
-  const relationsList = [...relations.values()];
-  const geometry = entries.filter(row => row.modelApplicability?.status === "required");
-  const critical = entries.flatMap(row => row.criticalIssues || []);
-  const filled = value => value !== undefined && value !== null && String(value).trim() !== "";
-  return [
-    {label: "readinessData", met: attributes.filter(row => filled(row.value)).length, total: attributes.length},
-    {label: "readinessDocuments", met: documents.filter(row => row.decisionId || row.evidenceId || row.status === "accepted").length, total: documents.length},
-    {label: "readinessRelations", met: relationsList.filter(row => row.decisionId).length, total: relationsList.length},
-    {label: "readinessGeometry", met: geometry.filter(row => (row.bindings || []).length > 0).length, total: geometry.length},
-    {label: "readinessCritical", met: critical.filter(row => row.met === true || row.status === "met" || row.status === "accepted").length, total: critical.length},
-  ];
-}
-
-function renderReadiness(snapshot) {
-  // Each embedded snapshot is immutable. Keep translated labels out of the cache.
-  if (!summaries.has(snapshot)) summaries.set(snapshot, readinessMetrics(snapshot));
-  const metrics = summaries.get(snapshot);
-  byId("readiness-rows").replaceChildren(...metrics.map(row => el("tr", null,
-    el("td", null, text(row.label)),
-    el("td", null, row.total === 0 ? text("notApplicable") : row.met + " / " + row.total))));
-  const excluded = snapshot.entries.filter(row => row.modelApplicability?.status === "not-applicable"
-    && row.modelApplicability.reason);
-  byId("readiness-excluded").replaceChildren(...(excluded.length
-    ? excluded.map(row => el("li", null,
-      el("a", { href: addressFor(row) }, row.tag + " · " + row.objectId),
-      " — " + row.modelApplicability.reason))
-    : [el("li", null, text("readinessEmpty"))]));
-  const decisions = snapshot.decisions || [];
-  const latest = decisions[decisions.length - 1];
-  const state = latest ? ({accepted: text("accepted"), partial: text("partiallyAccepted"),
-    conditional: text("conditionallyAccepted")}[latest.status] || latest.status) : text("noDecision");
-  byId("readiness-stamp").textContent = snapshot.projectId + " · " + snapshot.revision + " · " + snapshot.effectiveOn + " · " + state;
-  const source = (snapshot.sources || [])[0];
-  byId("readiness-context").textContent = text("readinessProfile") + ": "
-    + (source ? source.flow + " · " + source.packageId + " · " + source.revision : "—")
-    + " · " + text("readinessDecision") + ": " + (latest ? latest.decisionId + " · " + state : text("noDecision"));
-}
-
 const registerLimit = 100;
 let filteredRows = [];
 let pageStart = 0;
 let activeButton;
-const summaries = new WeakMap();
 function render() {
   validateSearch();
   const snapshot = activeSnapshot();
@@ -204,7 +194,11 @@ function render() {
   const selectedIndex = entries.findIndex(row => key(row) === selectedKey);
   const selection = selectedIndex >= 0 ? entries[selectedIndex] : defaultEntry(entries);
   selectedKey = selection ? key(selection) : "";
-  byId("project").textContent = snapshot.projectId;
+  byId("project").textContent = trainingLabel(snapshot.projectId);
+  for (const entry of byId("snapshot").options) {
+    const item = snapshots[Number(entry.value)];
+    entry.text = editionLabel(item.revision) + " · " + item.effectiveOn;
+  }
   renderReadiness(snapshot);
   byId("count").textContent = entries.length + " / " + snapshot.entries.length;
   byId("empty").hidden = entries.length !== 0;
@@ -229,7 +223,7 @@ function renderRegisterPage(selection) {
       if (btn.isConnected) navigate(row, {entry: index});
     });
     return el("tr", { class: active ? "selected" : "" },
-      el("td", null, btn), el("td", null, codeNode(row.classId)),
+      el("td", null, btn), el("td", null, codeNode(trainingLabel(row.classId))),
       el("td", null, codeNode(row.objectId)), el("td", null, codeNode(row.objectRevision)));
   }));
   renderPassport(selection);
@@ -263,7 +257,7 @@ byId("register-next").addEventListener("click", () => turnPage(1));
 function updateClasses() {
   const selected = byId("class").value;
   const classes = [...new Set(activeSnapshot().entries.map(row => row.classId))];
-  byId("class").replaceChildren(option("", text("all")), ...classes.map(value => option(value, value)));
+  byId("class").replaceChildren(option("", text("all")), ...classes.map(value => option(value, trainingLabel(value))));
   byId("class").value = classes.includes(selected) ? selected : "";
 }
 
@@ -341,7 +335,7 @@ function storedState() {
 }
 
 byId("snapshot").replaceChildren(...snapshots.map((snapshot, index) =>
-  option(index, snapshot.revision + " · " + snapshot.effectiveOn)));
+  option(index, editionLabel(snapshot.revision) + " · " + snapshot.effectiveOn)));
 // Appearance changes never replace the working register or reset a draft.
 const workspaceSelector = byId("interface");
 const uiParameter = new URLSearchParams(location.search).get("ui");
@@ -378,12 +372,6 @@ byId("snapshot").addEventListener("change", () => {
 });
 byId("class").addEventListener("change", refreshSelection);
 byId("search").addEventListener("input", refreshSelection);
-document.addEventListener("keydown", event => {
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-    event.preventDefault();
-    byId(byId("audit-content").hidden || byId("audit-review").hidden ? "search" : "audit-search").focus();
-  }
-});
 byId("export").addEventListener("click", () => {
   const payload = JSON.stringify(captureState(), null, 2) + "\n";
   const url = URL.createObjectURL(new Blob([payload], {type: "application/json"}));
@@ -398,9 +386,11 @@ byId("import").addEventListener("change", async () => {
   const file = byId("import").files[0];
   byId("import").value = "";
   if (!file) return;
+  const report = ReviewHelp.begin("helpView");
   try {
     const input = JSON.parse(await file.text());
     if (typeof input?.search === "string" && !validSearch(input.search)) {
+      report("searchTooLong");
       notifyView("searchTooLong");
       return;
     }
@@ -409,6 +399,7 @@ byId("import").addEventListener("change", async () => {
     applyViewState(state); replaceSelection(); saveState();
     notifyView("stateImported");
   } catch (error) {
+    report("stateInvalid");
     notifyView("stateInvalid");
   }
 });
@@ -465,7 +456,7 @@ function refreshSelection() {
 
 function navigate(row, origin) {
   const address = addressFor(row);
-  if (location.hash !== address) {
+  if (location.hash !== address || origin.link) {
     history.replaceState({register: captureState(), top: scrollY, origin}, "");
     history.pushState(null, "", address);
   }
@@ -522,7 +513,7 @@ document.addEventListener("click", event => {
   const target = activeSnapshot().entries.find(row => addressFor(row) === address);
   if (target) {
     event.preventDefault();
-    navigate(target, {link: address});
+    navigate(target, {link:address, group:reportGroup, start:reportStart, position:link.dataset.position});
   }
 });
 window.addEventListener("popstate", event => {
@@ -531,8 +522,11 @@ window.addEventListener("popstate", event => {
   applyViewState({...prior, language: byId("language").value, theme: byId("theme").value});
   saveState();
   const origin = event.state.origin;
+  if (Number.isInteger(origin.group)) showReportGroup(origin.group,origin.start);
   const control = origin.passport ? byId("passport-title")
     : origin.selected ? byId("entries").querySelector('[aria-pressed="true"]')
+    : origin.position !== undefined
+    ? [...byId("readiness-items").querySelectorAll("a")].find(item => item.dataset.position === origin.position)
     : origin.link
     ? [...byId("readiness-excluded").querySelectorAll("a")].find(item => item.getAttribute("href") === origin.link)
     : origin.related !== undefined
@@ -554,7 +548,8 @@ if (history.state?.register) {
 } else applyObjectLink();
 
 document.addEventListener("keydown", event => {
-  if (event.code !== "KeyK" || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return;
+  if (event.defaultPrevented || event.isComposing || event.shiftKey || event.altKey) return;
+  if (!(event.ctrlKey || event.metaKey) || (event.code !== "KeyK" && event.key.toLowerCase() !== "k")) return;
   const search = byId("audit-review").hidden ? byId("search") : byId("audit-search");
   if (!search.getClientRects().length) return;
   event.preventDefault();

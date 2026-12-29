@@ -16,7 +16,14 @@ For direct transfer, place the verified Handover.html beside the matching Audit 
 or use the supplied suite layout. In Audit, calculate and select Send to Handover.
 Keep both windows open. Select a row, send comments in either direction and check each receipt.
 Save history before leaving. Use Add locally and Open history for offline file exchanges.
+To return to a matching row, keep the original report open or load its row reference saved in Hub.
 For optional ID search choose Send register to Hub in the Suite or place EDWall.html alongside.
+To search by equipment, allow source references in Audit before sending the report.
+Keep Audit open. Check the site, equipment instance and document revision before following a link.
+Source links are temporary. Saved reports and discussions omit these links.
+If a report, view or discussion fails to open, review the support details before saving them. Nothing is sent.
+In the training example, open Issuance readiness and select a group to inspect a specific object revision.
+Download the printable summary for the entire snapshot or print the selected passport on A4.
 If pop-ups are blocked, save the packet in Audit and use Open Audit packet here.
 Save the packet before closing this window. Reopen it to continue review.
 A receipt confirms transport only. Exchange files are unsigned. Use trusted files only.
@@ -27,7 +34,14 @@ The example uses separate records. Server lets you practise approval and deliver
 Рассчитайте сверку в Audit и выберите «Передать в Handover».
 Оставьте оба окна открытыми. Обменивайтесь замечаниями к любым строкам и проверяйте подтверждения.
 Перед выходом сохраните историю. Для обмена файлами выберите «Добавить локально» и «Открыть историю».
-Для поиска кодов выберите «Передать реестр в Hub» в комплекте или поместите EDWall.html рядом.
+Для возврата к строке оставьте исходный отчёт открытым или загрузите ссылку на строку из файла Hub.
+Для поиска обозначений выберите «Передать реестр в Hub» в комплекте или поместите EDWall.html рядом.
+Для поиска оборудования разрешите ссылки на источники в Audit перед отправкой отчёта.
+Оставьте Audit открытым. Перед переходом проверьте площадку, экземпляр и редакцию документа.
+Ссылки на источники временные. Они не входят в сохранённый отчёт и историю обсуждения.
+Если не открывается отчёт, вид или обсуждение, проверьте сведения для поддержки перед сохранением. Отправки нет.
+В учебном примере откройте «Готовность к выдаче» и выберите группу для перехода к нужной ревизии объекта.
+Скачайте ведомость для печати по всему срезу или распечатайте выбранный паспорт на листах А4.
 Если открытие окна недоступно, сохраните пакет в Audit и нажмите «Открыть пакет Audit».
 Перед закрытием сохраните пакет, чтобы продолжить сверку в другой раз.
 Квитанция подтверждает получение. Файлы без подписи, открывайте только доверенные пакеты.

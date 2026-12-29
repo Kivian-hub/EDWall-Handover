@@ -87,13 +87,29 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .readiness ul { margin: 0; padding-left: 1.2em; }
 .readiness li { overflow-wrap: anywhere; }
 .readiness-basis { font-size: .85rem; margin-top: 8px; }
+.readiness { overflow-wrap:anywhere; }
+.readiness table { table-layout:fixed }
+.readiness td button { font:inherit; max-width:100%; text-align:left }
+.readiness .attention { color:var(--bad); font-weight:600 }
+.readiness a { max-width:100% }
+#readiness-items p { margin-bottom:.5rem; white-space:pre-line }
+.sheet .records li { white-space:pre-line }
+#readiness-save { margin-top:1rem; max-width:100% }
+.sheet .related { max-width:100%; overflow-wrap:anywhere }
 .skip-link { position: absolute; left: -9999px; top: 0; background: var(--accent); color: var(--on); padding: 8px 12px; z-index: 100; }
 .skip-link:focus { left: 12px; top: 12px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
-@page { size: A4; margin: 15mm; }
+@page { size: A4; margin: 17mm 14mm; @bottom-center { content: counter(page) " / " counter(pages); } }
 @media print {
   :root, :root[data-theme="dark"] { color-scheme: light; --paper: white; --surface: white; --ink: #132c28; --muted: #3e534b; --rule: #476059; --line: #aabeb4; --wash: #edf1ec; --sheet: white; --accent: #124f43; --active: #8a3118; --link: #095b4f; }
-  body { background: white; color: var(--ink); }
+  body { background: white; color: var(--ink); font-size:10pt; --bad:#862020; --badbg:#fff1ef; --warn:#653300; --warnbg:#fff; --tint:#e2efe9; }
+  tr.selected { font-weight:600 }
+  #training { page:passport }
+  .table-wrap { overflow:visible }
+  .sheet table { table-layout:fixed }
+  .sheet h2, .sheet h3 { break-after:avoid }
+  #training > .audit-warning { display:none }
+  #register-pager { display:none !important }
   .masthead, .ledger, .page-heading, .print-command, .global-nav, .io-bar, .readiness, .skip-link { display: none; }
   main, .sheet { margin: 0; padding: 0; }
   .workspace { display: block; }

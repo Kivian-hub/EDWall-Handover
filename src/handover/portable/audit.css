@@ -1,5 +1,11 @@
 .audit-tools button:disabled, .audit-pages button:disabled { opacity: .6; cursor: default; }
 .audit-tools output { font-weight: 600; }
+.review-help { margin: 10px 0; background: var(--surface); border-left: 3px solid var(--accent); padding: 0 14px 8px; }
+.review-help summary { cursor: pointer; padding-block: 12px; color: var(--link); }
+.review-help pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+[data-help-step] { display:block; padding-block:12px; min-height:48px; }
+@media print { [data-help-step] { display:none } }
+@media print { .review-help { display:none !important; } }
 .audit-error { color: var(--bad); }
 #audit-review { overflow-wrap: anywhere; }
 #audit-review .page-heading { margin-bottom: 14px; }
@@ -34,8 +40,12 @@
 }
 @media print {
   #audit-review .ledger { display: block; }
-  .audit-workspace .filters, .audit-pages button { display: none; }
-  #audit-review .page-heading, .audit-pages { display: flex; }
+  .audit-workspace .filters, .audit-pages, #audit-review .audit-tools, #hub-return { display: none; }
+  #audit-review .page-heading { display: flex; }
+  #audit-review table { min-width:0; table-layout:fixed; }
+  #audit-review :is(th,td), #audit-detail td:last-child { white-space:normal; overflow-wrap:anywhere; padding:4px; }
+  #audit-review td button { max-width:100%; padding:0; border:none; min-height:0; text-align:left; }
+  #audit-review :is(.audit-context,.audit-decisions) { display:block; }
 }
 
 .audit-sheet:has(#audit-detail[hidden]):has(#audit-comment-panel[hidden]) { display: none; }
@@ -54,3 +64,8 @@
 .audit-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 8px; }
 .audit-controls button:disabled { cursor: not-allowed; opacity: .66; }
 @media print { #audit-comment-panel { display: none; } }
+
+.audit-decisions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:1rem; }
+.audit-decisions dt { font-weight:650; }
+.audit-decisions dd { margin:.3rem 0 0; overflow-wrap:anywhere; }
+#audit-page-alert { display:block; margin:.5rem 0; }

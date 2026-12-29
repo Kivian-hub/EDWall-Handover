@@ -59,7 +59,8 @@ def test_server_collab_theme_and_language_links(tmp_path):
     status, html = _call_html(collab, "/collab", "lang=ru&theme=dark")
     assert status == 200
     assert '<html lang="ru" data-theme="dark">' in html
-    assert "Сотрудничество Handover" in html
+    assert "Совместная работа в Handover" in html
+    assert '/review?lang=ru' in html
     assert "prefers-color-scheme: dark" in html and "global-nav" in html
     assert "theme=auto" in html and ">Светлая</a>" in html and ">Авто</a>" in html
     assert 'value="dark"' in html  # language+theme links carry preference

@@ -16,7 +16,7 @@ const AuditReview = (() => {
   function show(open) {
     view.hidden = !open;
     byId("global-nav").hidden = byId("training").hidden = open;
-    byId("audit-save").hidden = byId("audit-receipt").hidden = !open || !active;
+    byId("audit-bundle").hidden = byId("audit-save").hidden = byId("audit-receipt").hidden = !open || !active;
     byId("audit-toggle").textContent = text(open ? "auditDemo" : "auditReturn");
     byId("audit-toggle").hidden = !open && !active;
     byId("audit-content").hidden = !active;
@@ -42,16 +42,25 @@ const AuditReview = (() => {
     add();
     return more;
   }
+  const countProfile = () => data().profile.startsWith("3D-Tag-counts@");
+  const unit = value => value === "count" && countProfile() ? text("countUnit") : value;
   function context() {
     const p = data();
-    byId("audit-scope").textContent = p.scope;
-    byId("audit-profile").textContent = p.profile + " · " + p.asOf + " · " +
+    const revision = /^[a-f0-9]{32}\/(.+)$/i.exec(p.scope);
+    byId("audit-scope").textContent = revision ? "Standard · " + revision[1]
+      : /^3D\/[a-f0-9]{64}$/.test(p.scope) ? "3D · Model.xlsx" : p.scope;
+    byId("audit-source-id").textContent = p.scope;
+    const isCount = p.profile.startsWith("3D-Tag-counts@") && p.rows.every(row => row.unit === "count");
+    byId("audit-check").textContent = text(isCount ? "auditTagCount" : "auditValues");
+    byId("audit-engineer").textContent = text(p.review ? "auditAttested" : "auditNotReviewed");
+    const profile = isCount ? text("tagProfile") : p.profile.startsWith("PS-01@") ? text("costProfile") : p.profile;
+    byId("audit-profile").textContent = profile + " · " + p.asOf + " · " +
       text("auditRecipients") + " " + active.recipients;
     byId("audit-status").textContent = text(p.blocked ? "auditBlocked" : p.review ? "auditAttested" : "auditClean");
     byId("audit-status").classList.toggle("audit-error", p.blocked);
     byId("audit-reviewer").textContent = p.review ? text("auditReviewer") + " · " +
       p.review.reviewer + " — " + text("auditReason") + " · " + p.review.reason : "";
-    byId("audit-issues").textContent = p.blocked ? text("auditIssues") + " · " + p.issues.join(", ") : "";
+    byId("audit-issues").textContent = p.blocked ? text("auditIssues") + " · " + p.issues.map(code => Object.hasOwn(messages.en, code) && /^[A-Z_]+$/.test(code) ? text(code) : text("reviewIssue")).join(", ") : "";
     byId("audit-sha").textContent = active.packet.sha256;
     byId("audit-inputs").replaceChildren(...p.inputs.map(file =>
       el("li", null, file.name, el("br"), codeNode(file.sha256))));
@@ -59,7 +68,7 @@ const AuditReview = (() => {
     sums.replaceChildren();
     byId("audit-more-units")?.remove();
     const more = chunks(sums, p.totals, row => el("tr", null, ...["id","source","joined","assigned","ambiguous","unassigned"]
-      .map(field => cell(row[field]))));
+      .map(field => cell(field === "id" ? unit(row[field]) : row[field]))));
     more.id = "audit-more-units";
     sums.closest(".audit-totals").append(more);
   }
@@ -71,10 +80,16 @@ const AuditReview = (() => {
     target.replaceChildren();
     if (!row) return;
     const facts = el("dl", {class:"facts"});
-    for (const [label, value] of [["auditSource", row.source + " " + row.unit],
-      ["auditJoined", row.joined + " " + row.unit], ["auditDistribution", text(labels[row.distribution])],
+    for (const [label, value] of [["auditSource", row.source + " " + unit(row.unit)],
+      ["auditJoined", row.joined + " " + unit(row.unit)], ["auditDistribution", text(labels[row.distribution])],
       ["auditRecipients", row.matches]]) {
       facts.append(el("div", null, el("dt", null, text(label)), el("dd", null, value)));
+    }
+    const anchor = AuditHub.address(row);
+    if (anchor) {
+      for (const [key, value] of AuditHub.fields(anchor)) {
+        facts.append(el("div", null, el("dt", null, text(key)), el("dd", null, value)));
+      }
     }
     target.append(el("p", {class:"muted"}, text("auditDetails")), el("h2", null, codeNode(row.id)), facts,
       el("h3", null, text("auditRecipients")));
@@ -83,12 +98,40 @@ const AuditReview = (() => {
       const body = el("tbody");
       recipients.append(body);
       target.append(el("div", {class:"table-wrap", tabindex:"0"}, recipients),
-        chunks(body, row.recipients, r => el("tr", null, cell(codeNode(r.assignment)),
-          cell(codeNode(r.recipient)), cell(r.amount))));
+        chunks(body, row.recipients, r => el("tr", null, cell(partsOfKey(r.assignment, true)),
+          cell(recipient(r.recipient)), cell(r.amount))));
     } else target.append(el("p", null, text("auditNoRecipients")));
     const list = el("ol", {class:"records"});
     target.append(el("h3", null, text("auditEvidence")), list, chunks(list, row.locators,
       location => el("li", null, codeNode(location))));
+  }
+  function partsOfKey(value, assignment = false) {
+    if (!value.trimStart().startsWith("[")) return codeNode(value);
+    // Numeric key components are labels. Preserve all digits, including trailing zeros.
+    let items;
+    try { items = JSON.parse(value); } catch { return codeNode(value); }
+    if (!Array.isArray(items) || !items.length || (assignment && items.length < 2)) return codeNode(value);
+    const tokens = value.match(/"(?:[^"\\]|\\.)*"|[^\s,\[\]]+/gu) || [];
+    if (tokens.length !== items.length) return codeNode(value);
+    const part = (item, index) => {
+      if (item === null || (typeof item === "string" && !item.trim())) return text("emptyKeyPart");
+      if (typeof item === "boolean") return text(item ? "keyYes" : "keyNo");
+      return typeof item === "number" ? tokens[index] : item;
+    };
+    if (items.length === 1) return codeNode(part(items[0], 0));
+    return el("ol", {class:"records"}, ...items.map((item, index) => el("li", null, codeNode(part(item, index)))));
+  }
+  function recipient(value) {
+    if (countProfile() && value.startsWith("[")) {
+      try {
+        const items = JSON.parse(value);
+        if (Array.isArray(items) && items.length && items.every(id => typeof id === "string" && id.trim())) {
+          return el("details", null, el("summary", null, text("linkedObjects") + " · " + items.length),
+            ...items.map(id => el("p", null, codeNode(id))));
+        }
+      } catch { /* Preserve the original identifier if it is not a list. */ }
+    }
+    return partsOfKey(value);
   }
   function draw() {
     const first = page * pageSize;
@@ -102,11 +145,16 @@ const AuditReview = (() => {
     jump.max = String(Math.ceil(rows.length / pageSize));
     jump.value = rows.length ? String(page + 1) : "";
     byId("audit-page").textContent = "/ " + jump.max;
+    jump.removeAttribute("aria-invalid");
+    const announcement = byId("audit-page-alert");
+    announcement.classList.remove("audit-error");
+    announcement.textContent = text("auditRange") + " " + (slice.length ? first + 1 : 0) +
+      "–" + (first + slice.length) + " / " + rows.length;
     byId("audit-empty").hidden = !!slice.length;
     byId("audit-rows").replaceChildren(...slice.map(row => {
       const button = el("button", {type:"button", "aria-pressed": row === selected}, row.id);
       const tr = el("tr", {class: row === selected ? "selected" : ""}, cell(button),
-        cell(row.source + " " + row.unit), cell(text(labels[row.distribution])));
+        cell(row.source + " " + unit(row.unit)), cell(text(labels[row.distribution])));
       button.addEventListener("click", () => {
         for (const item of byId("audit-rows").querySelectorAll("button")) {
           item.setAttribute("aria-pressed", String(item === button));
@@ -124,7 +172,7 @@ const AuditReview = (() => {
     const mode = byId("audit-filter").value;
     const hit = value => value.toLowerCase().includes(query);
     rows = data().rows.filter(row => (!mode || row.distribution === mode) &&
-      (!query || hit(row.id) || hit(row.unit) || hit(row.source) || hit(row.joined)
+      (!query || hit(row.id) || AuditHub.matches(row, hit) || hit(row.unit) || hit(row.source) || hit(row.joined)
         || row.recipients.some(r => hit(r.recipient) || hit(r.assignment) || hit(r.amount)) || row.locators.some(hit)));
     page = 0;
     draw();
@@ -139,15 +187,18 @@ const AuditReview = (() => {
     draw();
     byId("audit-detail").focus();
   }
-  function load(item) {
-    if (item.packet.sha256 !== active?.packet.sha256) {
+  function load(item, navigation) {
+    if (item.packet.sha256 === active?.packet.sha256) {
+      // Addresses and selection refer to the original row objects.
+      item = {...item, packet:active.packet};
+    } else {
       byId("audit-search").value = byId("audit-filter").value = "";
       selected = null;
       rows = item.packet.payload.rows;
       page = 0;
     }
     active = item;
-    AuditHub.bind(item.packet);
+    AuditHub.bind(item.packet, navigation);
     show(true);
     context();
     draw();
@@ -168,7 +219,14 @@ const AuditReview = (() => {
   byId("audit-filter").addEventListener("change", filter);
   byId("audit-jump").addEventListener("change", event => {
     const input = event.currentTarget;
-    if (input.value && input.validity.valid) page = input.valueAsNumber - 1;
+    if (!input.value || !input.validity.valid) {
+      input.setAttribute("aria-invalid", "true");
+      const alert = byId("audit-page-alert");
+      alert.classList.add("audit-error");
+      alert.textContent = text("auditPageInvalid") + " " + input.max;
+      return;
+    }
+    page = input.valueAsNumber - 1;
     draw();
   });
   byId("audit-prev").addEventListener("click", () => { page--; draw(); });
@@ -180,5 +238,5 @@ const AuditReview = (() => {
     message(notice, problem);
     if (active) { context(); draw(); }
   });
-  return {show, message, load, save, selectRow};
+  return {show, message, load, save, selectRow, filter, current: () => active};
 })();

@@ -10,6 +10,10 @@ const AuditComment = (() => {
     select:id => AuditReview.selectRow(id), incoming:() => {},
     fresh:() => !!packet, save:value => AuditReview.save("handover-history", value),
     change:value => {
+      if (value === "invalid") ReviewHelp.begin("helpHistory")("helpHistoryInvalid");
+      if (value === "imported") ReviewHelp.clear("helpHistory");
+      if (value === "unconfirmed") ReviewHelp.begin("helpComment")("auditUnconfirmed");
+      if (value === "confirmed") ReviewHelp.clear("helpComment");
       status = ({ready:"auditReady", sent:"auditSending", confirmed:"auditConfirmed",
         unconfirmed:"auditUnconfirmed"})[value] ?? (thread.connected() ? "auditReady" : "auditManual");
       update();
@@ -37,6 +41,7 @@ const AuditComment = (() => {
     port?.close();
     port = null;
     status = label;
+    if (label === "auditUnconfirmed") ReviewHelp.begin("helpComment")(label);
     update();
   }
   function detach() {
@@ -57,6 +62,7 @@ const AuditComment = (() => {
       if (port !== channel || !sent || data?.type !== "edwall.audit.comment-receipt.v1" ||
           data.nonce !== sent.nonce || data.sha256 !== sent.sha256 ||
           data.id !== sent.id || data.status !== "received" || Object.keys(data).length !== 5) return;
+      drafts.delete(sent.id);
       finish("auditConfirmed");
     };
     update();
@@ -105,5 +111,5 @@ const AuditComment = (() => {
     if (value) AuditReview.save("handover-comment", value);
   });
   window.addEventListener("pagehide", detach);
-  return {connect, detach, select};
+  return {connect, detach, select, thread, hasDraft: () => drafts.size > 0};
 })();

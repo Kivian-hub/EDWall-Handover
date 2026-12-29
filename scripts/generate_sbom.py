@@ -15,8 +15,13 @@ TEST_DEPENDENCIES = ("pytest", "pluggy", "iniconfig", "packaging", "pygments", "
 
 
 def git_candidates():
-    out = subprocess.check_output(["git", "-C", str(ROOT), "ls-files", "--cached", "--others", "--exclude-standard"], text=True)
-    return sorted(x for x in out.splitlines() if x and x not in ("SBOM.json", "LICENSES.md"))
+    # Inventory the working tree, including new files and pending removals.
+    def paths(*options):
+        listing = subprocess.check_output(["git", "-C", str(ROOT), "ls-files", "-z", *options])
+        return set(listing.decode("utf-8").split("\0")) - {""}
+
+    candidates = paths("--cached", "--others", "--exclude-standard") - paths("--deleted")
+    return sorted(candidates - {"SBOM.json", "LICENSES.md"})
 
 
 def sha256_file(path):
@@ -123,26 +128,27 @@ def main():
                             "bom-ref": "pkg:generic/edwall-handover@0.6.5", "license": "Apache-2.0"},
               "tools": ["scripts/generate_sbom.py (stdlib only, no network)"]},
             "dependencies": {"runtime": {"python": ">=3.10", "externalPackages": [], "standardLibraryOnly": True,
+                "optionalPackages": ["edwall-contracts==0.1.4"],
                 "sourceImportNonStdlibNames": nonstd,
-                "note": "edwall_contracts/tectum are bundled into the built Server archive from the pinned local CT-3 source; they are not present in this tracked source tree and are not included in this source SBOM."},
+                "note": "The local review uses the standard library. Registered transfer, inspection and delivery require a separate installation of edwall-contracts 0.1.4. Its code is outside the public Server archive and source inventory."},
                 "developmentTest": [c["name"] + "==" + c["version"] for c in components],
                 "graph": graph,
                 "transitiveLimits": "Closure covers pytest and its declared installed test dependencies on this local Windows/Python 3.14 environment. Optional extras and non-installed platforms are not exhaustive. No upstream wheel/index integrity was checked."},
             "components": components,
             "sourceFilesHash": {"algorithm": "sha256", "canonicalization": "LF for text files (CRLF and lone CR normalized to LF); raw bytes for binary assets (.png, .gif, .jpg, .webp, .zip, .ico, etc.)", "note": "Stable across Git LF checkouts, CRLF working trees and platforms; equals Git blob bytes for tracked LF-normalized text files and exact raw bytes for binaries."},
             "sourceFiles": [source_record(p) for p in files],
-            "knownGaps": ["No upstream index/wheel/signature hash verified (offline).", "CT-3 bundled edwall_contracts/tectum source is outside this tracked source tree and absent from this SBOM; full built Server bundle closure needs a separate CT-3 license inventory.", "No vulnerability database consulted.", "Colorama normalized from its local BSD 3-clause LICENSE text because metadata exposes only a generic BSD classifier."],
+            "knownGaps": ["No upstream index/wheel/signature hash verified (offline).", "The optional edwall-contracts package requires a separate license inventory.", "No vulnerability database consulted.", "Colorama normalized from its local BSD 3-clause LICENSE text because metadata exposes only a generic BSD classifier."],
             "licenseSummaryFile": "LICENSES.md",
             "boundary": "Offline local inventory. No network/license database. Not a legal or vulnerability certification; no clean-license claim."}
     (ROOT/"SBOM.json").write_text(json.dumps(sbom, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     lines = ["# License summary — Handover", "",
              "First-party source in this repository: Apache-2.0 (LICENSE, NOTICE). Legacy Tectum Impact import (legacy/impact-1.2) is historical training material included unchanged for regression tests; it is not relicensed here — review original terms before external publication.", "",
-             "Runtime: Python standard library only. No external runtime packages are declared.", "",
+             "Local review uses the Python standard library. Registered transfer, inspection and delivery require a separately authorized copy of edwall-contracts 0.1.4.", "",
              "Development/test runners observed locally (not runtime dependencies):", ""]
     for c in components:
         lines.append(f"- {c['name']} {c['version']} — {c['license']} — basis: {c['licenseBasis']}")
-    lines += ["", "The non-stdlib import names in source are edwall_contracts and tectum; these are supplied only to the built Server archive from the pinned local CT-3 source, not to the tracked source tree or its clean-copy tests.", "",
-              "Known gaps: local metadata only, no upstream wheel/signature verification, no CT-3 bundled-code license inventory, no network/license database or legal review. Not a clean-license claim."]
+    lines += ["", "The imports edwall_contracts and tectum refer to the optional package. Its code is outside this source inventory and the public Server ZIP.", "",
+              "Known gaps: local metadata only, no upstream wheel/signature verification, no license inventory for the optional package, no network/license database or legal review. Not a clean-license claim."]
     (ROOT/"LICENSES.md").write_text("\n".join(lines)+"\n", encoding="utf-8")
     print(json.dumps({"schema":"ew08-handover-sbom-3","sourceFiles":len(files),"devComponents":len(components),"nonStdlibImports":nonstd,"sbomSha256":sha256((ROOT/'SBOM.json').read_bytes()).hexdigest()}))
 

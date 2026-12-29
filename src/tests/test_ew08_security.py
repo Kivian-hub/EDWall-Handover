@@ -43,12 +43,14 @@ def _request(port, method, path, body=None, form=None, headers=None):
 
 
 @contextmanager
-def _serve(tmp_path, auth_db=None, principal="reviewer"):
+def _serve(tmp_path, auth_db=None, principal="reviewer", journal=False):
     state = tmp_path / "state"
     env = os.environ.copy()
     env["PYTHONPATH"] = str(ROOT / "src")
     command = [sys.executable, "-B", "-m", "handover.server_local", "serve",
                "--data-dir", str(state), "--at", AT.isoformat()]
+    if journal:
+        command.append("--support-journal")
     if auth_db is not None:
         command += ["--auth-db", str(auth_db)]
     elif principal:
@@ -219,3 +221,189 @@ def test_build_server_bundle_rejects_unpinned_zip_before_reading_archive(tmp_pat
     with pytest.raises(ValueError, match="digest mismatch"):
         builder.build(out)
     assert not out.exists()
+
+def test_retry_receipts_are_atomic_and_scoped(tmp_path):
+    with _serve(tmp_path) as (port, info):
+        def submit(path, body, key, status):
+            response, raw, _ = _request(port, "POST", path, body=body, headers={
+                "Origin": info["origin"], "Idempotency-Key": key})
+            assert response == status, raw
+            return json.loads(raw)
+        submit(info["decisions"], {"action":"conditional", "decisionId":"Study-06"}, "unused", 201)
+        note = {"decisionId":"Study-06", "body":"same text", "name":"Report"}
+        path = "/collab/attachments"
+        item = submit(path, note, "issue-1", 201)
+        assert submit(path, note, "issue-1", 200) == item
+        submit(path, {**note, "body":"changed"}, "issue-1", 409)
+        submit(path, {**note, "name":"X"*121}, "issue-2", 400)
+        assert submit(path, {**note, "name":"X"*120}, "issue-2", 201)["name"] == "X"*120
+        data = json.loads(_request(port,"GET","/collab/export")[1])
+        for path, payload, key in [("/collab/import", data, "register-1"), ("/collab/jobs", {}, "run-1")]:
+            result = submit(path, payload, key, 201)
+            assert submit(path, payload, key, 200)["id"] == result["id"]
+        submit("/collab/import", data, "issue-1", 409)
+        assert len(json.loads(_request(port,"GET","/collab/imports")[1])["imports"]) == 1
+    with _serve(tmp_path) as (port, info):
+        assert submit("/collab/attachments", note, "issue-1", 200) == item
+    with _serve(tmp_path, principal="reader") as (port, info):
+        submit("/collab/attachments", note, "issue-1", 403)
+
+
+def test_failure_reference_is_local_and_optional(tmp_path):
+    import re
+    with _serve(tmp_path, principal=None) as (port, info):
+        assert "handover-reference" not in _request(port, "GET", "/collab")[2]
+        assert not (tmp_path / "state/support.sqlite").exists()
+    with _serve(tmp_path, journal=True, principal=None) as (port, info):
+        status, raw, headers = _request(port, "GET", "/collab?q=secret-marker")
+        assert status == 401 and json.loads(raw) == {"error":"authentication-required"}
+        ref = headers["handover-reference"]
+        assert re.fullmatch(r"[0-9]{6}-[0-9]{6}-[0-9]{6}", ref)
+    from handover.support_journal import find
+    journal = tmp_path / "state/support.sqlite"
+    assert find(journal, ref)["status"] == 401
+    assert find(journal, ref)["step"] == "workspace"
+    assert b"secret-marker" not in journal.read_bytes()
+    assert find(journal, "111111-000000-999999") is None
+
+
+
+def test_browser_withdrawal_explains_refusal_and_keeps_machine_reference(tmp_path):
+    with _serve(tmp_path, journal=True) as (port, info):
+        headers = {"Origin": info["origin"], "Accept":"text/html"}
+        data = {"decisionId":"Check-01", "action":"conditional"}
+        assert _request(port, "POST", info["decisions"], body=data, headers=headers)[0] == 201
+        for lang in ("en", "ru"):
+            url = "/collab/withdraw?lang=" + lang
+            result, html, meta = _request(port, "POST", url,
+                form={"decisionId":"Check-01", "reason":"  "}, headers=headers)
+            assert result == 400 and 'role="alert"' in html and 'Handover.txt' in html
+            assert ("Enter a reason" if lang == "en" else "Укажите причину") in html
+            assert "withdrawal_id" not in html and meta["handover-reference"]
+        code, _, meta = _request(port, "POST", url + "&ui=eims&theme=dark",
+            form={"decisionId":"Check-01","reason":"Replaced"}, headers=headers)
+        assert code == 303 and "ui=eims" in meta["location"] and "theme=dark" in meta["location"]
+        html = _request(port, "GET", "/collab?lang=ru")[1]
+        assert "отозвано" in html and "Replaced" in html and "wd-Check-01" not in html
+        original = json.loads(_request(port, "GET", info["decisions"])[1])
+        assert original["withdrawals"][0]["withdrawalId"] == "wd-Check-01"
+
+def test_unkeyed_attachment_retry_is_atomic_after_relogin(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    db = tmp_path / "accounts.sqlite"
+    accounts = AuthStore(db)
+    for user in ("reviewer", "second"):
+        accounts.add_user(user, "ew08-csrf-password", role="reviewer")
+    path = "/collab/attachments"
+    data = {"decisionId": "Review-001", "name": "Pump-007.txt", "body": "Строка № 1\n"}
+    with _serve(tmp_path, auth_db=db) as (port, info):
+        headers = {"Origin": info["origin"], "Cookie": _login(port, info["origin"])}
+        assert _request(port, "POST", info["decisions"], body={
+            "action": "conditional", "decisionId": data["decisionId"]}, headers=headers)[0] == 201
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            results = list(executor.map(lambda _: _request(port, "POST", path, body=data, headers=headers), range(4)))
+        assert sorted(r[0] for r in results) == [200, 200, 200, 201]
+        original = json.loads(results[0][1])
+        assert all(json.loads(r[1]) == original for r in results)
+        assert _request(port, "POST", "/logout", headers=headers)[0] == 303
+        assert _request(port, "POST", path, body=data, headers=headers)[0] == 401
+
+    with _serve(tmp_path, auth_db=db) as (port, info):
+        headers = {"Origin": info["origin"], "Cookie": _login(port, info["origin"])}
+        def post(payload, status, **extra):
+            code, raw, _ = _request(port, "POST", path, body=payload, headers={**headers, **extra})
+            assert code == status
+            return json.loads(raw)
+
+        assert post(data, 200) == original
+        newer = post(data, 201, **{"Idempotency-Key": "copy-1"})
+        assert newer != original and post(data, 200, **{"Idempotency-Key": "copy-1"}) == newer
+        assert post(data, 200) == original
+        assert post({**data, "body": data["body"].strip()}, 201) != original
+        assert post({**data, "name": data["name"].lower()}, 201) != original
+        assert post(data, 201, Cookie=_login(port, info["origin"], "second"))["createdBy"] == "second"
+        accounts.revoke_capability("reviewer", "decide")
+        accounts.revoke_capability("reviewer", "withdraw")
+        assert post(data, 403) == {"error": "write-forbidden"}
+        assert _request(port, "GET", original["link"], headers=headers)[1] == data["body"]
+        assert len(json.loads(_request(port, "GET", path, headers=headers)[1])["attachments"]) == 5
+
+
+def test_existing_unkeyed_copies_are_not_silently_selected(tmp_path):
+    import sqlite3
+    from contextlib import closing
+
+    payload = {"decisionId": "R-1", "name": "Pump 001.txt", "body": "Keep both"}
+    path = "/collab/attachments"
+    with _serve(tmp_path) as (port, info):
+        headers = {"Origin": info["origin"]}
+        assert _request(port, "POST", info["decisions"], body={
+            "action": "conditional", "decisionId": "R-1"}, headers=headers)[0] == 201
+    # A database saved before retry numbers existed.
+    with closing(sqlite3.connect(tmp_path / "state/collab.sqlite")) as db, db:
+        db.executemany("INSERT INTO attachments VALUES (?,?,?,?,?,?)",
+                       [(identifier, "R-1", payload["name"], payload["body"], "reviewer", AT.isoformat())
+                        for identifier in ("att-001", "att-002")])
+    with _serve(tmp_path, journal=True) as (port, info):
+        headers = {"Origin": info["origin"]}
+        status, raw, _ = _request(port, "POST", path, body=payload, headers=headers)
+        assert status == 409 and json.loads(raw) == {"error": "ambiguous-attachment"}
+        for lang, words in (("ru", "несколько одинаковых вложений"), ("en", "multiple identical attachments")):
+            status, page, meta = _request(port, "POST", path + "?lang=" + lang, body=payload,
+                                          headers={**headers, "Accept": "text/html"})
+            assert status == 409 and 'role="alert"' in page and words in page
+            assert "ambiguous-attachment" not in page and meta["handover-reference"] in page
+            assert page.count('href="/collab/attachments/') == 2
+        assert [i["id"] for i in json.loads(_request(port, "GET", path)[1])["attachments"]] == ["att-001", "att-002"]
+        assert _request(port, "POST", path, body=payload, headers={**headers, "Idempotency-Key": "new"})[0] == 201
+
+
+def test_unkeyed_import_keeps_original_and_explicit_new_operation(tmp_path):
+    with _serve(tmp_path) as (port, info):
+        data = json.loads(_request(port, "GET", "/collab/export")[1])
+        headers = {"Origin": info["origin"]}
+        def submit(key=None):
+            return _request(port, "POST", "/collab/import", body=data, headers={
+                **headers, **({"Idempotency-Key": key} if key else {})})[:2]
+        code, first = submit()
+        assert code == 201
+        assert submit() == (200, first)
+        code, second = submit("recheck")
+        assert code == 201 and first != second
+        assert submit() == (200, first) and submit("recheck") == (200, second)
+        assert len(json.loads(_request(port, "GET", "/collab/imports")[1])["imports"]) == 2
+
+def test_legacy_html_answers_are_readable_and_keep_api_format(tmp_path):
+    with _serve(tmp_path, journal=True) as (port, info):
+        origin = {"Origin": info["origin"]}
+        assert _request(port, "POST", info["decisions"], body={
+            "action": "conditional", "decisionId": "R-3"}, headers=origin)[0] == 201
+        path = "/collab/attachments"
+        data = {"decisionId": "R-3", "name": "Valve.txt", "body": "Trial A"}
+        for text, status, key in (("Trial A", 201, None), ("Trial A", 201, "copy"), ("Trial B", 201, None)):
+            headers = {**origin, **({"Idempotency-Key": key} if key else {})}
+            assert _request(port, "POST", path, body={**data, "body": text}, headers=headers)[0] == status
+        exported = json.loads(_request(port, "GET", "/collab/export")[1])
+        assert all("checksum" not in entry for entry in exported["attachments"])
+        for lang, same, different in (("ru", "Есть точная копия", "Содержимое отличается"),
+                                      ("en", "Identical copy found", "Different contents")):
+            for payload, code, key in [(data, 200, None), ({**data, "body": "other"}, 409, "copy"),
+                                        ({**data, "name": " "}, 400, None), ({**data, "decisionId": "missing"}, 422, None)]:
+                headers = {**origin, "Accept": "text/html", **({"Idempotency-Key": key} if key else {})}
+                status, page, extra = _request(port, "POST", path + "?lang=" + lang, body=payload, headers=headers)
+                assert status == code and extra["content-type"].startswith("text/html")
+                assert page.count(same) == 2 and page.count(different) == 1
+                assert ('role="status"' if status == 200 else 'role="alert"') in page
+                assert "operation-content-changed" not in page and "unknown-decision" not in page
+        assert json.loads(_request(port, "GET", "/collab/export")[1]) == exported
+
+
+def test_incomplete_form_cannot_withdraw_a_decision(tmp_path):
+    from io import BytesIO
+    from handover.collaboration import CollabApplication
+
+    form = b"decisionId=Record&reason=Review"
+    assert CollabApplication.read_form({"wsgi.input": BytesIO(form), "CONTENT_LENGTH": str(len(form) + 1)}) is None
+    body = b'{"body":"\\ud800"}'
+    assert CollabApplication.read_json({"wsgi.input": BytesIO(body), "CONTENT_LENGTH": str(len(body))}) is None

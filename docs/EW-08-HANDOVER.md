@@ -15,7 +15,7 @@
 | ARIA/roles/keyboard | 12 raw snapshots (Portable + Server entry/collab × EN/RU × light/dark): 0 invariant issues; Portable keyboard 7/7 checks; Server keyboard-only submit recorded 5/5 checks. |
 | Contrast state matrix | 108 measurements, 0 threshold failures: text min 5.21:1, focus min 5.17:1, boundary min 4.33:1. Includes tokens, hover/default button, focus ring, selected row and real status stamp. Unresolved: disabled controls absent, Server custom hover absent. |
 | Windows UIA / Narrator | UIA raw tree 217 descendants; UIA SetFocus on Theme/Search/Export; Speech Recap screenshot confirms announcements for Theme (combobox, selected Light), Search tag or object ID (edit), Export view (button). Targeted PASS, not a full screen-reader journey; NVDA/JAWS absent; no axe-core. |
-| Release/community | Clean-clone build, source tarball + SHA256SUMS, draft GitHub Release materials and community files prepared locally. `CODEOWNERS` uses `@Kivian-hub` (repo remains private pre-release candidate). |
+| Release/community | Clean-clone build, source tarball + SHA256SUMS, draft GitHub Release materials and community files prepared locally. `CODEOWNERS` uses `@Kivian-hub`. |
 
 ## Evidence and boundaries
 

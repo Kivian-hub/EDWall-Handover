@@ -1,6 +1,7 @@
 """Launch the Handover Server rehearsal on IPv4 loopback with synthetic inputs."""
 
 import argparse
+import errno
 from datetime import datetime, timedelta, timezone
 from html import escape
 from http import HTTPStatus
@@ -8,6 +9,8 @@ import json
 from pathlib import Path
 from socketserver import ThreadingMixIn
 import threading
+import socket
+import sys
 import time
 from wsgiref.simple_server import WSGIRequestHandler, WSGIServer
 
@@ -18,6 +21,7 @@ from .decision_entry import DecisionEntry
 from .decision_server import Case, DecisionServer, response
 from .decision_store import DecisionStore
 from .decisions import Assessment, ExceptionGrant, Scope, require_aware
+from .examples import EXAMPLES, INPUT_NAMES, TRANSFER_NAME, projection_file
 from .intake import IntakeError, reference_data, validate_inputs
 from .readiness import Position, model_link_positions
 from .register import materialize_register
@@ -41,11 +45,29 @@ TRANSFER_ROUTES = {f"{TRANSFER_ROUTE}/{action}": action
                    for actions in TRANSFER_PERMISSIONS.values() for action in sorted(actions)}
 
 
+def transfer_actions(actor, grants):
+    """Only a pinned training principal represents a role by name."""
+    if grants is None:
+        return TRANSFER_PERMISSIONS.get(actor, frozenset())
+    return frozenset(action for action in TRANSFER_ROUTES.values() if "rehearsal-" + action in grants)
+
+
 class ThreadingWSGIServer(ThreadingMixIn, WSGIServer):
     """Local training server: each request runs independently (fixes single-connection timeout)."""
 
     daemon_threads = True
-    allow_reuse_address = True
+    allow_reuse_address = not hasattr(socket, "SO_EXCLUSIVEADDRUSE")
+
+    def server_bind(self):
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        try:
+            super().server_bind()
+        except OSError as error:
+            if error.errno not in (errno.EADDRINUSE, errno.EACCES):
+                raise
+            raise ValueError("This local port is unavailable. Choose a different port. "
+                             "Локальный порт недоступен. Выберите другой порт.") from error
 
 
 def read_identities(path):
@@ -69,11 +91,17 @@ def _session_token(environ):
 
 _LOGIN_TEXT = {
     "en": {"title": "Handover sign in", "username": "Username", "password": "Password", "signin": "Sign in",
+           "required": "Sign in to open this page.",
+           "denied": "This page is unavailable. Check your permissions or sign in with another account.",
+           "restricted": "This page is unavailable. Ask the training coordinator to check your access.",
            "invalid": "Invalid username or password.", "language": "Language", "theme": "Theme",
            "component": "Collaboration workspace", "skip": "Skip to main content"},
     "ru": {"title": "Вход в Handover", "username": "Имя пользователя", "password": "Пароль", "signin": "Войти",
+           "required": "Войдите, чтобы открыть эту страницу.",
+           "denied": "Страница недоступна. Проверьте права или войдите под другой учётной записью.",
+           "restricted": "Страница недоступна. Попросите координатора учебной проверки уточнить ваши права.",
            "invalid": "Неверное имя пользователя или пароль.", "language": "Язык", "theme": "Тема",
-           "component": "Рабочее место сотрудничества", "skip": "Перейти к содержимому"},
+           "component": "Совместная работа", "skip": "Перейти к содержимому"},
 }
 
 _LOGIN_CSP = PAGE_CSP
@@ -113,11 +141,33 @@ def _login_html(message="", lang="en", theme="light"):
             + '<nav aria-label="' + escape(T["theme"]) + '">' + theme_nav + '</nav></div>'
             + '<h1>' + T["title"] + '</h1>')
     if message:
-        body += '<p role="alert">' + escape(T["invalid"] if message == "Invalid username or password." else message) + '</p>'
+        body += '<p role="alert">' + escape(T[message]) + '</p>'
     return body + ('<form method="post" action="/login?lang=' + lang + tparam + '"><label>' + T["username"]
                    + ' <input name="username" autocomplete="username" required></label>'
                    + '<label>' + T["password"] + ' <input name="password" type="password" autocomplete="current-password" required></label>'
                    + '<button>' + T["signin"] + '</button></form></main></body></html>')
+
+
+def _login_page(start_response, status, language, theme, message=""):
+    body = _login_html(message, language, theme).encode("utf-8")
+    start_response(f"{status.value} {status.phrase}", [("Content-Type", "text/html; charset=utf-8"),
+                   ("Content-Length", str(len(body))), ("Cache-Control", "no-store"),
+                   ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "same-origin"),
+                   ("Content-Security-Policy", _LOGIN_CSP)])
+    return [body]
+
+
+def _browser_access_error(environ, start_response, status, login_enabled):
+    language, theme = parse_preferences(environ)
+    if login_enabled:
+        reason = "required" if status == HTTPStatus.UNAUTHORIZED else "denied"
+        return _login_page(start_response, status, language, theme, reason)
+    # A pinned training role has no sign-in endpoint.
+    body = _LOGIN_TEXT[language]["restricted"].encode("utf-8")
+    start_response(f"{status.value} {status.phrase}", [("Content-Type", "text/plain; charset=utf-8"),
+                   ("Content-Length", str(len(body))), ("Cache-Control", "no-store"),
+                   ("X-Content-Type-Options", "nosniff")])
+    return [body]
 
 
 def build_case(snapshot):
@@ -138,10 +188,15 @@ def build_case(snapshot):
 
 
 def serve(args):
+    # A failed bind must not initialize the account store, journals or workspace.
+    with ThreadingWSGIServer((HOST, args.port), WSGIRequestHandler) as server:
+        run_bound(args, server)
+
+
+def run_bound(args, server):
     at = datetime.fromisoformat(args.at)
     require_aware(at)
-    snapshot = materialize_register(*(args.fixtures.joinpath(name).read_bytes()
-                                      for name in ("e04.json", "e16.json", "e17.json")))
+    snapshot = materialize_register(*(projection_file(args.fixtures, flow).read_bytes() for flow in INPUT_NAMES))
     case = build_case(snapshot)
     identities_file = getattr(args, "identities_file", None)
     auth_db = getattr(args, "auth_db", None)
@@ -153,6 +208,19 @@ def serve(args):
         raise ValueError("--receive-policy requires --auth-db")
     if delivery_plan is not None and receive_policy is None:
         raise ValueError("--delivery-plan requires --receive-policy")
+    # Resolve optional modules before creating any workspaces or account databases.
+    try:
+        if receive_policy is not None:
+            from .server_receive import ROUTES, RegisteredReceiver
+        if delivery_plan is not None:
+            from .server_delivery import DELIVERY_PATHS, DeliveryRoutes, RegisteredDelivery
+        if args.ct3_rehearsal:
+            from .server_transfer import TransferRehearsal
+    except ModuleNotFoundError as error:
+        if (error.name or "").split(".")[0] not in {"edwall_contracts", "tectum"}:
+            raise
+        raise ValueError("Install edwall-contracts 0.1.4 from an authorized source for transfers and delivery.\n"
+                         "Для обмена и выдачи установите edwall-contracts 0.1.4 из разрешённого источника.") from error
     auth_store = AuthStore(auth_db) if auth_db is not None else None
     identities = read_identities(identities_file) if identities_file else None
     if auth_store is not None:
@@ -189,8 +257,6 @@ def serve(args):
         return session_now().astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     if receive_policy is not None:
-        from .server_receive import ROUTES, RegisteredReceiver
-
         receive_routes = ROUTES
         receiver = RegisteredReceiver(
             args.data_dir / "registered-receive.sqlite", policy_path=receive_policy,
@@ -198,123 +264,143 @@ def serve(args):
             clock=transfer_clock,
         )
     if delivery_plan is not None:
-        from .server_delivery import DELIVERY_PATHS, RegisteredDelivery
-
         delivery_paths = DELIVERY_PATHS
-        delivery = RegisteredDelivery(delivery_plan, args.fixtures, receiver, auth_store.capabilities, transfer_clock)
+        paths = delivery_plan if isinstance(delivery_plan, list) else [delivery_plan]
+        delivery = DeliveryRoutes([RegisteredDelivery(path, args.fixtures, receiver, auth_store.capabilities,
+                                                      transfer_clock) for path in paths])
     transfer = None
     if args.ct3_rehearsal:
-        from .server_transfer import TransferRehearsal
-
         timestamp = at.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
-        fixture = Path("fixtures/ct3-server/packets.json")
-        transfer = TransferRehearsal(args.data_dir / "ct3-rehearsal.sqlite", fixture,
-                                     TRANSFER_PERMISSIONS, lambda: timestamp)
-    with ThreadingWSGIServer((HOST, args.port), WSGIRequestHandler) as server:
-        authority = f"{HOST}:{server.server_port}"
-        origin = "http://" + authority
-        entry = DecisionEntry(decisions, origin=origin)
-
-        def local_app(environ, start_response):
-            path = environ.get("PATH_INFO", "")
-            if environ.get("HTTP_HOST") != authority:
-                return response(start_response, HTTPStatus.BAD_REQUEST, {"error": "invalid-host"})
-            if environ.get("REQUEST_METHOD") == "POST":
-                request_origin = environ.get("HTTP_ORIGIN")
-                if request_origin != origin:
-                    return response(start_response, HTTPStatus.FORBIDDEN, {"error": "invalid-origin"})
-                content_type = environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower()
-                if path == case.path and content_type != "application/json":
-                    return response(start_response, HTTPStatus.UNSUPPORTED_MEDIA_TYPE,
-                                    {"error": "json-required"})
-            if auth_store is not None and path in ("/login", "/logout"):
-                if path == "/logout":
-                    if environ.get("REQUEST_METHOD") != "POST":
-                        return response(start_response, HTTPStatus.METHOD_NOT_ALLOWED, {"error": "method-not-allowed"})
-                    token = _session_token(environ)
-                    if token:
-                        auth_store.revoke_session(token, at=session_now())
-                    suffix = display_query(environ) if environ.get("QUERY_STRING") else ""
-                    start_response("303 See Other", [("Location", "/login" + suffix),
-                        ("Set-Cookie", "ew05_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict"),
-                        ("Content-Length", "0")])
-                    return [b""]
-                login_lang, login_theme = parse_preferences(environ)
-                if environ.get("REQUEST_METHOD") == "GET":
-                    body = _login_html(lang=login_lang, theme=login_theme).encode("utf-8")
-                    start_response("200 OK", [("Content-Type", "text/html; charset=utf-8"),
-                        ("Content-Length", str(len(body))), ("Cache-Control", "no-store"),
-                        ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "same-origin"),
-                        ("Content-Security-Policy", _LOGIN_CSP)])
-                    return [body]
-                fields = CollabApplication.read_form(environ) or {}
-                username = fields.get("username", "")
-                if auth_store.authenticate(username, fields.get("password", "")):
-                    token = auth_store.create_session(username, at=session_now(), ttl_seconds=3600)
-                    start_response("303 See Other", [("Location", "/collab" + display_query(environ)),
-                        ("Set-Cookie", "ew05_session=" + token + "; Path=/; HttpOnly; SameSite=Strict; Max-Age=3600"),
-                        ("Content-Length", "0"),
-                        ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer")])
-                    return [b""]
-                body = _login_html("Invalid username or password.", login_lang, login_theme).encode("utf-8")
-                start_response("401 Unauthorized", [("Content-Type", "text/html; charset=utf-8"),
-                    ("Content-Length", str(len(body))), ("Cache-Control", "no-store"),
-                    ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "same-origin"),
-                    ("Content-Security-Policy", _LOGIN_CSP)])
-                return [body]
-            environ.pop("REMOTE_USER", None)
+        fixture = EXAMPLES / TRANSFER_NAME if EXAMPLES.is_dir() else Path("fixtures/ct3-server/packets.json")
+        def training_actions(actor):
             if auth_store is not None:
-                token = _session_token(environ)
-                who = auth_store.resolve_session(token, at=session_now()) if token else None
-                if who:
-                    environ["REMOTE_USER"] = who
-                    with permissions_lock:
-                        decisions.permissions[who] = auth_store.capabilities(who)
-            elif identities_file is not None:
-                # Training-only identity map is re-read per request so a revocation is immediate.
-                try:
-                    current = read_identities(identities_file)
-                except (OSError, ValueError):
-                    current = {}
-                who = environ.get("HTTP_X_EW05_PRINCIPAL")
-                if who in current:
-                    environ["REMOTE_USER"] = who
-                    with permissions_lock:
-                        decisions.permissions[who] = PERMISSIONS.get(current[who], frozenset())
-            elif args.principal != "anonymous":
-                environ["REMOTE_USER"] = args.principal
-            if path in receive_routes:
-                return receiver(environ, start_response, receive_routes[path])
-            if path in delivery_paths:
-                return delivery(environ, start_response)
-            if path == "/collab" or path.startswith("/collab/"):
-                if not environ.get("REMOTE_USER"):
-                    return response(start_response, HTTPStatus.UNAUTHORIZED,
-                                    {"error": "authentication-required"})
-                return collab(environ, start_response)
-            if path.startswith(TRANSFER_ROUTE + "/"):
-                if transfer is not None and path in TRANSFER_ROUTES:
-                    return transfer(environ, start_response, TRANSFER_ROUTES[path])
-                return response(start_response, HTTPStatus.NOT_FOUND, {"error": "not-found"})
-            return entry(environ, start_response)
+                return transfer_actions(actor, auth_store.capabilities(actor))
+            # The identity file contains decision roles only.
+            return transfer_actions(actor, () if identities_file is not None else None)
 
-        server.set_app(local_app)
-        print(json.dumps({
-            "version": VERSION, "origin": origin, "form": entry.path, "decisions": case.path,
-            "principal": args.principal, "identityMode": "auth-db" if auth_store is not None else ("identities-file" if identities_file else "pinned"),
-            "login": "/login" if auth_store is not None else None,
-            "project": case.project, "revision": case.scope.revision, "collab": "/collab",
-            "registeredReceive": ({"syntheticOnly": True, "policySha256": receiver.policy_sha256,
-                                   "routes": {action: path for path, action in receive_routes.items()}}
-                                  if receiver is not None else None),
-            "registeredDelivery": sorted(delivery_paths) if delivery is not None else None,
-            "ct3Rehearsal": ({action: path for path, action in TRANSFER_ROUTES.items()}
-                             if transfer is not None else None),
-        }), flush=True)
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
+        transfer = TransferRehearsal(args.data_dir / "ct3-rehearsal.sqlite", fixture,
+                                     training_actions, lambda: timestamp)
+    authority = f"{HOST}:{server.server_port}"
+    origin = "http://" + authority
+    entry = DecisionEntry(decisions, origin=origin)
+
+    def local_app(environ, start_response):
+        path = environ.get("PATH_INFO", "")
+        if environ.get("HTTP_HOST") != authority:
+            return response(start_response, HTTPStatus.BAD_REQUEST, {"error": "invalid-host"})
+        if environ.get("REQUEST_METHOD") == "POST":
+            request_origin = environ.get("HTTP_ORIGIN")
+            if request_origin != origin:
+                return response(start_response, HTTPStatus.FORBIDDEN, {"error": "invalid-origin"})
+            content_type = environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower()
+            if path == case.path and content_type != "application/json":
+                return response(start_response, HTTPStatus.UNSUPPORTED_MEDIA_TYPE,
+                                {"error": "json-required"})
+        if auth_store is not None and path in ("/login", "/logout"):
+            if path == "/logout":
+                if environ.get("REQUEST_METHOD") != "POST":
+                    return response(start_response, HTTPStatus.METHOD_NOT_ALLOWED, {"error": "method-not-allowed"})
+                token = _session_token(environ)
+                if token:
+                    auth_store.revoke_session(token, at=session_now())
+                suffix = display_query(environ) if environ.get("QUERY_STRING") else ""
+                start_response("303 See Other", [("Location", "/login" + suffix),
+                    ("Set-Cookie", "ew05_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict"),
+                    ("Content-Length", "0")])
+                return [b""]
+            login_lang, login_theme = parse_preferences(environ)
+            if environ.get("REQUEST_METHOD") == "GET":
+                return _login_page(start_response, HTTPStatus.OK, login_lang, login_theme)
+            fields = CollabApplication.read_form(environ) or {}
+            username = fields.get("username", "")
+            if auth_store.authenticate(username, fields.get("password", "")):
+                token = auth_store.create_session(username, at=session_now(), ttl_seconds=3600)
+                query = display_query(environ)
+                caps = auth_store.capabilities(username)
+                target = (delivery.landing(username, caps, query) if delivery and "read" not in caps
+                          else "/collab" + query)
+                start_response("303 See Other", [("Location", target),
+                    ("Set-Cookie", "ew05_session=" + token + "; Path=/; HttpOnly; SameSite=Strict; Max-Age=3600"),
+                    ("Content-Length", "0"),
+                    ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer")])
+                return [b""]
+            return _login_page(start_response, HTTPStatus.UNAUTHORIZED, login_lang, login_theme, "invalid")
+        environ["handover.login"] = auth_store is not None
+        environ.pop("REMOTE_USER", None)
+        if auth_store is not None:
+            token = _session_token(environ)
+            who = auth_store.resolve_session(token, at=session_now()) if token else None
+            if who:
+                environ["REMOTE_USER"] = who
+                with permissions_lock:
+                    decisions.permissions[who] = auth_store.capabilities(who)
+        elif identities_file is not None:
+            # Training-only identity map is re-read per request so a revocation is immediate.
+            try:
+                current = read_identities(identities_file)
+            except (OSError, ValueError):
+                current = {}
+            who = environ.get("HTTP_X_EW05_PRINCIPAL")
+            if who in current:
+                environ["REMOTE_USER"] = who
+                with permissions_lock:
+                    decisions.permissions[who] = PERMISSIONS.get(current[who], frozenset())
+        elif args.principal != "anonymous":
+            environ["REMOTE_USER"] = args.principal
+        if path in receive_routes:
+            return receiver(environ, start_response, receive_routes[path])
+        # A form left open in another tab may outlive its session or read access.
+        wants_html = environ.get("HTTP_ACCEPT", "").split(",")[0].strip().lower() == "text/html"
+        browser_form = (environ.get("REQUEST_METHOD") == "POST"
+                        and path in {"/collab/withdraw", "/delivery/customer", "/delivery/dispatch"}
+                        and content_type == "application/x-www-form-urlencoded")
+        browser_submission = (environ.get("REQUEST_METHOD") == "POST"
+                              and path in {"/collab/attachments", "/collab/import", "/collab/jobs"})
+        browser_page = wants_html and (environ.get("REQUEST_METHOD") == "GET" or browser_form or browser_submission)
+        workspace_path = path == "/collab" or path.startswith("/collab/")
+        if browser_page and (workspace_path or path in delivery_paths) and not environ.get("REMOTE_USER"):
+            return _browser_access_error(environ, start_response, HTTPStatus.UNAUTHORIZED, auth_store is not None)
+        if path in delivery_paths:
+            return delivery(environ, start_response)
+        if workspace_path:
+            if not environ.get("REMOTE_USER"):
+                return response(start_response, HTTPStatus.UNAUTHORIZED,
+                                {"error": "authentication-required"})
+            if browser_page and not collab.allowed(environ):
+                return _browser_access_error(environ, start_response, HTTPStatus.FORBIDDEN, auth_store is not None)
+            return collab(environ, start_response)
+        if path.startswith(TRANSFER_ROUTE + "/"):
+            if transfer is not None and path in TRANSFER_ROUTES:
+                return transfer(environ, start_response, TRANSFER_ROUTES[path])
+            return response(start_response, HTTPStatus.NOT_FOUND, {"error": "not-found"})
+        return entry(environ, start_response)
+
+    if getattr(args, "support_journal", False):
+        from .support_journal import with_journal
+        local_app = with_journal(local_app, args.data_dir / "support.sqlite", VERSION, case.path)
+    server.set_app(local_app)
+    if getattr(args, "stop_on_eof", False):
+        def watch_parent():
+            while sys.stdin.buffer.read(1):
+                pass
+            server.shutdown()
+        threading.Thread(target=watch_parent, daemon=True).start()
+    print(json.dumps({
+        "version": VERSION, "origin": origin, "form": entry.path, "review": entry.review, "decisions": case.path,
+        "principal": args.principal, "identityMode": "auth-db" if auth_store is not None else ("identities-file" if identities_file else "pinned"),
+        "login": "/login" if auth_store is not None else None,
+        "project": case.project, "revision": case.scope.revision, "collab": "/collab",
+        "registeredReceive": ({"syntheticOnly": True, "policySha256": receiver.policy_sha256,
+                               "routes": {action: path for path, action in receive_routes.items()}}
+                              if receiver is not None else None),
+        "registeredDelivery": sorted(delivery_paths) if delivery is not None else None,
+        "ct3Rehearsal": ({action: path for path, action in TRANSFER_ROUTES.items()}
+                         if transfer is not None else None),
+    }), flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
 
 
 def main():
@@ -322,7 +408,9 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     launch = commands.add_parser("serve")
     launch.add_argument("--data-dir", type=Path, required=True)
-    launch.add_argument("--fixtures", type=Path, default=Path("fixtures/ho-1-pre"))
+    launch.add_argument("--fixtures", type=Path, default=EXAMPLES if EXAMPLES.is_dir() else Path("fixtures/ho-1-pre"))
+    launch.add_argument("--stop-on-eof", action="store_true",
+                        help="Stop when the launching process closes standard input")
     launch.add_argument("--port", type=int, default=0)
     launch.add_argument("--principal", choices=("anonymous", *PERMISSIONS, *TRANSFER_PERMISSIONS),
                         default="anonymous")
@@ -332,8 +420,14 @@ def main():
                         help="SQLite users/sessions database; enables cookie login and capability ACL")
     launch.add_argument("--receive-policy", type=Path,
                         help="register pinned synthetic publications for the loopback receiver (requires --auth-db)")
-    launch.add_argument("--delivery-plan", type=Path,
-                        help="register an exact synthetic E20 archive and its complete assessment (requires --receive-policy)")
+    launch.add_argument("--delivery-plan", type=Path, action="append",
+                        help="register an exact synthetic handover set and its complete assessment (requires --receive-policy)")
+    launch.add_argument("--support-journal", action="store_true",
+                        help="Keep up to 500 anonymous refusal references locally")
+    lookup = commands.add_parser("support")
+    lookup.add_argument("--data-dir", type=Path, required=True)
+    lookup.add_argument("--lang", choices=("en", "ru"), default="en")
+    lookup.add_argument("reference")
     launch.add_argument("--ct3-rehearsal", action="store_true")
     launch.add_argument("--at", default="2026-12-24T11:59:59+00:00")
     auth_add = commands.add_parser("auth-add")
@@ -353,6 +447,16 @@ def main():
     try:
         if args.command == "serve":
             serve(args)
+        elif args.command == "support":
+            import sqlite3
+            from .support_journal import find, note
+            try:
+                row = find(args.data_dir / "support.sqlite", args.reference)
+            except sqlite3.Error:
+                parser.exit(2, "Журнал недоступен.\n" if args.lang == "ru" else "History unavailable.\n")
+            if row is None:
+                parser.exit(1, "Обращение не найдено.\n" if args.lang == "ru" else "Reference not found.\n")
+            print(note(**row, lang=args.lang))
         elif args.command == "auth-add":
             from .auth import AuthStore
             if args.password_stdin:
