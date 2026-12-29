@@ -76,6 +76,13 @@ async function run(){
   assert.equal(set.events.length,1);
   assert.equal(set.events[0].tag,"M-102");
   assert.equal(set.events[0].module,"Handover");
+  await assert.rejects(R.open(await L.seal(set),new Set(["M-102"])),/caseDamaged/);
+  const at="2026-12-27T13:12:00.000Z",reviewer="Engineer";
+  const accepted=P.accept(report,0,reviewer,"Checked");
+  const resolved=P.review(accepted,0,1,{author:reviewer,at,action:"reject",note:"Wrong suffix",suggestion:""});
+  const checked=P.update(resolved,0,{seen:[1,2],at,reviewer,comment:"Second sheet blank"});
+  const delivery=L.select(P.checkedRegistry(checked),book.rows.keys());
+  assert.equal(L.rows(await R.open(await L.seal(delivery),new Set(["M-102"])))[0].action,"confirm");
   const active=L.merge(book.links,set);
   assert.deepEqual(L.merge(active,set),active);
   console.log("Standard mask, close match, draft checksum, unreadable page and scoped import passed.");

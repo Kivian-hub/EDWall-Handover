@@ -82,6 +82,31 @@ def _validate(registry, project, allowed):
         by_id[item["id"]] = item
 
 
+def _checked_pdf_links(events, start):
+    """Allow a new PDF source only with a single checked Audit decision."""
+    roots, tips = {}, {}
+    new = set()
+    for index, event in enumerate(events):
+        parent, identity = event["parent"], event["id"]
+        root = roots[parent] if parent else identity
+        roots[identity] = root
+        if not root.startswith(("pdf:", "review-pdf:")):
+            continue
+        if index >= start:
+            new.add(root)
+        leaves = tips.setdefault(root, set())
+        leaves.discard(parent)
+        leaves.add(identity)
+    for root in new:
+        _require(len(tips[root]) == 1)
+    leaves = {identity for root in new for identity in tips[root]}
+    for event in events:
+        if event["id"] in leaves:
+            _require(event["id"].startswith("checked:" + roots[event["id"]] + "#")
+                     and roots[event["id"]].startswith("review-pdf:")
+                     and event["module"] == "Audit" and event["action"] == "confirm")
+
+
 class DocumentRegister:
     def __init__(self, workspace, snapshot):
         self.workspace = workspace
@@ -121,6 +146,7 @@ class DocumentRegister:
                 return None
             events = old["registry"]["events"]
             _require(_encode(next_state["events"][:len(events)]) == _encode(events))
+            _checked_pdf_links(next_state["events"], len(events))
             db.executemany("INSERT INTO document_links(scope, link_id, event, operator) VALUES (?,?,?,?)",
                            ((self.scope, item["id"], _encode(item), user) for item in next_state["events"][len(events):]))
             result = self.current(db)
@@ -160,10 +186,10 @@ class DocumentRegister:
         count = len(self.tags)
         tags = ", ".join(sorted(self.tags)[:100])
         script = "\n".join((HERE / f).read_text(encoding="utf-8")
-                           for f in ("document-register.js", "pdf-reader.js", "pdf-review.js", "server_register.js"))
+                           for f in ("document-register.js", "pdf-reader.js", "offline-ocr.js", "pdf-review.js", "server_register.js"))
         digest = b64encode(sha256(script.encode()).digest()).decode()
         csp = ("default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; "
-               "form-action 'none'; connect-src 'self'; worker-src blob:; script-src 'sha256-" + digest + "'")
+               "form-action 'none'; connect-src 'self'; worker-src blob:; script-src 'sha256-" + digest + "' 'wasm-unsafe-eval'")
         css = (HERE / "tokens.css").read_text(encoding="utf-8") + AUTO_DARK_CSS
         html = (f'<!doctype html><html lang="{lang}" data-theme="{theme}"><head><meta charset="utf-8">'
                 '<meta name="viewport" content="width=device-width,initial-scale=1">'

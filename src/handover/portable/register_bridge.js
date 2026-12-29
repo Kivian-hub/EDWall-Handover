@@ -16,7 +16,7 @@ const RegisterBridge = (() => {
   }
   async function open(sealed,allowed,project) {
     let state;
-    try { state=await api.open(sealed); }
+    try { state=await api.open(sealed); if(api.forHandover(state).events.length!==state.events.length) throw Error("unreviewed"); }
     catch { throw new Error("caseDamaged"); }
     if ((project!==undefined && project!==state.project) || !state.events.every(e=>allowed.has(e.tag)))
       throw new Error("caseLinkScope");
