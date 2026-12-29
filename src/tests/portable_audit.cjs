@@ -314,7 +314,7 @@ async function test() {
     const linked=fixture(2);
     linked.rows[1].tag="M-105";
     const registry={schema:"edwall.document-links.v1",project:"Station",events:[{
-      id:"mention-one",parent:"",tag:"M-105",document:"Drawing.pdf",revision:"04",origin:"mention",module:"3D",
+      id:"mention-one",parent:"",tag:"M-105",document:"Drawing.pdf",revision:"04",origin:"mention",module:"Audit",
       sha256:"e".repeat(64),page:3,fragment:"Equipment M-105",locator:"A6",note:"",author:"",at:"",action:"found"
     }]};
     linked.documentLinks={registry,sha256:hash(registry)};

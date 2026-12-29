@@ -146,6 +146,7 @@ class DocumentRegister:
                 return None
             events = old["registry"]["events"]
             _require(_encode(next_state["events"][:len(events)]) == _encode(events))
+            _require(all(event["module"] != "3D" for event in next_state["events"][len(events):]))
             _checked_pdf_links(next_state["events"], len(events))
             db.executemany("INSERT INTO document_links(scope, link_id, event, operator) VALUES (?,?,?,?)",
                            ((self.scope, item["id"], _encode(item), user) for item in next_state["events"][len(events):]))

@@ -20,7 +20,7 @@
     const keys=new Set();
     for(const doc of report.documents) {
       ok(exact(doc,["name","revision","sha256","standard","pages","unreadable","unsupported","items","origin",...(doc.inspection?["inspection"]:[])]));
-      ok(["3D","Audit","Handover","Hub"].includes(doc.origin));
+      ok(["Audit","Handover","Hub"].includes(doc.origin));
       ok(field(doc.name) && field(doc.revision,512,true) && digest(doc.sha256));
       ok(exact(doc.standard,["project","revision","package"]) && Object.values(doc.standard).every(v=>field(v)));
       ok(!keys.has(key(doc)));keys.add(key(doc));
@@ -447,7 +447,7 @@
     append("trailer\n<< /Size "+offsets.length+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n");
     return new Blob(parts,{type:"application/pdf"});
   }
-  function scan({name,revision="",sha256,locations,project,standard,origin="3D",masks=[]}) {
+  function scan({name,revision="",sha256,locations,project,standard,origin="Audit",masks=[]}) {
     const profile=prepare(standard);
     ok(Array.isArray(locations) && locations.length && locations.length<=500,"limit");
     const result=blank(project || profile.standard.project);

@@ -152,7 +152,10 @@
     return Array.from(bytes,b => b.toString(16).padStart(2,"0")).join("");
   }
   async function seal(state) {
+    // Old project history can still be viewed locally. A 3D event must
+    // never enter a new exchange, including through a mixed register.
     const registry = packet(validate(state).project,state.events.map(e => ({...e})));
+    check(registry.events.every(event => event.module !== "3D"),"invalid");
     return {registry,sha256:await digest(registry)};
   }
   async function open(value) {

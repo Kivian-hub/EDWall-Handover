@@ -51,7 +51,7 @@ Select **Open Audit review or case** and choose the JSON review exported after c
 
 ## Documents for each tag
 
-Open **Document links** to work without a case, or open the links in a passport to keep them in the case. You can import the same register from Audit, 3D or Hub. Check the project and exact tags before merging. Search by file name or tag, then review the page, revision and evidence. An attachment links the file to its tag. A link alone does not include a copy of the file. Changing links requires a fresh passport review.
+Open **Document links** to work without a case, or open the links in a passport to keep them in the case. You can import the same register from Audit or Hub. Check the project and exact tags before merging. Search by file name or tag, then review the page, revision and evidence. An attachment links the file to its tag. A link alone does not include a copy of the file. Changing links requires a fresh passport review.
 
 Open **PDF tag check** and load your Standard workbook or CSV ZIP. Adding a PDF starts a local check for exact and similar tags. Without rules the check waits for a Standard. Review the proposed classes and export the draft for Audit. Pages without text use offline OCR. Check the highlights. Send missed labels to Audit for manual selection and PDF or Excel review reports. Import only the approved Handover register after the reviewer marks the document as checked. Use **Choose folder** to check subfolders and schedule repeat checks while this tab is open. Save drafts separately before changing cases.
 
@@ -116,7 +116,7 @@ EDWall Handover помогает подготовить данные и доку
 
 ### Документы по тегам
 
-Для работы без дела откройте «Связи с документами». В паспорте связи сохраняются в деле. Можно загрузить тот же реестр из Audit, 3D или Hub. Перед объединением сверьте проект и точные обозначения тегов. По имени файла или тегу найдите документ, проверьте страницу, редакцию и основание. Вложение автоматически связывается с тегом. Сама ссылка копии файла не содержит. После изменения связей проверьте паспорт заново.
+Для работы без дела откройте «Связи с документами». В паспорте связи сохраняются в деле. Можно загрузить тот же реестр из Audit или Hub. Перед объединением сверьте проект и точные обозначения тегов. По имени файла или тегу найдите документ, проверьте страницу, редакцию и основание. Вложение автоматически связывается с тегом. Сама ссылка копии файла не содержит. После изменения связей проверьте паспорт заново.
 
 В разделе «Теги в PDF» загрузите книгу Standard или ZIP с таблицами CSV. При добавлении PDF автоматически начинается локальный поиск точных и похожих тегов. Если правил ещё нет, проверка дождётся загрузки Standard. Проверьте предложенные классы и сохраните черновик для Audit. На страницах без текста работает локальное распознавание. Сверьте подсветку с оригиналом. Пропуски можно обвести в Audit и выгрузить отчёт в PDF или Excel. После проверки импортируйте реестр подтверждённых связей для Handover. Кнопка «Выбрать папку» позволяет проверить вложенные папки и задать повторные проверки, пока открыта вкладка. Перед сменой дела сохраните черновики отдельно.
 
