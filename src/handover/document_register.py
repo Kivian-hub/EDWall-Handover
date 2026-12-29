@@ -47,8 +47,24 @@ def _distinct(pairs):
     return obj
 
 
+def validate_editions(items):
+    _require(isinstance(items,list) and len(items)<=150000)
+    seen=set()
+    for item in items:
+        _require(isinstance(item,dict) and item.keys()=={"document","revision","sha256","publication","at","author","number"})
+        for k,v in item.items():
+            _require(isinstance(v,str) and len(v.encode("utf-16-le"))<=1024 and
+                    (k=="revision" or v.strip()) and not re.search(r"[\x00-\x1f\x7f-\x9f]",v))
+        _require(re.fullmatch("[a-f0-9]{64}",item["sha256"]))
+        datetime.fromisoformat(item["at"].replace("Z","+00:00"))
+        key=tuple(item[k] for k in ("document","revision","sha256","publication"))
+        _require(key not in seen)
+        seen.add(key)
+
+
 def _validate(registry, project, allowed):
-    _require(isinstance(registry, dict) and registry.keys() == {"schema", "project", "events"})
+    _require(isinstance(registry, dict) and registry.keys()-{"editions"} == {"schema", "project", "events"})
+    validate_editions(registry.get("editions",[]))
     _require(registry["schema"] == SCHEMA and registry["project"] == project)
     _require(isinstance(registry["events"], list) and len(registry["events"]) <= 150000)
     by_id = {}
@@ -110,19 +126,59 @@ def _checked_pdf_links(events, start):
 class DocumentRegister:
     def __init__(self, workspace, snapshot):
         self.workspace = workspace
+        self.peer = None
+        self.entries = [dict(tag=e["tag"],classId=e.get("classId") or "",properties=[
+            {k:v[k] for k in ("attributeId","value","unit")} for v in e.get("properties",[])],
+            retired=any(v.get("attributeId","").lower() in ("status","lifecycle") and
+                        str(v.get("value")).lower() in ("retired","decommissioned","выведено")
+                        for v in e.get("properties",[]))) for e in snapshot["entries"]]
         self.tags = frozenset(entry["tag"] for entry in snapshot["entries"])
         project = snapshot["projectId"]
         self.project = "Training project 01" if project == "HO-SYN-01" else project
         self.scope = _checksum([project, snapshot["revision"], snapshot["sources"]])
         with closing(workspace._db()) as db, db:
+            db.execute("CREATE TABLE IF NOT EXISTS document_editions(scope TEXT PRIMARY KEY, body TEXT NOT NULL)")
             db.execute("""CREATE TABLE IF NOT EXISTS document_links (
                 scope TEXT NOT NULL, link_id TEXT NOT NULL, event TEXT NOT NULL, operator TEXT NOT NULL,
                 saved_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(scope, link_id))""")
+
+    def connect(self, revision):
+        from .hub_client import connect
+        self.peer = connect("Handover",self.project)
+        if self.peer:
+            self.delivery=dict(revision=str(revision),tags=sorted(self.tags),entries=self.entries)
+            self.peer.queue(self.delivery)
+            self.peer.start()
+
+    def sources(self):
+        result={"Handover":dict(data=self.delivery)}
+        for source in ("Standard","3D"):
+            item=self.peer.received(source)
+            if item:
+                item["data"].pop("workbook",None)
+                if source=="3D":
+                    item["data"]["records"]=[r for r in item["data"]["records"] if r["tag"] in self.tags]
+                result[source]=item
+        return result
+
+    def shared(self):
+        row = self.peer.received("Audit")
+        events = [] if not row else row["data"]["events"]
+        registry = {"schema": SCHEMA, "project": self.project,
+                    "events": [e for e in events if e["tag"] in self.tags]}
+        if row and row["data"].get("editions"):
+            registry["editions"]=row["data"]["editions"]
+        _validate(registry,self.project,self.tags)
+        _checked_pdf_links(registry["events"],0)
+        return {"registry":registry,"sha256":_checksum(registry)}
 
     def current(self, db):
         events = [json.loads(row[0]) for row in db.execute(
             "SELECT event FROM document_links WHERE scope=? ORDER BY rowid", (self.scope,))]
         registry = {"schema": SCHEMA, "project": self.project, "events": events}
+        editions=db.execute("SELECT body FROM document_editions WHERE scope=?",(self.scope,)).fetchone()
+        if editions:
+            registry["editions"]=json.loads(editions[0])
         _validate(registry, self.project, self.tags)
         return {"registry": registry, "sha256": _checksum(registry)}
 
@@ -144,6 +200,11 @@ class DocumentRegister:
                 return old
             if env["base"] != old["sha256"]:
                 return None
+            before=old["registry"].get("editions",[])
+            after=next_state.get("editions",[])
+            _require(after[:len(before)]==before)
+            if after:
+                db.execute("INSERT OR REPLACE INTO document_editions VALUES (?,?)",(self.scope,_encode(after)))
             events = old["registry"]["events"]
             _require(_encode(next_state["events"][:len(events)]) == _encode(events))
             _require(all(event["module"] != "3D" for event in next_state["events"][len(events):]))
@@ -160,6 +221,12 @@ class DocumentRegister:
             if method == "GET":
                 return self.page(environ, start_response)
             return response(start_response, HTTPStatus.METHOD_NOT_ALLOWED, {"error": "method-not-allowed"})
+        if self.peer:
+            if method != "GET":
+                return response(start_response, HTTPStatus.FORBIDDEN, {"error":"write-forbidden"})
+            return response(start_response, HTTPStatus.OK, {
+                "documentLinks": self.shared(), "writable": False, "tags":sorted(self.tags),
+                "sources":self.sources(),"hub": self.peer.status()})
         if method == "GET":
             with closing(self.workspace._db()) as db:
                 value = self.current(db)

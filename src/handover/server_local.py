@@ -399,10 +399,14 @@ def run_bound(args, server):
         "ct3Rehearsal": ({action: path for path, action in TRANSFER_ROUTES.items()}
                          if transfer is not None else None),
     }), flush=True)
+    collab.documents.connect(snapshot["revision"])
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
+    finally:
+        if collab.documents.peer:
+            collab.documents.peer.close()
 
 
 def main():

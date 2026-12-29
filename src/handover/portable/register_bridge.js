@@ -7,6 +7,7 @@ const RegisterBridge = (() => {
     if (!indexed.has(state)) {
       const index=new Map();
       for(const row of api.rows(state)) {
+        if(row.historic||row.action==="remove")continue;
         if(!index.has(row.tag)) index.set(row.tag,[]);
         index.get(row.tag).push(row);
       }
