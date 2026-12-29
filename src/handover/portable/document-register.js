@@ -118,6 +118,22 @@
     }
     return Array.from(tips.values(),row => ({...row,conflict:row.action !== "remove" && count.get(roots.get(row.id)) > 1}));
   }
+  // A draft or a corrected proposal is never a delivery. Include the
+  // complete ancestry only for an accepted occurrence of this revision.
+  function forHandover(state) {
+    const byId=index(state), keep=new Set(), roots=new Map();
+    for(const event of state.events)roots.set(event.id,event.parent?roots.get(event.parent):event.id);
+    for(const row of rows(state)) {
+      const root=roots.get(row.id);
+      if(!root.startsWith("review-pdf:")&&!root.startsWith("pdf:"))continue;
+      if(row.conflict||row.action!=="confirm"||!row.id.startsWith("checked:review-pdf:"))continue;
+      for(let e=row;e;e=byId.get(e.parent))keep.add(e.id);
+    }
+    return packet(state.project,state.events.filter(e=>{
+      const root=roots.get(e.id);
+      return keep.has(e.id)||(!root.startsWith("review-pdf:")&&!root.startsWith("pdf:"));
+    }));
+  }
   function decide(state,id,action,meta) {
     const prior = index(state).get(id);
     check(prior && choices.includes(action) && !state.events.some(e => e.parent === id),"changed");
@@ -461,6 +477,7 @@
         body = JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer()));
       } catch { throw new Error("invalid"); }
       const incoming = await open(body);
+      if(module==="Handover")check(forHandover(incoming).events.length===incoming.events.length,"invalid");
       fresh(token);
       const next = state ? merge(state,incoming) : incoming;
       if (next.events.length === state?.events.length) return announce("same");
@@ -567,5 +584,5 @@
     }
     return {show,refresh,destroy};
   }
-  global.EDWallLinks = Object.freeze({empty,validate,merge,select,rows,add,addMany,decide,history,seal,open,mount});
+  global.EDWallLinks = Object.freeze({empty,validate,merge,select,forHandover,rows,add,addMany,decide,history,seal,open,mount});
 })(globalThis);

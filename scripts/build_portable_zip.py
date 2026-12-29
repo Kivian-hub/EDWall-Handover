@@ -16,7 +16,7 @@ Document links lets you check a register from Audit, 3D or Hub without opening a
 In a passport, an attachment adds a link to that tag. Check the page, revision and source.
 Load your Standard workbook or CSV ZIP in PDF tag check. Added PDFs are scanned locally.
 Check the proposed tags and classes, then save the draft separately for Audit.
-Choose a folder to repeat checks while this tab is open. Check image-only pages by hand. Save your draft before changing cases.
+Choose a folder to repeat checks while this tab is open. Pages without text use offline OCR. Check the highlights. Send missed labels to Audit for manual selection and PDF or Excel review reports. Import only the approved Handover register after the reviewer marks the document as checked. Save your draft before changing cases.
 Review link history, comments and excerpts before sending the selected links to Hub.
 
 To build passports, select Open Audit review or case and choose the reviewed JSON from Audit.
@@ -50,7 +50,7 @@ The example uses separate records. Server lets you practise approval and deliver
 В разделе «Теги в PDF» загрузите книгу Standard или ZIP с таблицами CSV.
 При добавлении PDF программа ищет теги локально. Проверьте предложенные теги и классы.
 Для повторных проверок выберите папку и оставьте вкладку открытой.
-До смены дела сохраните черновик отдельно для Audit. Страницы без текста проверьте вручную.
+До смены дела сохраните черновик отдельно для Audit. На страницах без текста работает локальное распознавание. Сверьте подсветку с оригиналом. Пропуски можно обвести в Audit и выгрузить отчёт в PDF или Excel. После проверки импортируйте реестр подтверждённых связей для Handover.
 Перед отправкой выбранных связей в Hub проверьте историю, комментарии и фрагменты документов.
 
 Чтобы создать паспорта, нажмите «Открыть заключение Audit или дело» и выберите JSON с результатами проверки.

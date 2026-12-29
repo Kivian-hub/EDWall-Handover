@@ -20,7 +20,7 @@ SOURCES = (
     "decisions.py", "intake.py", "readiness.py", "register.py", "portable/tokens.css",
     "server_transfer.py", "server_receive.py", "server_delivery.py", "exchange_out.py", "staging.py",
     "activation.py", "collaboration.py", "delivery_checks.py", "delivery_history.py", "delivery_view.py", "examples.py",
-    "document_register.py", "portable/document-register.js", "portable/pdf-reader.js", "portable/pdf-review.js",
+    "document_register.py", "portable/document-register.js", "portable/pdf-reader.js", "portable/offline-ocr.js", "portable/pdf-review.js",
     "portable/server_register.js",
     "auth.py", "support_journal.py", "dispatch.py", "build_pair.py", "ui_theme.py",
 )

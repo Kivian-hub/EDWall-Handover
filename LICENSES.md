@@ -4,7 +4,7 @@ First-party source in this repository: Apache-2.0 (LICENSE, NOTICE). The source 
 
 Local review uses the Python standard library. Registered transfer, inspection and delivery require a separately authorized copy of edwall-contracts 0.1.4.
 
-Browser runtime: PDF.js 6.5.438, Mozilla Foundation, Apache-2.0. See NOTICE and the embedded license in pdf-reader.js.
+Browser runtime: PDF.js 6.5.438, Mozilla Foundation, Apache-2.0. Offline OCR uses Tesseract.js-core 7.0.0 (Apache-2.0) with English and Russian data packages (MIT). See NOTICE.
 
 Development/test runners observed locally (not runtime dependencies):
 
