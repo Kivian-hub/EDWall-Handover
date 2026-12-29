@@ -25,6 +25,10 @@
   </div>
 </header>
 <nav class="global-nav" id="global-nav" aria-label="EDWall Handover views" data-aria-label="navAriaLabel">
+  <a class="case-link" href="#case-register" data-text="navRegister"></a>
+  <a class="case-link" href="#case-passport" data-text="navPassport"></a>
+  <a class="case-link" href="#case-issue" data-text="caseIssue"></a>
+  <a class="case-link" href="#case-delivery" data-text="caseDelivery"></a>
   <strong class="nav-brand">EDWall · Handover</strong>
   <a href="#register-view" data-text="navRegister">Register</a>
   <a href="#issuance-readiness" data-text="navReadiness">Issuance readiness</a>
@@ -33,7 +37,11 @@
 </nav>
 <main id="main-content" tabindex="-1">
   <div class="io-bar audit-tools">
-    <button id="audit-open" type="button" class="primary" data-text="auditOpen"></button>
+    <button id="case-open" type="button" class="primary" data-text="caseOpen"></button>
+    <input id="case-input" type="file" hidden accept=".json,application/json">
+    <button id="case-copy" type="button" data-text="caseCopy"></button>
+    <button id="case-resume" type="button" data-text="caseResume" hidden></button>
+    <button id="audit-open" type="button" data-text="auditOpen"></button>
     <input id="audit-file" type="file" hidden accept=".json,application/json">
     <button id="audit-save" type="button" data-text="auditSave" hidden></button>
     <button id="audit-bundle" type="button" data-text="bundleSave" hidden></button>
@@ -42,6 +50,7 @@
     <button id="audit-toggle" type="button" hidden></button>
     <output id="audit-message" aria-live="polite"></output>
   </div>
+  <output id="case-alert" role="status"></output>
   <details id="review-help" class="review-help" hidden data-version="<!--VERSION-->">
     <summary data-text="helpSummary"></summary>
     <p data-text="helpScope"></p>
@@ -146,7 +155,8 @@
       </div>
     </div>
   </section>
-  <div id="training">
+  <div id="training" data-mode="sample">
+    <!--CASE-->
     <p class="audit-warning" data-text="auditTraining"></p>
   <div class="page-heading">
     <div><p id="project" class="identifier"></p><h1 data-text="title">Engineering register</h1></div>

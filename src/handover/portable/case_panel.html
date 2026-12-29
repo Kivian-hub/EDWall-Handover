@@ -1,0 +1,154 @@
+<section id="case-pane" hidden aria-labelledby="case-title">
+  <div class="page-heading">
+    <div><p class="identifier" id="case-id"></p><h1 id="case-title" tabindex="-1" data-text="caseTitle"></h1></div>
+    <span class="stamp" id="case-state"></span>
+  </div>
+  <p id="case-scope" class="audit-warning" data-text="caseScope"></p>
+  <div class="case-actions">
+    <label><span data-text="caseOperator"></span><input id="case-author" maxlength="120" autocomplete="off" required></label>
+    <button type="button" id="case-save" data-text="caseSave" class="primary"></button>
+    <button type="button" id="case-folder" data-text="caseFolder"></button>
+    <button type="button" id="case-register-save" data-text="caseRegisterSave"></button>
+    <button type="button" id="case-return" data-text="caseExample"></button>
+  </div>
+  <details id="case-metadata">
+    <summary data-text="caseSources"></summary>
+    <dl class="facts" id="case-origin"></dl>
+  </details>
+  <output id="case-notice" role="status" aria-live="polite"></output>
+  <div class="workspace">
+    <section class="ledger" id="case-register" aria-labelledby="case-register-title">
+      <div class="panel-heading"><h2 id="case-register-title" data-text="entries"></h2><output id="case-count"></output></div>
+      <div class="filters">
+        <label><span data-text="caseSearch"></span><input id="case-search" type="search" maxlength="240" aria-keyshortcuts="Control+k Meta+k"></label>
+        <label><span data-text="class"></span><select id="case-class"></select></label>
+        <label><span data-text="caseFilter"></span><select id="case-filter">
+          <option value="" data-text="caseAll"></option><option value="pending" data-text="casePending"></option>
+          <option value="approved" data-text="caseApproved"></option><option value="returned" data-text="caseReturned"></option>
+          <option value="open" data-text="caseOpenFindings"></option>
+        </select></label>
+      </div>
+      <div class="table-wrap"><table><thead><tr>
+        <th data-text="tag"></th><th data-text="class"></th><th data-text="caseFilter"></th><th data-text="caseInclude"></th>
+      </tr></thead><tbody id="case-entries"></tbody></table></div>
+      <div class="panel-heading" id="case-pagination">
+        <button id="case-prev" data-text="auditPrev"></button><output id="case-range"></output><button id="case-next" data-text="auditNext"></button>
+      </div>
+      <div class="case-selection">
+        <div class="case-actions">
+          <button id="case-pick" data-text="casePick"></button>
+          <button id="case-clear" data-text="caseClear"></button>
+        </div>
+        <output id="case-chosen" aria-live="polite"></output>
+      </div>
+    </section>
+    <section id="case-passport" class="sheet" aria-labelledby="case-tag">
+      <div class="sheet-heading">
+        <h2 id="case-tag" tabindex="-1"></h2>
+        <button type="button" id="case-print" class="print-command" data-text="print"></button>
+      </div>
+      <div id="case-facts"></div>
+      <section id="case-review">
+        <h3 data-text="caseRecord"></h3>
+        <label><span data-text="caseReason"></span><textarea id="case-reason" rows="2" maxlength="4096"></textarea></label>
+        <div class="case-actions">
+          <button id="case-note" data-text="caseNote"></button>
+          <button id="case-finding" data-text="caseFinding"></button>
+          <button id="case-returned" data-text="caseSendBack"></button>
+          <button id="case-approve" class="primary" data-text="caseApprove"></button>
+        </div>
+        <p class="muted" data-text="caseFileHint"></p>
+        <button id="case-attach" data-text="caseAttach"></button>
+        <input hidden type="file" id="case-file" accept=".pdf,.txt,.csv,.xlsx,.docx,.png,.jpg,.jpeg">
+      </section>
+      <section><h3 data-text="caseLog"></h3><ol id="case-events" class="records"></ol></section>
+    </section>
+  </div>
+  <details class="readiness" id="case-requirements">
+    <summary data-text="caseCheck"></summary>
+    <p data-text="caseCheckHelp" class="muted"></p>
+    <p id="case-target"></p>
+    <div class="case-grid">
+      <label><span data-text="caseCriterion"></span><select id="case-criterion">
+        <option value="property" data-text="caseByClass"></option>
+        <option value="file" data-text="caseByTag"></option>
+      </select></label>
+      <label><span data-text="caseExpected"></span><input id="case-property" maxlength="512"></label>
+    </div>
+    <div class="case-grid" id="case-limits">
+      <label><span data-text="caseAllowed"></span><textarea id="case-allowed" maxlength="2048" rows="2"></textarea></label>
+      <label><span data-text="caseUnit"></span><input id="case-unit" maxlength="512"></label>
+      <label><span data-text="caseLower"></span><input id="case-lower" maxlength="64" inputmode="decimal"></label>
+      <label><span data-text="caseUpper"></span><input id="case-upper" maxlength="64" inputmode="decimal"></label>
+    </div>
+    <label><span data-text="caseRuleReason"></span><input id="case-because" maxlength="4096"></label>
+    <div class="case-actions">
+      <button id="case-rule-add" data-text="caseRuleAdd"></button>
+      <button id="case-rule-export" data-text="caseRuleExport"></button>
+    </div>
+    <output id="case-rule-notice" role="status"></output>
+    <ul id="case-rule-list"></ul>
+  </details>
+  <section class="readiness" id="case-issue" aria-labelledby="case-issue-title">
+    <h2 id="case-issue-title" data-text="caseIssue"></h2>
+    <p class="muted" id="case-totals"></p>
+    <details><summary data-text="caseSelected"></summary><p id="case-scope-tags"></p></details>
+    <div class="case-grid">
+      <label><span data-text="caseRecipients"></span><textarea id="case-names" rows="2" maxlength="6100"></textarea></label>
+      <label><span data-text="caseIssueReason"></span><textarea id="case-basis" rows="2" maxlength="4096"></textarea></label>
+    </div>
+    <button id="case-seal" class="primary" data-text="caseSeal"></button>
+    <p class="muted" data-text="caseSealHint"></p>
+    <output id="case-issue-notice" role="status"></output>
+  </section>
+  <section class="readiness" id="case-delivery" aria-labelledby="case-delivery-title" hidden>
+    <h2 id="case-delivery-title" data-text="caseDelivery"></h2>
+    <div class="case-actions">
+      <label><span data-text="revision"></span><select id="case-edition"></select></label>
+      <label><span data-text="caseRecipient"></span><select id="case-party"></select></label>
+      <button id="case-zip" class="primary" data-text="caseDownload"></button>
+      <button id="case-load-response" data-text="caseReceiveResponse"></button>
+      <input id="case-response-file" type="file" accept=".json" hidden>
+    </div>
+    <p id="case-edition-info"></p>
+    <p id="case-delivery-state" class="stamp"></p>
+    <p id="case-decision-info"></p>
+    <div class="case-actions">
+      <button id="case-sent" data-text="caseSent"></button>
+      <button id="case-seen" data-text="caseSeen"></button>
+      <button id="case-received" data-text="caseReceived"></button>
+    </div>
+    <details id="case-doc-review" open>
+      <summary data-text="caseDocuments"></summary>
+      <div class="table-wrap"><table><thead><tr><th data-text="tag"></th><th data-text="caseDocument"></th>
+        <th data-text="caseFilter"></th><th data-text="caseReviewDoc"></th></tr></thead>
+        <tbody id="case-docs"></tbody></table></div>
+    </details>
+    <div class="case-grid">
+      <label><span data-text="caseResolution"></span><select id="case-outcome"></select></label>
+      <label id="case-expiry-label" hidden><span data-text="exceptionExpiry"></span><input type="date" id="case-expiry"></label>
+      <label><span data-text="caseReason"></span><textarea id="case-response" rows="2" maxlength="4096"></textarea></label>
+    </div>
+    <div class="case-actions">
+      <button id="case-conclude" class="primary" data-text="caseConclude"></button>
+      <button id="case-withdraw" data-text="caseWithdraw"></button>
+    </div>
+    <output id="case-delivery-notice" role="status"></output>
+    <details><summary data-text="caseHistory"></summary><ol id="case-ops" class="records"></ol></details>
+  </section>
+</section>
+<section id="case-reply" hidden class="readiness" aria-labelledby="case-reply-title">
+  <div class="panel-heading"><h2 id="case-reply-title" data-text="caseReply" tabindex="-1"></h2>
+    <button id="case-cancel-reply" data-text="caseClose"></button></div>
+  <p id="case-reply-summary"></p>
+  <p data-text="caseReplyHint" class="audit-warning"></p>
+  <div class="case-grid">
+    <label><span data-text="caseOperator"></span><input id="case-contact" maxlength="120"></label>
+    <label><span data-text="caseResolution"></span><select id="case-answer"></select></label>
+    <label id="case-reply-expiry-label" hidden><span data-text="exceptionExpiry"></span><input type="date" id="case-reply-expiry"></label>
+    <label><span data-text="caseReason"></span><textarea id="case-comment" rows="2" maxlength="4096"></textarea></label>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th data-text="tag"></th><th data-text="caseDocument"></th><th data-text="caseFilter"></th></tr></thead><tbody id="case-reply-documents"></tbody></table></div>
+  <button id="case-submit-reply" class="primary" data-text="caseSaveReply"></button>
+  <output id="case-reply-notice" role="status"></output>
+</section>

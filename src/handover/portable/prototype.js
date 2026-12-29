@@ -59,7 +59,7 @@ function editionLabel(id) {
   return number ? text("revision")+" "+number : id;
 }
 function reviewTime(value) {
-  return String(value).replace(/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d:\d\d)(?:Z|\+00:00)$/, "$1 $2 UTC");
+  return String(value).replace(/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d:\d\d)(?:\.\d+)?(?:Z|\+00:00)$/, "$1 $2 UTC");
 }
 const codeNode = value => el("code", null, value);
 

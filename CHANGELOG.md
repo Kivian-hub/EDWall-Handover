@@ -1,5 +1,11 @@
 # EDWall Handover · Changes
 
+## 2026-12-29 · Portable handover sets
+
+Create passports from a reviewed Audit export, check requirements and record findings locally. Issue separate ZIPs, collect replies and keep a history of replacement editions.
+
+По заключению Audit можно собрать паспорта, проверить требования и записать замечания без сервера. Для каждого получателя формируется отдельный ZIP. В деле сохраняются ответы и история редакций.
+
 ## 2026-12-29 · Local review
 
 The public Server archive runs the review form and collaboration tools with Python alone. Registered transfers and deliveries use a separately installed package. See the archive README.

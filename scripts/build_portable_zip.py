@@ -12,6 +12,14 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 START = """Open Handover.html locally in Edge or Chrome.
+To build passports, select Open Audit review or case and choose the reviewed JSON from Audit.
+You can also select Review this snapshot locally to practise on the example. Enter your name.
+Check properties and required files, resolve findings and approve the selected passports locally.
+Create an edition. Send each recipient their own ZIP. They can open index.html and use review.json
+in Handover to prepare a reply. Record dispatch and import the reply under the right recipient.
+Download the case before closing. It contains the complete history and files for all recipients.
+Keep it private. Names and decisions are local records without authentication or official approval.
+
 For direct transfer, place the verified Handover.html beside the matching Audit Portable HTML
 or use the supplied suite layout. In Audit, calculate and select Send to Handover.
 Keep both windows open. Select a row, send comments in either direction and check each receipt.
@@ -30,6 +38,14 @@ A receipt confirms transport only. Exchange files are unsigned. Use trusted file
 The example uses separate records. Server lets you practise approval and delivery without sending files to a real customer.
 
 Откройте Handover.html в Edge или Chrome.
+Чтобы создать паспорта, нажмите «Открыть заключение Audit или дело» и выберите JSON с результатами проверки.
+Для тренировки выберите «Проверить копию среза». Укажите имя, проверьте характеристики и документы.
+Закройте замечания и согласуйте паспорта локально. Выберите их и создайте редакцию комплекта.
+Передайте каждому получателю его ZIP. Для просмотра откройте index.html, для ответа загрузите
+review.json в Handover. Отметьте отправку и загрузите ответ в журнале выдачи у нужного получателя.
+Перед выходом скачайте дело. В нём вся история и вложения для всех получателей. Храните его у себя.
+Программа не проверяет личности участников. Местные записи не заменяют официальное согласование.
+
 Поместите проверенный Handover.html рядом с HTML Audit Portable либо используйте комплект.
 Рассчитайте сверку в Audit и выберите «Передать в Handover».
 Оставьте оба окна открытыми. Обменивайтесь замечаниями к любым строкам и проверяйте подтверждения.

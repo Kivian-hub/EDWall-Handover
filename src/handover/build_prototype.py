@@ -1,4 +1,4 @@
-"""Build the standalone, read-only register and passport prototype."""
+"""Build the standalone register, passport and local review workspace."""
 
 import argparse
 import json
@@ -30,15 +30,17 @@ def demo_snapshots():
 def render_prototype(snapshots):
     data = json.dumps(snapshots, separators=(",", ":")).replace("<", r"\u003c")
     template = (ASSETS / "prototype.html").read_text(encoding="utf-8")
+    template = template.replace("<!--CASE-->", (ASSETS / "case_panel.html").read_text(encoding="utf-8"))
     version, = re.findall(r'^version\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)"\s*$',
                           (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.MULTILINE)
     template = template.replace("<!--VERSION-->", version)
     css = "\n".join((ASSETS / name).read_text(encoding="utf-8")
-                    for name in ("tokens.css", "prototype.css", "audit.css"))
+                    for name in ("tokens.css", "prototype.css", "audit.css", "case.css"))
     script = "\n".join((ASSETS / name).read_text(encoding="utf-8")
-                       for name in ("audit_boot.js", "translations.js", "audit_translations.js", "readiness.js", "prototype.js",
+                       for name in ("audit_boot.js", "translations.js", "audit_translations.js", "case_translations.js",
+                                    "readiness.js", "prototype.js", "case_book.js", "case_exchange.js",
                                     "audit_packet.js", "review_thread.js", "audit_comment.js",
-                                    "audit_hub.js", "audit_review.js", "audit_transport.js"))
+                                    "audit_hub.js", "audit_review.js", "case_ui.js", "audit_transport.js"))
     return template.replace("<!--STYLES-->", css).replace("<!--SCRIPT-->", script).replace(
         "<!--DATA-->", data)
 
