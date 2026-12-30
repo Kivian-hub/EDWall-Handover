@@ -4,7 +4,7 @@
   "serialNumber": "ew08-handover-local-sbom-3",
   "version": 3,
   "metadata": {
-    "timestamp": "2026-12-30T06:13:38+00:00",
+    "timestamp": "2026-12-30T07:45:18+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
@@ -964,8 +964,8 @@
     },
     {
       "path": "src/handover/build_server_bundle.py",
-      "bytes": 17376,
-      "sha256": "89b3a279e34cf1c0512d97f901115b4474478abe044a0de17995bc37c963abf4"
+      "bytes": 17400,
+      "sha256": "1b4b38fbfccfda1f0cf4ec8c1d1819907388c5983e6213de422aaf198fed1d7e"
     },
     {
       "path": "src/handover/collaboration.py",
@@ -1018,9 +1018,14 @@
       "sha256": "24b85d5ebe041b671bc056d33bdcbe8576c79e07745dc2dd0b232ea79bfc5d35"
     },
     {
+      "path": "src/handover/document_editions.py",
+      "bytes": 1243,
+      "sha256": "b9be6f7190a258d3a795fe977eb26ad55e829968dee93f363643d9694887ae23"
+    },
+    {
       "path": "src/handover/document_register.py",
-      "bytes": 14343,
-      "sha256": "6ced73329ce15ffff30af986891244dd75aabb0c72907d74bfdc3ca4580d5804"
+      "bytes": 13589,
+      "sha256": "482fab6a58aed602a3368a6b838e0903aaae766555163742b7db4a4cf87315de"
     },
     {
       "path": "src/handover/e04_draft.py",
@@ -1039,8 +1044,8 @@
     },
     {
       "path": "src/handover/hub_client.py",
-      "bytes": 11744,
-      "sha256": "860a40dc17a56d0af15630ae18125f666679c63b117c87d55bdf08eb165692a7"
+      "bytes": 12465,
+      "sha256": "9681232b0f739bb7f1a3304f72441d035c4695185cede8db28a046115e691130"
     },
     {
       "path": "src/handover/inspection.py",
@@ -1144,8 +1149,8 @@
     },
     {
       "path": "src/handover/portable/pdf-review.js",
-      "bytes": 122988,
-      "sha256": "de4c7e61c3c751e5abe366793496b6cc2ac96049a97173aa5cbdd52c07ebc691"
+      "bytes": 123296,
+      "sha256": "ffc2500be85f3a4ad9043add4e98506c1f498980e6bc82669dd9eca68e9a4a66"
     },
     {
       "path": "src/handover/portable/prototype.css",

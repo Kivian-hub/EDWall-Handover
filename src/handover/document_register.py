@@ -2,6 +2,7 @@
 
 from base64 import b64encode
 from contextlib import closing
+from .document_editions import check_editions
 from datetime import datetime
 from hashlib import sha256
 from html import escape
@@ -48,20 +49,7 @@ def _distinct(pairs):
 
 
 def validate_editions(items):
-    _require(isinstance(items,list) and len(items)<=150000)
-    seen=set()
-    for item in items:
-        _require(isinstance(item,dict) and item.keys()-{"sequence"}=={"document","revision","sha256","publication","at","author","number"})
-        if "sequence" in item:
-            _require(isinstance(item["sequence"],str) and re.fullmatch(r"[1-9][0-9]{0,8}",item["sequence"]))
-        for k,v in item.items():
-            _require(isinstance(v,str) and len(v.encode("utf-16-le"))<=1024 and
-                    (k=="revision" or v.strip()) and not re.search(r"[\x00-\x1f\x7f-\x9f]",v))
-        _require(re.fullmatch("[a-f0-9]{64}",item["sha256"]))
-        datetime.fromisoformat(item["at"].replace("Z","+00:00"))
-        key=tuple(item[k] for k in ("document","revision","sha256","publication"))
-        _require(key not in seen)
-        seen.add(key)
+    check_editions(items, _require)
 
 
 def _validate(registry, project, allowed):
@@ -205,14 +193,15 @@ class DocumentRegister:
             before=old["registry"].get("editions",[])
             after=next_state.get("editions",[])
             _require(after[:len(before)]==before)
-            if after:
+            if len(after) > len(before):
                 db.execute("INSERT OR REPLACE INTO document_editions VALUES (?,?)",(self.scope,_encode(after)))
             events = old["registry"]["events"]
             _require(_encode(next_state["events"][:len(events)]) == _encode(events))
-            _require(all(event["module"] != "3D" for event in next_state["events"][len(events):]))
+            added = next_state["events"][len(events):]
+            _require(all(event["module"] != "3D" for event in added))
             _checked_pdf_links(next_state["events"], len(events))
             db.executemany("INSERT INTO document_links(scope, link_id, event, operator) VALUES (?,?,?,?)",
-                           ((self.scope, item["id"], _encode(item), user) for item in next_state["events"][len(events):]))
+                           ((self.scope, item["id"], _encode(item), user) for item in added))
             result = self.current(db)
             _require(result["sha256"] == env["sha256"])
             return result
