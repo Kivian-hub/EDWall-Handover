@@ -193,6 +193,104 @@ def serve(args):
         run_bound(args, server)
 
 
+def _local_routes(*, authority, origin, case, auth_store, session_now, delivery, permissions_lock,
+                  decisions, identities_file, args, receive_routes, receiver,
+                  delivery_paths, collab, transfer, entry):
+    """Bind request handlers without starting a server or a background thread."""
+    def local_app(environ, start_response):
+        path = environ.get("PATH_INFO", "")
+        if environ.get("HTTP_HOST") != authority:
+            return response(start_response, HTTPStatus.BAD_REQUEST, {"error": "invalid-host"})
+        if environ.get("REQUEST_METHOD") == "POST":
+            request_origin = environ.get("HTTP_ORIGIN")
+            if request_origin != origin:
+                return response(start_response, HTTPStatus.FORBIDDEN, {"error": "invalid-origin"})
+            content_type = environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower()
+            if path == case.path and content_type != "application/json":
+                return response(start_response, HTTPStatus.UNSUPPORTED_MEDIA_TYPE,
+                                {"error": "json-required"})
+        if auth_store is not None and path in ("/login", "/logout"):
+            if path == "/logout":
+                if environ.get("REQUEST_METHOD") != "POST":
+                    return response(start_response, HTTPStatus.METHOD_NOT_ALLOWED, {"error": "method-not-allowed"})
+                token = _session_token(environ)
+                if token:
+                    auth_store.revoke_session(token, at=session_now())
+                suffix = display_query(environ) if environ.get("QUERY_STRING") else ""
+                start_response("303 See Other", [("Location", "/login" + suffix),
+                    ("Set-Cookie", "ew05_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict"),
+                    ("Content-Length", "0")])
+                return [b""]
+            login_lang, login_theme = parse_preferences(environ)
+            if environ.get("REQUEST_METHOD") == "GET":
+                return _login_page(start_response, HTTPStatus.OK, login_lang, login_theme)
+            fields = CollabApplication.read_form(environ) or {}
+            username = fields.get("username", "")
+            if auth_store.authenticate(username, fields.get("password", "")):
+                token = auth_store.create_session(username, at=session_now(), ttl_seconds=3600)
+                query = display_query(environ)
+                caps = auth_store.capabilities(username)
+                target = (delivery.landing(username, caps, query) if delivery and "read" not in caps
+                          else "/collab" + query)
+                start_response("303 See Other", [("Location", target),
+                    ("Set-Cookie", "ew05_session=" + token + "; Path=/; HttpOnly; SameSite=Strict; Max-Age=3600"),
+                    ("Content-Length", "0"),
+                    ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer")])
+                return [b""]
+            return _login_page(start_response, HTTPStatus.UNAUTHORIZED, login_lang, login_theme, "invalid")
+        environ["handover.login"] = auth_store is not None
+        environ.pop("REMOTE_USER", None)
+        if auth_store is not None:
+            token = _session_token(environ)
+            who = auth_store.resolve_session(token, at=session_now()) if token else None
+            if who:
+                environ["REMOTE_USER"] = who
+                with permissions_lock:
+                    decisions.permissions[who] = auth_store.capabilities(who)
+        elif identities_file is not None:
+            # Training-only identity map is re-read per request so a revocation is immediate.
+            try:
+                current = read_identities(identities_file)
+            except (OSError, ValueError):
+                current = {}
+            who = environ.get("HTTP_X_EW05_PRINCIPAL")
+            if who in current:
+                environ["REMOTE_USER"] = who
+                with permissions_lock:
+                    decisions.permissions[who] = PERMISSIONS.get(current[who], frozenset())
+        elif args.principal != "anonymous":
+            environ["REMOTE_USER"] = args.principal
+        if path in receive_routes:
+            return receiver(environ, start_response, receive_routes[path])
+        # A form left open in another tab may outlive its session or read access.
+        wants_html = environ.get("HTTP_ACCEPT", "").split(",")[0].strip().lower() == "text/html"
+        browser_form = (environ.get("REQUEST_METHOD") == "POST"
+                        and path in {"/collab/withdraw", "/delivery/customer", "/delivery/dispatch"}
+                        and content_type == "application/x-www-form-urlencoded")
+        browser_submission = (environ.get("REQUEST_METHOD") == "POST"
+                              and path in {"/collab/attachments", "/collab/import", "/collab/jobs"})
+        browser_page = wants_html and (environ.get("REQUEST_METHOD") == "GET" or browser_form or browser_submission)
+        workspace_path = path == "/collab" or path.startswith("/collab/")
+        if browser_page and (workspace_path or path in delivery_paths) and not environ.get("REMOTE_USER"):
+            return _browser_access_error(environ, start_response, HTTPStatus.UNAUTHORIZED, auth_store is not None)
+        if path in delivery_paths:
+            return delivery(environ, start_response)
+        if workspace_path:
+            if not environ.get("REMOTE_USER"):
+                return response(start_response, HTTPStatus.UNAUTHORIZED,
+                                {"error": "authentication-required"})
+            if browser_page and not collab.allowed(environ):
+                return _browser_access_error(environ, start_response, HTTPStatus.FORBIDDEN, auth_store is not None)
+            return collab(environ, start_response)
+        if path.startswith(TRANSFER_ROUTE + "/"):
+            if transfer is not None and path in TRANSFER_ROUTES:
+                return transfer(environ, start_response, TRANSFER_ROUTES[path])
+            return response(start_response, HTTPStatus.NOT_FOUND, {"error": "not-found"})
+        return entry(environ, start_response)
+
+    return local_app
+
+
 def run_bound(args, server):
     at = datetime.fromisoformat(args.at)
     require_aware(at)
@@ -286,97 +384,24 @@ def run_bound(args, server):
     origin = "http://" + authority
     entry = DecisionEntry(decisions, origin=origin)
 
-    def local_app(environ, start_response):
-        path = environ.get("PATH_INFO", "")
-        if environ.get("HTTP_HOST") != authority:
-            return response(start_response, HTTPStatus.BAD_REQUEST, {"error": "invalid-host"})
-        if environ.get("REQUEST_METHOD") == "POST":
-            request_origin = environ.get("HTTP_ORIGIN")
-            if request_origin != origin:
-                return response(start_response, HTTPStatus.FORBIDDEN, {"error": "invalid-origin"})
-            content_type = environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower()
-            if path == case.path and content_type != "application/json":
-                return response(start_response, HTTPStatus.UNSUPPORTED_MEDIA_TYPE,
-                                {"error": "json-required"})
-        if auth_store is not None and path in ("/login", "/logout"):
-            if path == "/logout":
-                if environ.get("REQUEST_METHOD") != "POST":
-                    return response(start_response, HTTPStatus.METHOD_NOT_ALLOWED, {"error": "method-not-allowed"})
-                token = _session_token(environ)
-                if token:
-                    auth_store.revoke_session(token, at=session_now())
-                suffix = display_query(environ) if environ.get("QUERY_STRING") else ""
-                start_response("303 See Other", [("Location", "/login" + suffix),
-                    ("Set-Cookie", "ew05_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict"),
-                    ("Content-Length", "0")])
-                return [b""]
-            login_lang, login_theme = parse_preferences(environ)
-            if environ.get("REQUEST_METHOD") == "GET":
-                return _login_page(start_response, HTTPStatus.OK, login_lang, login_theme)
-            fields = CollabApplication.read_form(environ) or {}
-            username = fields.get("username", "")
-            if auth_store.authenticate(username, fields.get("password", "")):
-                token = auth_store.create_session(username, at=session_now(), ttl_seconds=3600)
-                query = display_query(environ)
-                caps = auth_store.capabilities(username)
-                target = (delivery.landing(username, caps, query) if delivery and "read" not in caps
-                          else "/collab" + query)
-                start_response("303 See Other", [("Location", target),
-                    ("Set-Cookie", "ew05_session=" + token + "; Path=/; HttpOnly; SameSite=Strict; Max-Age=3600"),
-                    ("Content-Length", "0"),
-                    ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer")])
-                return [b""]
-            return _login_page(start_response, HTTPStatus.UNAUTHORIZED, login_lang, login_theme, "invalid")
-        environ["handover.login"] = auth_store is not None
-        environ.pop("REMOTE_USER", None)
-        if auth_store is not None:
-            token = _session_token(environ)
-            who = auth_store.resolve_session(token, at=session_now()) if token else None
-            if who:
-                environ["REMOTE_USER"] = who
-                with permissions_lock:
-                    decisions.permissions[who] = auth_store.capabilities(who)
-        elif identities_file is not None:
-            # Training-only identity map is re-read per request so a revocation is immediate.
-            try:
-                current = read_identities(identities_file)
-            except (OSError, ValueError):
-                current = {}
-            who = environ.get("HTTP_X_EW05_PRINCIPAL")
-            if who in current:
-                environ["REMOTE_USER"] = who
-                with permissions_lock:
-                    decisions.permissions[who] = PERMISSIONS.get(current[who], frozenset())
-        elif args.principal != "anonymous":
-            environ["REMOTE_USER"] = args.principal
-        if path in receive_routes:
-            return receiver(environ, start_response, receive_routes[path])
-        # A form left open in another tab may outlive its session or read access.
-        wants_html = environ.get("HTTP_ACCEPT", "").split(",")[0].strip().lower() == "text/html"
-        browser_form = (environ.get("REQUEST_METHOD") == "POST"
-                        and path in {"/collab/withdraw", "/delivery/customer", "/delivery/dispatch"}
-                        and content_type == "application/x-www-form-urlencoded")
-        browser_submission = (environ.get("REQUEST_METHOD") == "POST"
-                              and path in {"/collab/attachments", "/collab/import", "/collab/jobs"})
-        browser_page = wants_html and (environ.get("REQUEST_METHOD") == "GET" or browser_form or browser_submission)
-        workspace_path = path == "/collab" or path.startswith("/collab/")
-        if browser_page and (workspace_path or path in delivery_paths) and not environ.get("REMOTE_USER"):
-            return _browser_access_error(environ, start_response, HTTPStatus.UNAUTHORIZED, auth_store is not None)
-        if path in delivery_paths:
-            return delivery(environ, start_response)
-        if workspace_path:
-            if not environ.get("REMOTE_USER"):
-                return response(start_response, HTTPStatus.UNAUTHORIZED,
-                                {"error": "authentication-required"})
-            if browser_page and not collab.allowed(environ):
-                return _browser_access_error(environ, start_response, HTTPStatus.FORBIDDEN, auth_store is not None)
-            return collab(environ, start_response)
-        if path.startswith(TRANSFER_ROUTE + "/"):
-            if transfer is not None and path in TRANSFER_ROUTES:
-                return transfer(environ, start_response, TRANSFER_ROUTES[path])
-            return response(start_response, HTTPStatus.NOT_FOUND, {"error": "not-found"})
-        return entry(environ, start_response)
-
+    local_app = _local_routes(
+        authority=authority,
+        origin=origin,
+        case=case,
+        auth_store=auth_store,
+        session_now=session_now,
+        delivery=delivery,
+        permissions_lock=permissions_lock,
+        decisions=decisions,
+        identities_file=identities_file,
+        args=args,
+        receive_routes=receive_routes,
+        receiver=receiver,
+        delivery_paths=delivery_paths,
+        collab=collab,
+        transfer=transfer,
+        entry=entry,
+    )
     if getattr(args, "support_journal", False):
         from .support_journal import with_journal
         local_app = with_journal(local_app, args.data_dir / "support.sqlite", VERSION, case.path)

@@ -4,7 +4,7 @@
   "serialNumber": "ew08-handover-local-sbom-3",
   "version": 3,
   "metadata": {
-    "timestamp": "2026-12-29T14:18:01+00:00",
+    "timestamp": "2026-12-30T06:13:38+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
@@ -1019,8 +1019,8 @@
     },
     {
       "path": "src/handover/document_register.py",
-      "bytes": 14190,
-      "sha256": "502006e59c201fc360f5e22b72be4d010dbb48b678d247bb2f91145533fbdc6f"
+      "bytes": 14343,
+      "sha256": "6ced73329ce15ffff30af986891244dd75aabb0c72907d74bfdc3ca4580d5804"
     },
     {
       "path": "src/handover/e04_draft.py",
@@ -1039,8 +1039,8 @@
     },
     {
       "path": "src/handover/hub_client.py",
-      "bytes": 8116,
-      "sha256": "4121b9a3909ab851e83de731ea4c7275c1c20f0ebb7432ce8f3f3a0682fb2ab3"
+      "bytes": 11744,
+      "sha256": "860a40dc17a56d0af15630ae18125f666679c63b117c87d55bdf08eb165692a7"
     },
     {
       "path": "src/handover/inspection.py",
@@ -1129,8 +1129,8 @@
     },
     {
       "path": "src/handover/portable/document-register.js",
-      "bytes": 68571,
-      "sha256": "86c9a80a2b2f60fb0ffc3fb4688e3f0cedaf043207d35ae4f96ef6fef379b948"
+      "bytes": 73114,
+      "sha256": "3172c9d3bb5ce9e3bc90c4ddb0da10a53fd5b4d559df697616216d5b36e8bfc3"
     },
     {
       "path": "src/handover/portable/offline-ocr.js",
@@ -1144,8 +1144,8 @@
     },
     {
       "path": "src/handover/portable/pdf-review.js",
-      "bytes": 116462,
-      "sha256": "db156296b75e44ef2a3e82ce4efc8e9350db19f8ca9d22673ede3d51c08a6f6a"
+      "bytes": 122988,
+      "sha256": "de4c7e61c3c751e5abe366793496b6cc2ac96049a97173aa5cbdd52c07ebc691"
     },
     {
       "path": "src/handover/portable/prototype.css",
@@ -1219,8 +1219,8 @@
     },
     {
       "path": "src/handover/server_local.py",
-      "bytes": 28282,
-      "sha256": "508ff493fc20da28704e26fc9276e26f491ec4c6203444222cadefba0abd4b01"
+      "bytes": 29131,
+      "sha256": "b37c8aaa173e53cba70d8a61be04ec4eb7edde10578beafc93b11ae934f6a987"
     },
     {
       "path": "src/handover/server_receive.py",
