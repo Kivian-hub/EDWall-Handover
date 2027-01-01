@@ -43,3 +43,16 @@ jobs:
         run: python -B scripts/check_repository.py
       - name: Standalone register, delivery invariants and pinned payload catalog
         run: python -B -m pytest -q -rs src/tests
+
+  required-tests:
+    # Preserve the required check on main and require the entire matrix to pass.
+    name: test (3.12)
+    needs: test
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify Linux and Windows results for both Python versions
+        env:
+          MATRIX_RESULT: ${{ needs.test.result }}
+        run: test "$MATRIX_RESULT" = success
