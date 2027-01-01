@@ -47,3 +47,11 @@
   #case-pane .case-attachment button{border:0;padding:0}
   #training[data-mode="work"]{page:auto}
 }
+#intake-preview{width:min(64rem,94vw);max-height:90vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-top:4px solid var(--accent);border-radius:var(--radius);padding:clamp(14px,2vw,32px);overflow-wrap:anywhere}
+#intake-preview::backdrop{background:#142d32aa}
+#intake-preview header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+#intake-preview table{min-width:0;width:100%;table-layout:fixed}
+#intake-preview th:first-child{width:16%}
+#intake-preview thead th:nth-child(2){width:26%}
+#intake-preview :is(td,th,code,summary){white-space:normal;overflow-wrap:anywhere;text-align:left;vertical-align:top}
+#intake-preview summary{cursor:pointer;color:var(--link);font-weight:600}

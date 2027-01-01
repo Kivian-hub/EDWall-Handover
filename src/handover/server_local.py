@@ -195,7 +195,7 @@ def serve(args):
 
 def _local_routes(*, authority, origin, case, auth_store, session_now, delivery, permissions_lock,
                   decisions, identities_file, args, receive_routes, receiver,
-                  delivery_paths, collab, transfer, entry):
+                  delivery_paths, collab, transfer, entry, intake=None):
     """Bind request handlers without starting a server or a background thread."""
     def local_app(environ, start_response):
         path = environ.get("PATH_INFO", "")
@@ -232,6 +232,8 @@ def _local_routes(*, authority, origin, case, auth_store, session_now, delivery,
                 caps = auth_store.capabilities(username)
                 target = (delivery.landing(username, caps, query) if delivery and "read" not in caps
                           else "/collab" + query)
+                if intake:
+                    target = "/intake" + query
                 start_response("303 See Other", [("Location", target),
                     ("Set-Cookie", "ew05_session=" + token + "; Path=/; HttpOnly; SameSite=Strict; Max-Age=3600"),
                     ("Content-Length", "0"),
@@ -260,6 +262,12 @@ def _local_routes(*, authority, origin, case, auth_store, session_now, delivery,
                     decisions.permissions[who] = PERMISSIONS.get(current[who], frozenset())
         elif args.principal != "anonymous":
             environ["REMOTE_USER"] = args.principal
+        if intake:
+            # Isolate even direct legacy URLs from the named intake workspace.
+            if (auth_store is not None and not environ.get("REMOTE_USER") and path == "/intake"
+                    and environ["REQUEST_METHOD"] == "GET" and "text/html" in environ.get("HTTP_ACCEPT", "")):
+                return _browser_access_error(environ, start_response, HTTPStatus.UNAUTHORIZED, True)
+            return intake(environ, start_response, _session_token(environ), session_now())
         if path in receive_routes:
             return receiver(environ, start_response, receive_routes[path])
         # A form left open in another tab may outlive its session or read access.
@@ -292,7 +300,13 @@ def _local_routes(*, authority, origin, case, auth_store, session_now, delivery,
 
 
 def run_bound(args, server):
-    at = datetime.fromisoformat(args.at)
+    if args.at is not None:
+        at = datetime.fromisoformat(args.at)
+    elif (getattr(args, "receive_policy", None) or getattr(args, "access_catalog", None)
+          or getattr(args, "epc_review", None) or getattr(args, "supply_review", None)):
+        at = datetime.now(timezone.utc)
+    else:
+        at = datetime.fromisoformat("2026-12-24T11:59:59+00:00")
     require_aware(at)
     snapshot = materialize_register(*(projection_file(args.fixtures, flow).read_bytes() for flow in INPUT_NAMES))
     case = build_case(snapshot)
@@ -319,7 +333,42 @@ def run_bound(args, server):
             raise
         raise ValueError("Install edwall-contracts 0.1.4 from an authorized source for transfers and delivery.\n"
                          "Для обмена и выдачи установите edwall-contracts 0.1.4 из разрешённого источника.") from error
+    catalog_path = getattr(args, "access_catalog", None)
+    epc_path = getattr(args, "epc_review", None)
+    if bool(epc_path) != bool(getattr(args, "epc_sha256", None)) or epc_path and (catalog_path or args.at):
+        raise ValueError("Use --epc-review with --epc-sha256 and current time in an isolated project.")
+    supply_path = getattr(args, "supply_review", None)
+    if (bool(supply_path) != bool(getattr(args, "supply_sha256", None))
+            or supply_path and (catalog_path or epc_path or args.at or delivery_plan)):
+        raise ValueError("Use --supply-review with --supply-sha256 and current time in an isolated project.")
+    if (catalog_path or epc_path or supply_path) and (not auth_db or receive_policy or args.ct3_rehearsal or args.principal != "anonymous"):
+        raise ValueError("The intake catalogue requires an isolated named server with --auth-db.")
     auth_store = AuthStore(auth_db) if auth_db is not None else None
+    intake = None
+    if supply_path:
+        auth_store.supply_state = getattr(args, "supply_state", None)
+        if auth_store.supply_state and auth_store.supply_state.resolve() == auth_db.resolve():
+            raise ValueError("Keep sign-in and project files separate.")
+        from .epc_http import Application
+        from .supply_workflow import SupplyReview
+        from .supply_intake import Intake
+        from .supply_ds import DSReview
+        from .supply_cases import Cases
+        from .supply_customer import CustomerHistory
+        from .supply_operating import OperatingReview
+        from .supply_audited import AuditedSupply
+        from .supply_monthly import Monthly
+        cls = (Monthly if args.supply_monthly else AuditedSupply if args.supply_audited else OperatingReview if args.supply_operating else CustomerHistory if args.supply_customer else Intake if args.supply_baseline else DSReview if args.supply_ds
+               else Cases if args.supply_cases else SupplyReview)
+        intake = Application(cls(supply_path, args.supply_sha256, auth_store), supply=True)
+    if epc_path:
+        from .epc_http import Application
+        from .epc_workflow import Review
+        intake = Application(Review(epc_path, args.epc_sha256, auth_store))
+    if catalog_path:
+        from .intake_http import IntakeApplication
+        from .scoped import Catalogue
+        intake = IntakeApplication(Catalogue(catalog_path, auth_store))
     identities = read_identities(identities_file) if identities_file else None
     if auth_store is not None:
         permissions = {user: auth_store.capabilities(user) for user in auth_store.list_usernames()}
@@ -400,7 +449,7 @@ def run_bound(args, server):
         delivery_paths=delivery_paths,
         collab=collab,
         transfer=transfer,
-        entry=entry,
+        entry=entry, intake=intake,
     )
     if getattr(args, "support_journal", False):
         from .support_journal import with_journal
@@ -416,7 +465,8 @@ def run_bound(args, server):
         "version": VERSION, "origin": origin, "form": entry.path, "review": entry.review, "decisions": case.path,
         "principal": args.principal, "identityMode": "auth-db" if auth_store is not None else ("identities-file" if identities_file else "pinned"),
         "login": "/login" if auth_store is not None else None,
-        "project": case.project, "revision": case.scope.revision, "collab": "/collab",
+        "project": intake.catalogue.project if intake else case.project, "revision": None if intake else case.scope.revision,
+        "collab": "/intake" if intake else "/collab",
         "registeredReceive": ({"syntheticOnly": True, "policySha256": receiver.policy_sha256,
                                "routes": {action: path for path, action in receive_routes.items()}}
                               if receiver is not None else None),
@@ -424,7 +474,8 @@ def run_bound(args, server):
         "ct3Rehearsal": ({action: path for path, action in TRANSFER_ROUTES.items()}
                          if transfer is not None else None),
     }), flush=True)
-    collab.documents.connect(snapshot["revision"])
+    if not intake:
+        collab.documents.connect(snapshot["revision"])
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -449,6 +500,21 @@ def main():
                         help="training-only JSON user->role map, re-read per request")
     launch.add_argument("--auth-db", type=Path,
                         help="SQLite users/sessions database; enables cookie login and capability ACL")
+    launch.add_argument("--supply-state", type=Path, help="Separate portable training event store")
+    profile = launch.add_mutually_exclusive_group()
+    profile.add_argument("--supply-monthly", action="store_true", help="Receive released Audit tags and equipment separately")
+    profile.add_argument("--supply-audited", action="store_true", help="Receive actual checked Supply and Audit transfers")
+    profile.add_argument("--supply-operating", action="store_true", help="Recheck corrected maintenance records")
+    profile.add_argument("--supply-customer", action="store_true", help="R14 historical package review")
+    profile.add_argument("--supply-cases", action="store_true", help="Addressed asset corrections")
+    profile.add_argument("--supply-ds", action="store_true", help="Named party register presentation")
+    profile.add_argument("--supply-baseline", action="store_true", help="Record initial correction requests only")
+    launch.add_argument("--supply-review", type=Path, help="Approved local training Supply project")
+    launch.add_argument("--supply-sha256", help="Independently recorded Supply project SHA-256")
+    launch.add_argument("--epc-review", type=Path, help="Local pinned EPC training review")
+    launch.add_argument("--epc-sha256", help="Independently approved review file SHA-256")
+    launch.add_argument("--access-catalog", type=Path,
+                        help="Use only named intake assignments for this project (--auth-db required)")
     launch.add_argument("--receive-policy", type=Path,
                         help="register pinned synthetic publications for the loopback receiver (requires --auth-db)")
     launch.add_argument("--delivery-plan", type=Path, action="append",
@@ -460,14 +526,14 @@ def main():
     lookup.add_argument("--lang", choices=("en", "ru"), default="en")
     lookup.add_argument("reference")
     launch.add_argument("--ct3-rehearsal", action="store_true")
-    launch.add_argument("--at", default="2026-12-24T11:59:59+00:00")
+    launch.add_argument("--at", help="Override the local rehearsal clock with an ISO 8601 time with offset")
     auth_add = commands.add_parser("auth-add")
     auth_add.add_argument("--auth-db", type=Path, required=True)
     auth_add.add_argument("--username", required=True)
     passwords = auth_add.add_mutually_exclusive_group()
     passwords.add_argument("--password-stdin", action="store_true", help="Read one line from a pipe")
     passwords.add_argument("--password", help="Legacy non-interactive mode. Omit to prompt privately.")
-    auth_add.add_argument("--role", choices=("reader", "proposer", "reviewer", "admin"), default="reader")
+    auth_add.add_argument("--role", choices=("reader", "proposer", "reviewer", "admin", "scoped"), default="reader")
     auth_add.add_argument("--capability", action="append", default=[])
     validate = commands.add_parser("validate-inputs")
     validate.add_argument("standard", type=Path)

@@ -19,6 +19,7 @@ CAPABILITIES = frozenset({"read", "decide", "approve-exception", "withdraw", "ad
                           "rehearsal-stage", "rehearsal-status", "rehearsal-preview", "rehearsal-activate",
                           "delivery-issue", "delivery-read", "delivery-respond"})
 ROLE_CAPABILITIES = {
+    "scoped": frozenset(),
     "reader": frozenset({"read"}),
     "proposer": frozenset({"read", "decide", "approve-exception"}),
     "reviewer": frozenset({"read", "decide", "approve-exception", "withdraw"}),
@@ -42,6 +43,10 @@ class AuthStore:
                 username TEXT PRIMARY KEY, salt TEXT NOT NULL, password_hash TEXT NOT NULL,
                 capabilities TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1,
                 created_at TEXT NOT NULL)""")
+            db.execute("CREATE TABLE IF NOT EXISTS auth_scoped (username TEXT PRIMARY KEY)")
+            db.execute("""CREATE TABLE IF NOT EXISTS auth_profile_events (
+                username TEXT NOT NULL, seq INTEGER NOT NULL, body BLOB NOT NULL,
+                PRIMARY KEY(username,seq))""")
             db.execute("""CREATE TABLE IF NOT EXISTS auth_sessions (
                 token_hash TEXT PRIMARY KEY, username TEXT NOT NULL,
                 created_at TEXT NOT NULL, expires_at TEXT NOT NULL, revoked_at TEXT)""")
@@ -60,6 +65,8 @@ class AuthStore:
             if role not in ROLE_CAPABILITIES:
                 raise ValueError("unknown role")
             caps |= set(ROLE_CAPABILITIES[role])
+        if role == "scoped" and caps:
+            raise ValueError("Scoped accounts have no global permissions.")
         unknown = caps - CAPABILITIES
         if unknown:
             raise ValueError("unknown capabilities: " + ", ".join(sorted(unknown)))
@@ -67,6 +74,8 @@ class AuthStore:
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("INSERT INTO auth_users (username,salt,password_hash,capabilities,active,created_at) VALUES (?,?,?,?,1,?)",
                        (username, salt, self._hash_password(password, salt), json.dumps(sorted(caps)), at_text))
+            if role == "scoped":
+                db.execute("INSERT INTO auth_scoped VALUES(?)", (username,))
 
     def _user(self, username):
         with closing(sqlite3.connect(self.path)) as db:
@@ -87,6 +96,9 @@ class AuthStore:
             return frozenset()
         return frozenset(json.loads(row[3]))
 
+    def has_account(self, username):
+        return self._user(username) is not None
+
     def list_usernames(self):
         with closing(sqlite3.connect(self.path)) as db:
             return [r[0] for r in db.execute("SELECT username FROM auth_users WHERE active=1 ORDER BY username")]
@@ -98,6 +110,9 @@ class AuthStore:
             raise KeyError(username)
         caps = set(self.capabilities(username)); caps.add(capability)
         with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute("SELECT 1 FROM auth_scoped WHERE username=?", (username,)).fetchone():
+                raise ValueError("Scoped accounts have no global permissions.")
             db.execute("UPDATE auth_users SET capabilities=? WHERE username=?", (json.dumps(sorted(caps)), username))
 
     def revoke_capability(self, username, capability):
@@ -114,6 +129,9 @@ class AuthStore:
         token = secrets.token_urlsafe(32)
         expires = at + timedelta(seconds=ttl_seconds)
         with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            if not db.execute("SELECT 1 FROM auth_users WHERE username=? AND active=1", (username,)).fetchone():
+                raise ValueError("authentication required")
             db.execute("INSERT INTO auth_sessions VALUES (?,?,?,?,NULL)",
                        (hashlib.sha256(token.encode()).hexdigest(), username, _iso(at), _iso(expires)))
         return token
