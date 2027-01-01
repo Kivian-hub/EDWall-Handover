@@ -27,7 +27,7 @@ def _package(reference):
 
 
 def _reference():
-    from edwall_contracts.package import PackageReference
+    from handover._wire.package import PackageReference
     return PackageReference(
         project_id="9b31202b144242dc8b9b2ca367793b54",
         package_id="st-e04-02",

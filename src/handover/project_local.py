@@ -36,7 +36,7 @@ def main():
     parser.add_argument("--work", type=Path)
     parser.add_argument("--enrol-window", action="store_true", help="First-use form for fresh local training accounts")
     parser.add_argument("--receive-audit", action="store_true", help="Bind R13's verified Audit download at first use")
-    parser.add_argument("--receive-cases", action="store_true", help="Receive R15's addressed Contracts ZIP at first use")
+    parser.add_argument("--receive-cases", action="store_true", help="Receive R15's addressed Hub supply ZIP at first use")
     parser.add_argument("--receive-set", choices=("operating","audited","monthly"),
                         help="Verify original downloads in a new receiving workspace")
     parser.add_argument("--stop-on-eof", action="store_true")
@@ -60,7 +60,7 @@ def main():
                              or args.receive_cases or args.receive_audit):
         parser.error("Receiving a set requires first use with the original baseline and enrolment window.")
     if args.receive_cases and (not args.enrol_window or not originals or plan["profile"] != "baseline"):
-        parser.error("Receiving Contracts findings requires a fresh baseline and the enrolment window.")
+        parser.error("Receiving Hub supply findings requires a fresh baseline and the enrolment window.")
     if originals:
         require_access(not saved.exists() and "session.sqlite" not in plan["files"]
                        and source.is_file() and plan["entry"] in plan["files"])

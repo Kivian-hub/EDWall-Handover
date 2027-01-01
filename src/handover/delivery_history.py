@@ -8,8 +8,8 @@ from copy import copy
 from hashlib import sha256
 import json
 
-from edwall_contracts.projection import ID, SHA, _match
-from tectum.contracts.validation import ContractError, require, utc
+from ._wire.projection import ID, SHA, _match
+from ._wire.validation import ContractError, require, utc
 
 
 def fingerprint(value):

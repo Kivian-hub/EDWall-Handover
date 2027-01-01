@@ -118,7 +118,7 @@ def _source_revision(position, evidence, release, source_hash, source_proof=None
 
 
 def _packets(envelopes, pins, scope, *, model=False):
-    from edwall_contracts.package import inspect_package, verify_closure
+    from ._wire.package import inspect_package, verify_closure
     from .staging import reference_data
 
     checked = {}

@@ -11,10 +11,10 @@ from urllib.parse import parse_qs, quote
 from zipfile import BadZipFile, ZipFile
 import zlib
 
-from edwall_contracts.package import inspect_package, verify_closure
-from edwall_contracts.projection import ID, SHA, _match
-from tectum.contracts.transport import safe_path
-from tectum.contracts.validation import ContractError, limit, parse, require, utc
+from ._wire.package import inspect_package, verify_closure
+from ._wire.projection import ID, SHA, _match
+from ._wire.transport import safe_path
+from ._wire.validation import ContractError, limit, parse, require, utc
 
 from . import delivery_history
 from .delivery_view import document_copy, edition_panel, readiness, sender_query

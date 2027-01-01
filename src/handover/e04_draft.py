@@ -3,9 +3,9 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from edwall_contracts.package import inspect_package
-from edwall_contracts.standard import inspect_standard
-from tectum.contracts.validation import parse
+from ._wire.package import inspect_package
+from ._wire.standard import inspect_standard
+from ._wire.validation import parse
 
 from .intake import InputReference, NativePublicationReference, require
 

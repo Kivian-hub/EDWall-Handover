@@ -9,14 +9,14 @@ from urllib.parse import urlencode
 
 import pytest
 
-import edwall_contracts.package as package
+import handover._wire.package as package
 from tectum.audit.return_intake import validate_return_data_payload
 
 from handover.exchange_out import build_e18_return_data
 from handover.server_delivery import RegisteredDelivery, canonical
 from handover.server_receive import RegisteredReceiver, reference
 from handover.staging import Envelope
-from tectum.contracts.validation import ContractError
+from handover._wire.validation import ContractError
 
 
 def test_installed_catalog_matches_pinned_copy():

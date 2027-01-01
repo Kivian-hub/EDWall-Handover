@@ -102,7 +102,7 @@ def component(name, dist):
 def main():
     files = git_candidates()
     imports = set()
-    for p in sorted((ROOT / "src/handover").glob("*.py")):
+    for p in sorted((ROOT / "src/handover").rglob("*.py")):
         tree = parse(p.read_text(encoding="utf-8"))
         for node in walk(tree):
             if isinstance(node, Import): imports.update(x.name.split(".")[0] for x in node.names)
@@ -128,9 +128,9 @@ def main():
                             "bom-ref": "pkg:generic/edwall-handover@0.6.5", "license": "Apache-2.0"},
               "tools": ["scripts/generate_sbom.py (stdlib only, no network)"]},
             "dependencies": {"runtime": {"python": ">=3.10", "externalPackages": [], "standardLibraryOnly": True,
-                "optionalPackages": ["edwall-contracts==0.1.4"],
+                "optionalPackages": [],
                 "sourceImportNonStdlibNames": nonstd,
-                "note": "The local review uses the standard library. Registered transfer, inspection and delivery require a separate installation of edwall-contracts 0.1.4. Its code is outside the public Server archive and source inventory."},
+                "note": "The local review uses the standard library. Transfer, inspection and delivery checks are included in the Server archive."},
                 "developmentTest": [c["name"] + "==" + c["version"] for c in components],
                 "graph": graph,
                 "transitiveLimits": "Closure covers pytest and its declared installed test dependencies on this local Windows/Python 3.14 environment. Optional extras and non-installed platforms are not exhaustive. No upstream wheel/index integrity was checked."},
@@ -143,19 +143,19 @@ def main():
                                 "license":"MIT","file":"src/handover/portable/offline-ocr.js"}],
             "sourceFilesHash": {"algorithm": "sha256", "canonicalization": "LF for text files (CRLF and lone CR normalized to LF); raw bytes for binary assets (.png, .gif, .jpg, .webp, .zip, .ico, etc.)", "note": "Stable across Git LF checkouts, CRLF working trees and platforms; equals Git blob bytes for tracked LF-normalized text files and exact raw bytes for binaries."},
             "sourceFiles": [source_record(p) for p in files],
-            "knownGaps": ["No upstream index/wheel/signature hash verified (offline).", "The optional edwall-contracts package requires a separate license inventory.", "No vulnerability database consulted.", "Colorama normalized from its local BSD 3-clause LICENSE text because metadata exposes only a generic BSD classifier."],
+            "knownGaps": ["No upstream index/wheel/signature hash verified (offline).", "No vulnerability database consulted.", "Colorama normalized from its local BSD 3-clause LICENSE text because metadata exposes only a generic BSD classifier."],
             "licenseSummaryFile": "LICENSES.md",
             "boundary": "Offline local inventory. No network/license database. Not a legal or vulnerability certification; no clean-license claim."}
     (ROOT/"SBOM.json").write_text(json.dumps(sbom, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     lines = ["# License summary — Handover", "",
              "First-party source in this repository: Apache-2.0 (LICENSE, NOTICE). The source tree includes selected, unmodified Tectum Impact examples (legacy/impact-1.2) for regression tests; it is not relicensed here — review original terms before external publication.", "",
-             "Local review uses the Python standard library. Registered transfer, inspection and delivery require a separately authorized copy of edwall-contracts 0.1.4.", "",
+             "Local review uses the Python standard library. The Server includes transfer, inspection and delivery checks.", "",
              "Browser runtime: PDF.js 6.5.438, Mozilla Foundation, Apache-2.0. Offline OCR uses Tesseract.js-core 7.0.0 (Apache-2.0) with English and Russian data packages (MIT). See NOTICE.", "",
              "Development/test runners observed locally (not runtime dependencies):", ""]
     for c in components:
         lines.append(f"- {c['name']} {c['version']} — {c['license']} — basis: {c['licenseBasis']}")
-    lines += ["", "The imports edwall_contracts and tectum refer to the optional package. Its code is outside this source inventory and the public Server ZIP.", "",
-              "Known gaps: local metadata only, no upstream wheel/signature verification, no license inventory for the optional package, no network/license database or legal review. Not a clean-license claim."]
+    lines += ["", "The Server includes the exchange code in handover/_wire under Apache-2.0.", "",
+              "Known gaps: local metadata only, no upstream wheel/signature verification, no network/license database or legal review. Not a clean-license claim."]
     (ROOT/"LICENSES.md").write_text("\n".join(lines)+"\n", encoding="utf-8")
     print(json.dumps({"schema":"ew08-handover-sbom-3","sourceFiles":len(files),"devComponents":len(components),"nonStdlibImports":nonstd,"sbomSha256":sha256((ROOT/'SBOM.json').read_bytes()).hexdigest()}))
 

@@ -4,10 +4,10 @@ from base64 import b64decode, b64encode
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from edwall_contracts.package import MAX_MANIFEST, PackageReference, inspect_package, verify_closure
-from edwall_contracts.projection import ID, _match
-from edwall_contracts.transfer import SQLiteTransferStore, VERSION, execute
-from tectum.contracts.validation import limit, parse, require, utc
+from ._wire.package import MAX_MANIFEST, PackageReference, inspect_package, verify_closure
+from ._wire.projection import ID, _match
+from ._wire.transfer import SQLiteTransferStore, VERSION, execute
+from ._wire.validation import limit, parse, require, utc
 
 
 PURPOSES = ("E04", "E16", "E17")

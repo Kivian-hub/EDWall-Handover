@@ -9,7 +9,7 @@ INTEGRATION = {"test_addressed_e04.py", "test_e04_draft.py", "test_exchange_inte
 
 def pytest_addoption(parser):
     parser.addoption("--with-integration", action="store_true",
-                     help="Require installed EDWall Contracts and Audit, including the E04 and E18 checks")
+                     help="Require Audit and built-in exchange checks, including the E04 and E18 checks")
 
 
 def pytest_sessionstart(session):
@@ -26,6 +26,6 @@ def pytest_ignore_collect(collection_path, config):
 
 
 def pytest_terminal_summary(terminalreporter, config):
-    label = "standalone + Contracts/Audit integration" if config.getoption("--with-integration") else (
-        "standalone only (use --with-integration for Contracts/Audit)")
+    label = "standalone + Audit integration" if config.getoption("--with-integration") else (
+        "standalone only (use --with-integration for Audit)")
     terminalreporter.write_line("Handover scope: " + label)

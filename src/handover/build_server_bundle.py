@@ -40,7 +40,7 @@ without the fresh and enrolment options. R13 can precheck the original Audit JSO
 its two separate files against the approved grounds. This check creates no decisions or imports.
 
 To open the procurement findings on a fresh baseline, add `--receive-cases`. Enter the
-approved ZIP digest. R15 selects the original Contracts download. R05 and R17 approve
+approved ZIP digest. R15 selects the original supply download from Hub. R05 and R17 approve
 and apply assignments before review. R13 downloads the checked return for procurement.
 
 For a new audited project add `--receive-audit`. At setup enter the SHA-256 from the authorized
@@ -55,7 +55,7 @@ receipt stay in the new workspace. Reopening checks that receipt and never repla
 два отдельных файла по исходной поставке. Проверка ничего не импортирует и не создаёт решений.
 
 Для замечаний закупок добавьте к запуску нового исходного проекта `--receive-cases`
-и укажите согласованную сумму архива. R15 выбирает исходный ZIP из Contracts.
+и укажите согласованную сумму архива. R15 выбирает исходный ZIP поставок из Hub.
 R05 согласует права, R17 применяет их. После проверки R13 сохраняет комплект для закупок.
 
 Чтобы принять новую выдачу, добавьте `--receive-audit` и укажите при настройке SHA-256
@@ -155,9 +155,7 @@ Use Python 3.10 or later. The local form, decision history, attachments and jobs
 work with the standard library. The examples folder contains the requirements,
 observations, model and transfer data. Keep the folder beside the program.
 
-Registered transfers, inspection and delivery require a separately authorized
-installation of edwall-contracts 0.1.4 in the same Python environment. Use only
-the package provided by your administrator. No package is downloaded at startup.
+Registered transfers, inspection and delivery use the included validators.
 
 ## Системные требования
 
@@ -166,9 +164,7 @@ the package provided by your administrator. No package is downloaded at startup.
 находятся требования, наблюдения, модель и данные для передачи. Оставьте
 папку рядом с программой.
 
-Для зарегистрированных передач, ведомости проверки и выдачи установите
-edwall-contracts 0.1.4 в том же окружении Python. Получите пакет у администратора.
-Программа не загружает его при запуске.
+Проверки передач, ведомостей и выдачи входят в комплект.
 """
 
 
@@ -190,6 +186,9 @@ def build(output, *, local_runtime=None, external_contracts=False):
     if external_contracts and local_runtime is not None:
         raise ValueError("The public ZIP cannot include a private runtime.")
     files = {"handover/" + name: (ROOT / "src/handover" / name).read_bytes() for name in SOURCES}
+    for path in sorted((ROOT / "src/handover/_wire").rglob("*")):
+        if path.is_file() and not path.is_symlink() and path.suffix in {".py", ".json"}:
+            files[path.relative_to(ROOT / "src").as_posix()] = path.read_bytes()
     for flow, label in INPUT_NAMES.items():
         original = "fixtures/ho-1-pre/" + flow.lower() + ".json"
         files["examples/" + label if external_contracts else original] = (ROOT / original).read_bytes()
@@ -269,7 +268,7 @@ def build(output, *, local_runtime=None, external_contracts=False):
     if external_contracts or local_runtime is not None:
         manifest["registeredSyntheticReceive"]["inspectionPolicy"] = "handover-local-receive/2"
     if external_contracts:
-        manifest["dependencies"]["optionalPackages"] = ["edwall-contracts==0.1.4"]
+        manifest["dependencies"]["optionalPackages"] = []
     else:
         manifest["distribution"] = "private-local-only"
     files["MODULE.json"] = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
