@@ -1,6 +1,6 @@
 # Handover Server
 
-[Back to Handover](../README.md) · [Русский](#русский)
+[Back to Handover](../README.md) · [Русский](#русский) · [Scoped intake / Именной приём](SCOPED-INTAKE.md)
 
 ## Issuing a delivery
 

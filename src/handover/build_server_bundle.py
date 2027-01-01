@@ -22,9 +22,46 @@ SOURCES = (
     "activation.py", "collaboration.py", "delivery_checks.py", "delivery_history.py", "delivery_view.py", "examples.py",
     "document_register.py", "document_editions.py", "hub_client.py", "portable/document-register.js", "portable/pdf-reader.js", "portable/offline-ocr.js", "portable/pdf-review.js",
     "portable/server_register.js",
-    "auth.py", "support_journal.py", "dispatch.py", "build_pair.py", "ui_theme.py",
+    "supply_access.py", "supply_store.py", "project_local.py", "enrol.py", "audit_receipt.py", "case_receipt.py", "supply_ledger.py", "supply_customer.py",
+    "delivery_set.py", "sheet_intake.py",
+    "supply_current.py", "supply_monthly.py", "project_import.py", "supply_registry.py", "supply_personal.py", "supply_reports.py", "supply_audited.py", "supply_operating.py", "supply_exchange.py", "supply_original.py", "supply_cases.py", "supply_chain.py", "supply_inputs.py", "supply_intake.py", "supply_ds.py",
+    "supply.py", "supply_workflow.py", "portable/supply.js",
+    "epc_response.py", "epc_export.py", "epc_assets.py", "epc_review.py", "epc_relations.py", "epc_workflow.py", "epc_http.py", "portable/epc.js",
+    "auth.py", "scoped.py", "addressed.py", "intake_preview.py", "bound_audit.py", "bound_model.py", "passport_register.py", "site_register.py", "followup.py", "submissions.py", "e04_draft.py", "intake_http.py", "portable/intake.js", "support_journal.py", "dispatch.py", "build_pair.py", "ui_theme.py",
 )
 USAGE = """# EDWall Handover · Local review exercise
+
+For a fresh verified training project run
+`python -B -m handover.project_local PROJECT --mode fresh --work NEW_FOLDER --enrol-window`.
+Open the local setup address and enter the code shown in the console. Keep the code private.
+Distribute each password only to its named participant. The audited project includes R17 for
+revocation and reinstatement. A restored user must sign in again. Reopen the same local folder
+without the fresh and enrolment options. R13 can precheck the original Audit JSON download or
+its two separate files against the approved grounds. This check creates no decisions or imports.
+
+To open the procurement findings on a fresh baseline, add `--receive-cases`. Enter the
+approved ZIP digest. R15 selects the original Contracts download. R05 and R17 approve
+and apply assignments before review. R13 downloads the checked return for procurement.
+
+For a new audited project add `--receive-audit`. At setup enter the SHA-256 from the authorized
+handoff. R13 signs in at the second local address and chooses the original combined Audit download.
+Only the reviewed matching supply and owner records can be reused. The original file, digest and
+receipt stay in the new workspace. Reopening checks that receipt and never replaces the release.
+
+Для нового учебного проекта используйте команду выше. Откройте местный адрес настройки и введите
+код из окна запуска. Передайте каждому участнику только его пароль. В проверенной поставке R17
+отзывает и восстанавливает доступ. После восстановления нужен новый вход. Для продолжения укажите
+ту же рабочую папку без параметров первого запуска. R13 может проверить файл выгрузки Audit или
+два отдельных файла по исходной поставке. Проверка ничего не импортирует и не создаёт решений.
+
+Для замечаний закупок добавьте к запуску нового исходного проекта `--receive-cases`
+и укажите согласованную сумму архива. R15 выбирает исходный ZIP из Contracts.
+R05 согласует права, R17 применяет их. После проверки R13 сохраняет комплект для закупок.
+
+Чтобы принять новую выдачу, добавьте `--receive-audit` и укажите при настройке SHA-256
+из согласованной передачи. R13 входит по второму адресу и выбирает исходную выгрузку Audit.
+Основания поставки и решения владельца должны совпасть. В новой рабочей папке сохраняются
+исходный файл, контрольная сумма и квитанция. При повторном открытии проверяется та же выдача.
 
 Extract this archive into an empty local directory. With Python installed, run this command from that directory.
 
@@ -166,7 +203,9 @@ def build(output, *, local_runtime=None, external_contracts=False):
     if external_contracts:
         for name in ("LICENSE", "NOTICE"):
             files[name] = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
-    files["README.md"] = (USAGE + (PUBLIC_REQUIREMENTS if external_contracts else "")).encode("utf-8")
+    intake_guide = (ROOT / "docs/SCOPED-INTAKE.md").read_text(encoding="utf-8")
+    files["README.md"] = (USAGE + (PUBLIC_REQUIREMENTS if external_contracts else "")
+                          + "\n" + intake_guide).encode("utf-8")
     manifest = {
         "moduleId": "handover", "edition": "Server", "version": VERSION,
         "status": "synthetic-local-rehearsal", "registeredReceiver": False,

@@ -461,6 +461,10 @@ const PortableCase = (() => {
     $("answer").onchange();
   }
   async function handle(data) {
+    if (data?.format===IntakePreview.format) {
+      await IntakePreview.open(data);
+      return;
+    }
     if (data?.format===CaseExchange.requestFormat) {
       request=await CaseExchange.validateRequest(data);
       $("contact").value=$("comment").value=$("reply-expiry").value="";
@@ -502,7 +506,7 @@ const PortableCase = (() => {
       if(file) task(id,()=>job(file));
     };
   }
-  fileAction("open","input","alert",async file=>{await handle(await read(file));return "caseOpened";});
+  fileAction("open","input","alert",async file=>{const data=await read(file);await handle(data);return data?.format===IntakePreview.format ? "previewOnly" : "caseOpened";});
   on("copy",()=>task("alert",async()=>{
     if (!mayReplace()) return;
     install(await CaseBook.start(CaseBook.sample(activeSnapshot()),snapshots,readinessMetrics));

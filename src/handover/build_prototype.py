@@ -41,7 +41,7 @@ def render_prototype(snapshots):
                                     "readiness.js", "prototype.js", "document-register.js", "pdf-reader.js", "offline-ocr.js",
                                     "pdf-review.js", "register_bridge.js", "case_book.js", "case_exchange.js",
                                     "audit_packet.js", "review_thread.js", "audit_comment.js",
-                                    "audit_hub.js", "audit_review.js", "case_ui.js", "audit_transport.js"))
+                                    "audit_hub.js", "audit_review.js", "intake_preview.js", "case_ui.js", "audit_transport.js"))
     return template.replace("<!--STYLES-->", css).replace("<!--SCRIPT-->", script).replace(
         "<!--DATA-->", data)
 
