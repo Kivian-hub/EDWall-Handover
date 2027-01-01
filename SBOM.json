@@ -4,7 +4,7 @@
   "serialNumber": "ew08-handover-local-sbom-3",
   "version": 3,
   "metadata": {
-    "timestamp": "2027-01-01T17:18:30+00:00",
+    "timestamp": "2027-01-01T17:36:09+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
@@ -377,8 +377,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 23291,
-      "sha256": "9b19c4a1d5fa60db4c1e08b85d2ca30094d3fb838a90b3da7e9fea87943bb9c5"
+      "bytes": 23305,
+      "sha256": "53732f66ae4fca9c3ec531035d47ecb7a6b356e0b19081f2a3460f2142743cfe"
     },
     {
       "path": "RELEASE-NOTES.md",
@@ -417,8 +417,8 @@
     },
     {
       "path": "docs/SCOPED-INTAKE.md",
-      "bytes": 9421,
-      "sha256": "4f1b9a25d026c19031fdeabb798eb749beb822250dfb51a237db37584912b602"
+      "bytes": 9410,
+      "sha256": "f23d383e4ce003dd4d3d7d46dbc8e9543bd2c586cdbf3edb868369c0c219229d"
     },
     {
       "path": "docs/SERVER.md",
