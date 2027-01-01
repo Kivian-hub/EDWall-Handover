@@ -101,10 +101,10 @@ async function run(b,lang){
     await click("finding");await wait();
     assert(await p.isDisabled(id("approve")));assert(await p.isDisabled(id("seal")));
     await p.evaluate(()=>scrollTo(0,0));await capture("case");
-    await p.selectOption("#interface","eims");await p.selectOption("#theme","dark");
+    await p.check("#studio-density");await p.selectOption("#theme","dark");
     await capture("case-compact",800);await capture("case-zoom",720);await capture("case-window",1024);
     await p.setViewportSize({width:1440,height:960});
-    await p.selectOption("#interface","atlas");await p.selectOption("#theme","light");
+    await p.uncheck("#studio-density");await p.selectOption("#theme","light");
     await fill("reason","Checked revision C03");
     await p.click("#case-facts .audit-warning button");await wait();
     assert(!await p.isDisabled(id("approve")));

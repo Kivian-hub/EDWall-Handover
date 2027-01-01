@@ -337,16 +337,12 @@ function storedState() {
 byId("snapshot").replaceChildren(...snapshots.map((snapshot, index) =>
   option(index, editionLabel(snapshot.revision) + " · " + snapshot.effectiveOn)));
 // Appearance changes never replace the working register or reset a draft.
-const workspaceSelector = byId("interface");
-const uiParameter = new URLSearchParams(location.search).get("ui");
 function readPreference(key) {
   try { return localStorage.getItem(key); } catch { return null; }
 }
 function rememberPreference(key, value) {
   try { localStorage.setItem(key, value); } catch { /* Restricted file origin. */ }
 }
-const preferredInterface = ["atlas","eims","studio"].includes(uiParameter) ? uiParameter : readPreference("edwall.interface.v1");
-workspaceSelector.value = ["eims","studio"].includes(preferredInterface) ? preferredInterface : "atlas";
 const studioDensity = byId("studio-density");
 const densityKey = "edwall.studio.density.v1";
 studioDensity.checked = readPreference(densityKey) === "compact";
@@ -355,17 +351,13 @@ function expandPassport(toggle, open) {
   toggle.setAttribute("aria-expanded", String(open));
   byId(toggle.getAttribute("aria-controls")).classList.toggle("studio-closed", !open);
 }
+document.documentElement.dataset.interface = "studio";
+studioDensity.parentElement.hidden = false;
 function syncWorkspace() {
-  const studio = workspaceSelector.value === "studio";
-  document.documentElement.dataset.interface = workspaceSelector.value;
-  document.documentElement.dataset.density = !studio || studioDensity.checked ? "compact" : "normal";
-  studioDensity.parentElement.hidden = !studio;
-  for (const toggle of inspectors) {
-    toggle.hidden = !studio;
-    if (!studio) expandPassport(toggle,true);
-  }
+  document.documentElement.dataset.density = studioDensity.checked ? "compact" : "normal";
 }
 for (const toggle of inspectors) {
+  toggle.hidden = false;
   const id = toggle.getAttribute("aria-controls");
   toggle.addEventListener("click", () => expandPassport(toggle,toggle.getAttribute("aria-expanded") !== "true"));
   document.querySelector('a[href="#' + id + '"]').addEventListener("click", () => expandPassport(toggle,true));
@@ -380,10 +372,6 @@ studioDensity.addEventListener("change", () => {
   rememberPreference(densityKey, document.documentElement.dataset.density);
 });
 syncWorkspace();
-workspaceSelector.addEventListener("change", () => {
-  syncWorkspace();
-  rememberPreference("edwall.interface.v1", workspaceSelector.value);
-});
 const savedScheme = readPreference("edwall.handover.scheme.v1");
 byId("theme").value = ["light", "dark"].includes(savedScheme) ? savedScheme : "auto";
 document.documentElement.dataset.theme = resolveTheme(byId("theme").value);

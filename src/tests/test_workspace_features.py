@@ -1,4 +1,4 @@
-"""Tests for EW-06 ATLAS gap fixes: Server theme/lang/login, Portable nav/readiness."""
+"""Tests for workspace behaviour: Server theme/lang/login, Portable nav/readiness."""
 
 from datetime import datetime
 from io import BytesIO

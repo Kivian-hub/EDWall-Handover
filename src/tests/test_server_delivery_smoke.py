@@ -106,8 +106,8 @@ def test_portable_prototype_ui_and_a11y_fixes():
     assert 'aria-pressed": active ? "true" : "false"' in html
     assert ".io-bar, .readiness" in html
     assert "--paper: white; --surface: white;" in html
-    assert 'id="interface"' in html and 'value="eims"' in html
-    assert 'resolveTheme(byId("theme").value)' in html and 'edwall.interface.v1' in html
+    assert 'id="interface"' not in html and 'value="eims"' not in html
+    assert 'resolveTheme(byId("theme").value)' in html and 'edwall.studio.density.v1' in html
     assert 'data-aria-label="navAriaLabel"' in html
 
 

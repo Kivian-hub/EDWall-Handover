@@ -139,8 +139,8 @@ async function run() {
         assert.equal(await page.inputValue("#search"),"L-014");
         if(stress) assert.match(await page.innerText("#readiness-items"),/Conclusion1053/);
         await page.fill("#search","M-007");
-        for (const style of ["atlas","eims"]) {
-          await page.selectOption("#interface",style);
+        for (const style of ["studio"]) {
+          assert.equal(await page.locator("#interface").count(),0);
           for (const width of [1440,1024,800,683]) {
             await page.selectOption("#theme",width===683||width===1440?"dark":"light");
             await observe(page,width,type+"-"+style+"-"+width);

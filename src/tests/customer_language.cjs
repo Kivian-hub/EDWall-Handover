@@ -25,7 +25,8 @@ const assert = require("node:assert/strict");
       await page.getByRole("heading",{name:title,exact:true}).waitFor();
       assert.equal(await outcome.inputValue(),choice);
       assert.equal(await page.locator("textarea[name=notes]").inputValue(),draft);
-      assert.equal(await page.locator("#interface").inputValue(),"studio");
+      assert.equal(await page.locator("#interface").count(),0);
+      assert.equal(await page.getAttribute("html","data-interface"),"studio");
       assert(!page.url().includes("P-101"));
     }
     assert.deepEqual(failures,[]);

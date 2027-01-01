@@ -19,27 +19,6 @@
 
 /* Workspace surfaces are a screen preference. Reports keep their print palette. */
 @media screen {
-  :root[data-interface=eims] {
-    --paper:#eef2f7; --surface:#fff; --wash:#f3f6fb; --sheet:#f4f8fe; --tone:#d5e3f4;
-    --ink:#172339; --muted:#4d6079; --accent:#1555be; --on:#fff; --tint:#e0ecff;
-    --rule:#7488a3; --line:#ccd7e6; --link:#114fb1; --focus:#145dc4;
-    --active:#134ca6; --grid:#3c689014; --dim:#1659ae; --radius:8px; --serif:var(--sans);
-    --gutter:clamp(16px,2.6vw,46px);
-  }
-  :root[data-interface=eims][data-theme=dark] {
-    --paper:#0c1017; --surface:#141b26; --wash:#1b2331; --sheet:#101925; --tone:#293e5d;
-    --ink:#eef4ff; --muted:#b4c2d7; --accent:#94c1ff; --on:#071a34; --tint:#203a61;
-    --rule:#657d9d; --line:#35445a; --link:#a7ceff; --focus:#90c9ff;
-    --active:#a8ccff; --grid:#89b6f014; --dim:#9fcaff;
-  }
-  :root[data-interface=eims] :is(h1,h2,h3) { font-family:var(--sans); font-weight:650; letter-spacing:-.018em }
-  :root[data-interface=eims] h1 { font-size:clamp(1.5rem,2.2vw,2.25rem) }
-  :root[data-interface=eims] h2 { font-size:1.17rem }
-  :root[data-interface=eims] :is(button,input,textarea,select,.stamp,.status) { border-radius:var(--radius) }
-  :root[data-interface=eims] button.primary:not(:disabled) { background:#1f5fc8; color:white; border-color:transparent }
-  :root[data-interface=eims] button.primary:hover:not(:disabled) { background:#16489d }
-  :root[data-interface=eims] :is(.panel,.ledger,.sheet,.io-bar,.readiness,dialog) { border:1px solid var(--line); border-radius:12px; background:var(--surface) }
-  :root[data-interface=eims] .panel-head { background:var(--wash); border-radius:12px 12px 0 0 }
   .settings { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; max-width:100% }
   .settings select { max-width:100%; min-height:44px }
   :focus-visible { outline:3px solid var(--focus); outline-offset:2px }
@@ -52,12 +31,6 @@
   }
 }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; animation:none!important; scroll-behavior:auto!important } }
-@media screen and (prefers-color-scheme:dark) { :root[data-interface=eims][data-theme=auto] {
-    --paper:#0c1017; --surface:#141b26; --wash:#1b2331; --sheet:#101925; --tone:#293e5d;
-    --ink:#eef4ff; --muted:#b4c2d7; --accent:#94c1ff; --on:#071a34; --tint:#203a61;
-    --rule:#657d9d; --line:#35445a; --link:#a7ceff; --focus:#90c9ff;
-    --active:#a8ccff; --grid:#89b6f014; --dim:#9fcaff;
-  } }
 
 /* Spatial Studio · shared desktop palette */
 :root[data-interface=studio]{

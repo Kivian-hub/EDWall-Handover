@@ -13,7 +13,7 @@ const {pathToFileURL}=require("node:url");
  console.log('open ms',Date.now()-clock);
  const pick=async(id,key="End")=>{await page.locator(id).press(key);await page.keyboard.press("Enter")};
  const pane=page;
- await pick("#interface");
+ assert.equal(await page.locator("#interface").count(),0);
  await pick("#language");
  await page.click('#studio-density');
  await page.reload();
