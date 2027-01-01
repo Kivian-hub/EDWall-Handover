@@ -14,6 +14,10 @@ from pathlib import Path
 import secrets
 import sqlite3
 
+from .login_limits import LoginLimits
+
+MAX_SESSIONS = 1024
+
 CAPABILITIES = frozenset({"read", "decide", "approve-exception", "withdraw", "admin",
                           "receive-stage", "receive-read", "receive-activate",
                           "rehearsal-stage", "rehearsal-status", "rehearsal-preview", "rehearsal-activate",
@@ -35,6 +39,7 @@ def _iso(at):
 
 class AuthStore:
     def __init__(self, path):
+        self.login_limits = LoginLimits()
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(self.path)) as db, db:
@@ -53,13 +58,14 @@ class AuthStore:
 
     @staticmethod
     def _hash_password(password, salt):
-        return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt), 120000).hex()
+        value = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt), 600000)
+        return "pbkdf2-sha256$600000$" + value.hex()
 
     def add_user(self, username, password, *, capabilities=(), role=None, at=None):
         if not isinstance(username, str) or not username.strip() or len(username) > 80:
             raise ValueError("username must be 1..80 characters")
-        if not isinstance(password, str) or len(password) < 8:
-            raise ValueError("password must be at least 8 characters")
+        if not isinstance(password, str) or not 8 <= len(password) <= 256:
+            raise ValueError("password must be 8..256 characters")
         caps = set(capabilities)
         if role is not None:
             if role not in ROLE_CAPABILITIES:
@@ -83,12 +89,32 @@ class AuthStore:
                               (username,)).fetchone()
 
     def authenticate(self, username, password):
+        if (not isinstance(username, str) or len(username) > 80
+                or not isinstance(password, str) or len(password) > 256):
+            return False
+        _, valid = self.login_limits.check(username.strip().casefold(),
+                                          lambda: self._verify(username, password))
+        return bool(valid)
+
+    def _verify(self, username, password):
         row = self._user(username)
         salt = row[1] if row else "00" * 16
-        expected = row[2] if row else "00" * 32
-        actual = self._hash_password(password, salt)
-        ok = hmac.compare_digest(expected, actual)
-        return bool(row and row[4] and ok)
+        legacy = row is not None and len(row[2]) == 64
+        if legacy:
+            actual = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt), 120000).hex()
+        else:
+            actual = self._hash_password(password, salt)
+        if not row or not row[4] or not hmac.compare_digest(row[2], actual):
+            return False
+        if legacy:
+            upgraded = self._hash_password(password, salt)
+            with closing(sqlite3.connect(self.path)) as db, db:
+                db.execute("""UPDATE auth_users SET password_hash=? WHERE username=? AND active=1
+                              AND salt=? AND password_hash=?""", (upgraded, username, salt, actual))
+                current = db.execute(
+                    "SELECT active,password_hash FROM auth_users WHERE username=?", (username,)).fetchone()
+                return bool(current and current[0] and hmac.compare_digest(current[1], upgraded))
+        return True
 
     def capabilities(self, username):
         row = self._user(username)
@@ -106,20 +132,24 @@ class AuthStore:
     def grant_capability(self, username, capability):
         if capability not in CAPABILITIES:
             raise ValueError("unknown capability: " + str(capability))
-        if self._user(username) is None:
-            raise KeyError(username)
-        caps = set(self.capabilities(username)); caps.add(capability)
-        with closing(sqlite3.connect(self.path)) as db, db:
-            db.execute("BEGIN IMMEDIATE")
-            if db.execute("SELECT 1 FROM auth_scoped WHERE username=?", (username,)).fetchone():
-                raise ValueError("Scoped accounts have no global permissions.")
-            db.execute("UPDATE auth_users SET capabilities=? WHERE username=?", (json.dumps(sorted(caps)), username))
+        self._change_capability(username, capability, grant=True)
 
     def revoke_capability(self, username, capability):
-        if self._user(username) is None:
-            raise KeyError(username)
-        caps = set(self.capabilities(username)); caps.discard(capability)
+        self._change_capability(username, capability, grant=False)
+
+    def _change_capability(self, username, capability, *, grant):
         with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT capabilities FROM auth_users WHERE username=?", (username,)).fetchone()
+            if row is None:
+                raise KeyError(username)
+            if grant and db.execute("SELECT 1 FROM auth_scoped WHERE username=?", (username,)).fetchone():
+                raise ValueError("Scoped accounts have no global permissions.")
+            caps = set(json.loads(row[0]))
+            if grant:
+                caps.add(capability)
+            else:
+                caps.discard(capability)
             db.execute("UPDATE auth_users SET capabilities=? WHERE username=?", (json.dumps(sorted(caps)), username))
 
     def create_session(self, username, *, at, ttl_seconds=3600):
@@ -132,6 +162,11 @@ class AuthStore:
             db.execute("BEGIN IMMEDIATE")
             if not db.execute("SELECT 1 FROM auth_users WHERE username=? AND active=1", (username,)).fetchone():
                 raise ValueError("authentication required")
+            # Keep the operational token cache separate from the immutable profile and decision logs.
+            db.execute("DELETE FROM auth_sessions WHERE expires_at<=?", (_iso(at),))
+            db.execute("""DELETE FROM auth_sessions WHERE rowid IN (
+                SELECT rowid FROM auth_sessions ORDER BY (revoked_at IS NULL) DESC,
+                created_at DESC, rowid DESC LIMIT -1 OFFSET ?)""", (MAX_SESSIONS - 1,))
             db.execute("INSERT INTO auth_sessions VALUES (?,?,?,?,NULL)",
                        (hashlib.sha256(token.encode()).hexdigest(), username, _iso(at), _iso(expires)))
         return token

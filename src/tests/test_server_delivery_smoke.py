@@ -106,8 +106,8 @@ def test_portable_prototype_ui_and_a11y_fixes():
     assert 'aria-pressed": active ? "true" : "false"' in html
     assert ".io-bar, .readiness" in html
     assert "--paper: white; --surface: white;" in html
-    assert 'id="interface"' in html and 'value="eims"' in html
-    assert 'resolveTheme(byId("theme").value)' in html and 'edwall.interface.v1' in html
+    assert 'id="interface"' not in html and 'value="eims"' not in html
+    assert 'resolveTheme(byId("theme").value)' in html and 'edwall.studio.density.v1' in html
     assert 'data-aria-label="navAriaLabel"' in html
 
 
@@ -128,7 +128,7 @@ def test_server_delivery_source_security_headers_and_error_map():
     import base64
     import hashlib
     digest = base64.b64encode(hashlib.sha256(_PREFERENCES.encode()).digest()).decode()
-    assert '("Content-Security-Policy", PAGE_CSP)' in source
+    assert """("Content-Security-Policy", "connect-src 'self'; " + PAGE_CSP)""" in source
     assert "frame-ancestors 'none'" in PAGE_CSP
     assert PAGE_CSP.split("script-src ")[1] == "'sha256-" + digest + "'"
     assert "Referrer-Policy" in source

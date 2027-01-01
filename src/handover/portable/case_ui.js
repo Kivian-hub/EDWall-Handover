@@ -241,8 +241,12 @@ const PortableCase = (() => {
         [r.tag,r.objectId,r.classId,...r.properties.flatMap(f=>[f.property,f.value])]
         .some(v=>esc(v).toLowerCase().includes(q))));
   };
+  // A bulk selection may span pages, but never cross the current filter.
+  function restrictSelection(list) {
+    const eligible=new Set(list.filter(row=>CaseBook.eligible(row)).map(row=>row.tag));
+    for (const tag of selection) if (!eligible.has(tag)) selection.delete(tag);
+  }
   function totals() {
-    for (const tag of selection) if (!CaseBook.eligible(book.rows.get(tag))) selection.delete(tag);
     const all=[...book.rows.values()];
     $("chosen").textContent=text("caseCount")+" "+selection.size+" / "+book.rows.size;
     $("scope-tags").textContent=[...selection].join(", ") || text("caseEmpty");
@@ -256,6 +260,7 @@ const PortableCase = (() => {
   }
   function rows() {
     const list=matches();
+    restrictSelection(list);
     if (start>=list.length) start=0;
     const visible=list.slice(start,start+pageSize);
     if (!visible.some(r=>r.tag===selected)) selected=visible[0]?.tag;
@@ -266,6 +271,7 @@ const PortableCase = (() => {
     $("range").textContent=(start+1)+"–"+(start+visible.length)+" / "+list.length;
     $("entries").replaceChildren(...visible.map(row=>{
       const b=makeButton(row.tag,()=>{
+        expandPassport(document.querySelector('button[aria-controls="case-passport"]'),true);
         selected=row.tag;rows();
         $("tag").focus({preventScroll:innerWidth>880});
       });
@@ -570,6 +576,7 @@ const PortableCase = (() => {
   on("clear",()=>{selection.clear();rows();});
   for(const name of ["note","finding","approve","returned"])on(name,()=>record(name==="returned" ? "return" : name));
   on("send-links",()=>task("issue-notice",async()=>{
+    restrictSelection(matches());
     const tags=[...selection];
     if(!tags.length || tags.some(tag=>!CaseBook.eligible(book.rows.get(tag)))) warn("caseLinksNone");
     const state=EDWallLinks.select(book.links,tags);
@@ -579,6 +586,7 @@ const PortableCase = (() => {
     AuditHub.fromCase({...body,schema:"edwall.handover.catalog.v3",source:"Handover",sha256:await CaseBook.hash(body)});
   }));
   on("seal",()=>task("issue-notice",async()=>{
+    restrictSelection(matches());
     const names=$("names").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     if (!names.length || !selection.size)warn("caseChoose");
     await CaseBook.apply(book,{action:"issue",...identity(),reason:reason("basis"),tags:[...selection],names,includeLinks:true});

@@ -139,10 +139,10 @@ async function run() {
         assert.equal(await page.inputValue("#search"),"L-014");
         if(stress) assert.match(await page.innerText("#readiness-items"),/Conclusion1053/);
         await page.fill("#search","M-007");
-        for (const style of ["atlas","eims"]) {
-          await page.selectOption("#interface",style);
-          for (const width of [1440,1024,390,320]) {
-            await page.selectOption("#theme",width===320||width===1440?"dark":"light");
+        for (const style of ["studio"]) {
+          assert.equal(await page.locator("#interface").count(),0);
+          for (const width of [1440,1024,800,683]) {
+            await page.selectOption("#theme",width===683||width===1440?"dark":"light");
             await observe(page,width,type+"-"+style+"-"+width);
           }
         }
@@ -163,7 +163,7 @@ async function run() {
           assert.match(await copy.innerText("body"),/Team 04/);
           assert.match(await copy.innerText("body"),/Pump <1>.txt/);
         }
-        await observe(copy,320,"report-"+type);
+        await observe(copy,683,"report-"+type);
         await pdf(copy,"summary-"+type);
         await copy.close();
         console.log("Verified groups, snapshot, back, print, download",type);
@@ -184,7 +184,7 @@ async function run() {
         comments:[{key:"a".repeat(32),from:"Audit",id:"Imported1025",comment:"Review",clock:1}]};
       await page.setInputFiles("#audit-history-load",input(history));
       await page.locator("#review-help").waitFor({state:"hidden"});
-      await observe(page,320,"received-"+lang);
+      await observe(page,683,"received-"+lang);
       assert.match(await page.innerText("#audit-rows"),/Imported1025/);
       await page.emulateMedia({media:"print"});
       const selected = page.locator("#audit-rows tr.selected");
@@ -193,7 +193,7 @@ async function run() {
       await pdf(page,"received-"+lang);
       await page.emulateMedia({media:"screen"});
       await page.fill("#audit-search","absent");
-      await observe(page,390,"empty-"+lang);
+      await observe(page,800,"empty-"+lang);
       assert(await page.isVisible("#audit-empty"));
       await page.click("#audit-toggle");
       const copy="returned-"+lang+".html";

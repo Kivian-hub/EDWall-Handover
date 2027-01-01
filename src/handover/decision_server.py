@@ -59,14 +59,20 @@ class DecisionServer:
     """Use REMOTE_USER from the trusted WSGI host and an ACL for the configured case."""
 
     def __init__(self, store: DecisionStore, case: Case, permissions: Mapping[str, frozenset[str]],
-                 clock: Callable[[], datetime]):
+                 clock: Callable[[], datetime], *, resolve_permissions=None):
         self.store = store
         self.case = case
         self.permissions = permissions
         self.clock = clock
+        self.resolve_permissions = resolve_permissions
+
+    def permissions_for(self, user):
+        if self.resolve_permissions is not None:
+            return self.resolve_permissions(user)
+        return self.permissions.get(user, frozenset())
 
     def allowed_actions(self, user):
-        permissions = self.permissions.get(user, frozenset())
+        permissions = self.permissions_for(user)
         if not {"read", "decide"} <= permissions:
             return ()
         if (self.case.proposal is not None and "approve-exception" in permissions
@@ -84,7 +90,7 @@ class DecisionServer:
             return reply(HTTPStatus.NOT_FOUND, {"error": "not-found"})
         if method not in ("GET", "POST"):
             return reply(HTTPStatus.METHOD_NOT_ALLOWED, {"error": "method-not-allowed"})
-        permissions = self.permissions.get(user, frozenset())
+        permissions = self.permissions_for(user)
         if "read" not in permissions:
             return reply(HTTPStatus.FORBIDDEN, {"error": "forbidden"})
         if method == "GET":
@@ -124,6 +130,8 @@ class DecisionServer:
         )
 
     def submit(self, user, decision_id, action, reply, *, expected_generation=None):
+        if action not in self.allowed_actions(user):
+            return reply(HTTPStatus.FORBIDDEN, {"error": "forbidden"})
         case = self.case
         existing = self.find_decision(decision_id)
         if existing is not None:

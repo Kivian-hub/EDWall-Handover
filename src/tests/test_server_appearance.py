@@ -3,6 +3,8 @@ import base64
 import hashlib
 import json
 from html.parser import HTMLParser
+
+import pytest
 from secrets import token_urlsafe
 
 from handover.auth import AuthStore
@@ -35,11 +37,12 @@ def test_redirect_uses_only_display_choices():
     assert display_query({"QUERY_STRING": "lang=ignored&theme=auto&ui=ignored"}) == "?lang=en&theme=auto"
 
 
-def test_server_display_redirects_csp_and_accessible_names(tmp_path):
+@pytest.mark.parametrize("ui", ("atlas", "eims", "studio"))
+def test_server_display_redirects_csp_and_accessible_names(tmp_path, ui):
     db = tmp_path / "auth.sqlite"
     password = token_urlsafe(24)
     AuthStore(db).add_user("reviewer", password, role="reviewer")
-    prefs = "?lang=ru&theme=light&ui=eims"
+    prefs = f"?lang=ru&theme=light&ui={ui}"
     with _serve(tmp_path, auth_db=db) as (port, info):
         origin = {"Origin": info["origin"]}
         status, _, headers = _request(port, "POST", "/login" + prefs, headers=origin,

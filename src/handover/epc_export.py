@@ -3,6 +3,7 @@ from base64 import b64encode
 from csv import writer
 from html import escape
 from io import BytesIO, StringIO
+import re
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 from .addressed import digest, document
@@ -52,11 +53,14 @@ def sheet(rows):
                     "xl/worksheets/sheet1.xml": f'<worksheet xmlns="{ns}"><sheetData>{cells}</sheetData></worksheet>'.encode()})
 
 
+_CSV_PREFIX = re.compile(r"^(?:[\s\ufeff]*[=+@-]|[ \ufeff]*[\t\r\n])")
+
+
 def csv_bytes(rows):
     out = StringIO(newline="")
     csv = writer(out, delimiter=";")
     for row in rows:
-        csv.writerow([("'" if str(v).lstrip().startswith(("=", "-", "+", "@")) else "") + str(v) for v in row])
+        csv.writerow([("'" if _CSV_PREFIX.match(str(v)) else "") + str(v) for v in row])
     return out.getvalue().encode("utf-8-sig")
 
 

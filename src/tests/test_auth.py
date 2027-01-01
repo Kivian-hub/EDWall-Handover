@@ -174,3 +174,60 @@ def test_cookie_login_acl_revoke_restart(tmp_path):
         assert _request(port2, "GET", info2["decisions"], headers={"Cookie": cookie})[0] == 200
     finally:
         _stop(p2)
+
+def test_limit_active_sessions_and_expire_old_tokens(tmp_path, monkeypatch):
+    from handover import auth
+    monkeypatch.setattr(auth, "MAX_SESSIONS", 2, raising=False)
+    store = AuthStore(tmp_path / "login.sqlite")
+    store.add_user("alice", "good test fixture", role="reviewer")
+    first, second, third = [store.create_session("alice", at=AT + timedelta(seconds=n)) for n in range(3)]
+    assert store.resolve_session(first, at=AT + timedelta(seconds=3)) is None
+    for current in [second, third]:
+        assert store.resolve_session(current, at=AT + timedelta(seconds=3)) == "alice"
+    store.create_session("alice", at=AT + timedelta(days=1))
+    assert len(store.list_sessions("alice")) == 1
+
+
+def test_legacy_password_upgrade(tmp_path):
+    import hashlib
+    import sqlite3
+    from contextlib import closing
+
+    store = AuthStore(tmp_path / "legacy.sqlite")
+    store.add_user("reader", "original password")
+    salt = store._user("reader")[1]
+    legacy = hashlib.pbkdf2_hmac("sha256", b"original password", bytes.fromhex(salt), 120000).hex()
+    with closing(sqlite3.connect(store.path)) as db, db:
+        db.execute("UPDATE auth_users SET password_hash=? WHERE username=?", (legacy, "reader"))
+    assert not store.authenticate("reader", "wrong")
+    assert store._user("reader")[2] == legacy
+    assert store.authenticate("reader", "original password")
+    assert store._user("reader")[2].startswith("pbkdf2-sha256$600000$")
+    assert store.authenticate("reader", "original password")
+    with pytest.raises(ValueError):
+        store.add_user("other", "x" * 257)
+
+
+def test_concurrent_grants(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from handover.auth import CAPABILITIES
+
+    store = AuthStore(tmp_path / "grants.sqlite")
+    store.add_user("reader", "original password")
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(lambda cap: store.grant_capability("reader", cap), CAPABILITIES))
+    assert set(store.capabilities("reader")) == CAPABILITIES
+
+
+def test_decision_permissions_reload_after_revocation(tmp_path):
+    from types import SimpleNamespace
+    from handover.decision_server import DecisionServer
+
+    store = AuthStore(tmp_path / "permissions.sqlite")
+    store.add_user("reviewer", "original password", role="reviewer")
+    service = DecisionServer(None, SimpleNamespace(proposal=None), {}, lambda: AT,
+                             resolve_permissions=store.capabilities)
+    assert "full" in service.allowed_actions("reviewer")
+    store.revoke_capability("reviewer", "decide")
+    assert service.allowed_actions("reviewer") == ()
+    assert service.permissions == {}

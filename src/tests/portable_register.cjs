@@ -83,6 +83,13 @@ async function run(){
   const checked=P.update(resolved,0,{seen:[1,2],at,reviewer,comment:"Second sheet blank"});
   const delivery=L.select(P.checkedRegistry(checked),book.rows.keys());
   assert.equal(L.rows(await R.open(await L.seal(delivery),new Set(["M-102"])))[0].action,"confirm");
+  const confirmed=L.rows(delivery)[0];
+  assert.match(confirmed.locator,/^\d+$/);
+  assert.equal(L.displayLocator(confirmed),"");
+  assert.equal(R.matches(delivery,"M-102",v=>v===confirmed.locator),false);
+  assert.equal(L.displayLocator({...confirmed,locator:"D-7"}),"D-7");
+  assert.equal(L.displayLocator({...confirmed,origin:"manual",locator:"320"}),"320");
+  assert.equal(L.rows(delivery)[0].locator,confirmed.locator);
   const active=L.merge(book.links,set);
   assert.deepEqual(L.merge(active,set),active);
   console.log("Standard mask, close match, draft checksum, unreadable page and scoped import passed.");

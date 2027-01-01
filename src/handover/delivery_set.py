@@ -17,19 +17,20 @@ from zipfile import BadZipFile, ZipFile
 from .addressed import digest, document, is_digest
 from .audit_receipt import receive, reopen
 from .enrol import Operator
+from .local_window import words
 from .epc_workflow import require_access as check
 from .followup import encode
 from .supply import Dossier
 from .supply_exchange import Exchange
 
 INDEX="SHA256SUMS.txt"
-GROUNDS={"exchange":"Contracts ZIP","prior":"Handover requests ZIP","owner":"Asset review ZIP"}
+GROUNDS={"exchange":"Procurement package · Комплект закупок (ZIP)","prior":"Handover requests · Запросы на передачу (ZIP)","owner":"Asset review · Решения владельца активов (ZIP)"}
 PROFILES={
     "operating":("R15","exchange",GROUNDS),
-    "audited":("R13","audit",{**GROUNDS,"R15":"Asset check JSON","R13":"Readiness check JSON",
-                             "audit":"Audit supply JSON"}),
-    "monthly":("R13","registry",{"registry":"Audit register ZIP","A":"DS A ZIP","B":"DS B ZIP",
-                                 "model":"Approved IFC","sheets":"Audit references JSON","audit":"Audit supply JSON"})
+    "audited":("R13","audit",{**GROUNDS,"R15":"Asset check · Сверка активов (JSON)","R13":"Readiness check · Проверка готовности (JSON)",
+                             "audit":"Audit delivery · Принятая поставка Audit (JSON)"}),
+    "monthly":("R13","registry",{"registry":"Audit register · Реестр Audit (ZIP)","A":"Data sheets A · Ведомости A (ZIP)","B":"Data sheets B · Ведомости B (ZIP)",
+                                 "model":"Approved model · Утверждённая модель (IFC)","sheets":"Audit references · Ссылки Audit (JSON)","audit":"Audit delivery · Принятая поставка Audit (JSON)"})
 }
 LIMIT=64*1024**2
 
@@ -163,18 +164,39 @@ def accept(work,root,plan,profile,user,expected,inputs):
     return receipt,False
 
 
+def file_label(title):
+    en, ru = title.split(" · ", 1)
+    label, sep, tail = ru.rpartition(" (")
+    return words(en, label) + sep + tail if sep else words(en, ru)
+
+
 class Intake(Operator):
+    @staticmethod
+    def receipt_rows(profile, originals):
+        fields = PROFILES[profile][2]
+        return "".join(f"<p>{file_label(fields[key])} · SHA-256 · {escape(pin)}</p>"
+                       for key, pin in originals.items())
+
+
     def form(self,error=""):
         role,key,fields=PROFILES[self.server.profile]
-        items="".join(f'<p><label>{title} <input type="file" name="{name}" required></label></p>'
+        title_by_profile = {
+            "operating": "Operating instructions · Инструкции по эксплуатации",
+            "audited": "Delivery approved by Audit · Принятая поставка Audit",
+            "monthly": "Monthly delivery · Ежемесячная поставка",
+        }
+        recipient = {"R13": "Handover coordinator · Координатор передачи",
+                     "R15": "Asset owner · Владелец активов"}[role]
+        items="".join(f'<p><label>{file_label(title)} <input type="file" name="{name}" required></label></p>'
                       for name,title in fields.items())
-        self.page(f"""<h2>Verify incoming files · Проверка входящих файлов</h2>
-<p>{self.server.project} · {role} · {self.server.profile}</p>
-<p>{fields[key]} · SHA-256 · {self.server.expected}</p>{error}
+        self.page(f"""<h2>{words("Verify incoming files","Проверка входящих файлов")}</h2>
+<p>{escape(self.server.project)} · {file_label(title_by_profile[self.server.profile])}</p>
+<p>{file_label(recipient)}</p>
+<p>{file_label(fields[key])} · SHA-256 · {self.server.expected}</p>{error}
 <form method="post" enctype="multipart/form-data" autocomplete="off">
-<p><label>Username · Пользователь <input name="user" required></label></p>
-<p><label>Password · Пароль <input type="password" name="password" required></label></p>
-{items}<button name="verb" value="verify">Verify and receive · Проверить и получить</button></form>""")
+<p><label>{words("Username","Пользователь")} <input name="user" required></label></p>
+<p><label>{words("Password","Пароль")} <input type="password" name="password" required></label></p>
+{items}<button name="verb" value="verify">{words("Verify and receive","Проверить и получить")}</button></form>""")
 
     def do_GET(self):
         if not self.valid():
@@ -199,7 +221,7 @@ class Intake(Operator):
                 check(not values and s.confirmed)
                 restore(s.work,s.plan,s.profile,s.expected)
                 s.done=True
-                return self.page("<h2>Verified · Проверено</h2>")
+                return self.page("<h2>"+words("Verified","Проверено")+"</h2>")
             check(verb==b"verify")
             user=values.pop("user").decode()
             check(user==s.project+"-"+PROFILES[s.profile][0] and s.auth.authenticate(user,values.pop("password").decode()))
@@ -207,15 +229,15 @@ class Intake(Operator):
         except (PermissionError,ValueError,KeyError,TypeError,AttributeError,OSError,RecursionError,IndexError) as error:
             trace=traceback.extract_tb(error.__traceback__)
             logging.warning("Incoming delivery refused at %s",[(frame.name,frame.lineno) for frame in trace[-5:]])
-            self.form('<p role="alert">Review the recipient, files, revisions and project. '
-                      'Проверьте получателя, файлы, редакции и проект.</p>')
+            self.form('<p role="alert">' + words("Review the recipient, files, revisions and project.",
+                                                     "Проверьте получателя, файлы, редакции и проект.") + '</p>')
             return
         s.confirmed=True
-        label="Already received · Получено ранее" if repeat else "Received · Получено"
-        rows="".join(f"<p>{name} · {h}</p>" for name,h in receipt["originals"].items())
+        label=words("Already received","Получено ранее") if repeat else words("Received","Получено")
+        rows=self.receipt_rows(s.profile, receipt["originals"])
         self.page(f"""<h2>{label}</h2><p>{escape(user)} · {receipt['at']}</p>{rows}
-<form method="post" enctype="multipart/form-data"><button name="verb" value="open">Open · Открыть</button></form>
-<a href="/">Receive again · Повторить получение</a>""")
+<form method="post" enctype="multipart/form-data"><button name="verb" value="open">{words("Open","Открыть")}</button></form>
+<a href="/">{words("Receive again","Повторить получение")}</a>""")
 
 
 def receive_set(auth,root,work,plan,profile,expected):

@@ -10,6 +10,7 @@ import time
 
 from .addressed import digest, document, is_digest
 from .enrol import Operator
+from .local_window import words
 from .epc_workflow import require_access as check
 from .followup import encode
 from .supply import Dossier
@@ -92,17 +93,23 @@ def receive(work, project, plan, user, raw, expected):
 
 class ReceiptWindow(Operator):
     def form(self, error=""):
-        form = """<h2>Receive Audit release · Получение выдачи Audit</h2>
-<p>R13 · Training only. Retain the source file and the unmodified history.<br>
-Учебная передача с сохранением исходного файла и истории.</p>""" + error + """
-<form method="post" enctype="multipart/form-data" autocomplete="off">
-<p><label>Username · Имя пользователя <input name="user" required></label></p>
-<p><label>Password · Пароль <input type="password" name="password" required></label></p>
-<p><label>Audit download · Выгрузка Audit <input type="file" name="file" accept=".json" required></label></p>
-<button>Receive and verify · Получить и сверить</button></form>"""
         if self.server.cases:
-            form = form.replace("R13", "R15").replace("Audit", "Contracts").replace(".json", ".zip")
-        self.page(form)
+            title = words("Receive procurement package", "Получение комплекта закупок")
+            role = words("Asset owner", "Владелец активов")
+            document = words("Procurement package", "Комплект закупок")
+            extension = ".zip"
+        else:
+            title = words("Receive Audit release", "Получение выдачи Audit")
+            role = words("Handover coordinator", "Координатор передачи")
+            document = words("Audit download", "Выгрузка Audit")
+            extension = ".json"
+        self.page(f"""<h2>{title}</h2><p>{role}</p>
+<p>{words("Training transfer. Keep the source file and its history.", "Учебная передача. Сохраните исходный файл и его историю.")}</p>{error}
+<form method="post" enctype="multipart/form-data" autocomplete="off">
+<p><label>{words("Username","Имя пользователя")} <input name="user" required></label></p>
+<p><label>{words("Password","Пароль")} <input type="password" name="password" required></label></p>
+<p><label>{document} <input type="file" name="file" accept="{extension}" required></label></p>
+<button>{words("Receive and verify","Получить и сверить")}</button></form>""")
 
     def do_GET(self):
         if not self.valid():
@@ -130,11 +137,11 @@ class ReceiptWindow(Operator):
             _, _, prior = accept(self.server.work, self.server.root, self.server.plan, user,
                                  fields["file"], self.server.expected)
         except (KeyError, ValueError, OSError, TypeError, AttributeError, RecursionError, IndexError):
-            self.form('<p role="alert">Check R13 access, original release, checksum and project. '
-                      'Проверьте доступ R13, выдачу, контрольную сумму и объект.</p>')
+            self.form('<p role="alert">' + words("Check the recipient, original file, checksum and project.",
+                                                     "Проверьте получателя, исходный файл, контрольную сумму и проект.") + '</p>')
             return
         self.server.done = True
-        label = "Already received · Получено ранее" if prior else "Received · Получено"
+        label = words("Already received", "Получено ранее") if prior else words("Received", "Получено")
         count = "19 / 19" if self.server.cases else "48 / 48"
         self.page(f"<h2>{label} · {count}</h2><p>{user}</p><p>SHA-256 · {self.server.expected}</p>")
 

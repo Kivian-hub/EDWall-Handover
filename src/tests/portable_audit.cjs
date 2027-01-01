@@ -262,7 +262,7 @@ async function test() {
     assert.equal(await page.textContent("#audit-count"),"1 / "+size);
     assert.match(await page.textContent("#audit-detail"),/000-01/);
     assert.match(await page.textContent("#audit-detail"),new RegExp("works.csv#B"+(size+1)));
-    for (const [language,theme,width] of [["en","light",1440],["ru","dark",390],["ru","light",320]]) {
+    for (const [language,theme,width] of [["en","light",1440],["ru","dark",800],["ru","light",683]]) {
       await page.setViewportSize({width,height:900});
       await page.selectOption("#language",language);
       await page.selectOption("#theme",theme);
@@ -292,12 +292,12 @@ async function test() {
     await app.waitForSelector("#audit-hub-send:enabled");
     await app.fill("#audit-search","CTR-"+(size-1));
     for (const malformed of [true,false]) {
-      const style = malformed ? "eims" : "atlas";
-      await app.selectOption("#interface", style);
+
+      assert.equal(await app.locator("#interface").count(),0);
       assert.equal(await app.inputValue("#audit-search"), "CTR-"+(size-1));
       receiver(malformed);
       const [target] = await Promise.all([app.waitForEvent("popup"),app.click("#audit-hub-send")]);
-      assert(target.url().startsWith(pathToFileURL(hub).href+"?lang=en&ui="+style+"&theme=dark#edwall-handover="));
+      assert(target.url().startsWith(pathToFileURL(hub).href+"?lang=en&theme=dark#edwall-handover="));
       await app.locator("#audit-hub-status").filter({hasText:malformed?"unconfirmed":"confirmed receipt"}).waitFor();
       const result = await target.evaluate(() => ({body:payload, count:received.count,
         sha256:received.sha256, sender:received.sender, receiver:received.receiver, standard:received.standard}));

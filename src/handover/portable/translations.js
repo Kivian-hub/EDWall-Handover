@@ -1,6 +1,6 @@
 const messages = {
   en: {
-    language: "Language", workspaceStyle: "Interface", theme: "Theme", light: "Light", dark: "Dark", auto: "Auto (OS)",
+    language: "Language", theme: "Theme", light: "Light", dark: "Dark", auto: "Auto (OS)",
     skipToContent: "Skip to main content", navAriaLabel: "EDWall Handover views",
     title: "Engineering register", demo: "Synthetic data",
     entries: "Register entries", snapshot: "Snapshot", search: "Search tag or object ID",
@@ -23,7 +23,7 @@ const messages = {
     stateExported: "View file downloaded.", stateImported: "View imported.",
     searchHint: "Up to 240 characters", searchTooLong: "Shorten the search to 240 characters before saving or exporting.",
     stateInvalid: "Invalid view file.", stateNone: "No saved view.", stateRestored: "Saved view restored.",
-    navRegister: "Register", navReadiness: "Issuance readiness", navPassport: "Passport", navStandalone: "Training data · separate from Audit review",
+    studioCompact: "Compact", navRegister: "Register", navReadiness: "Issuance readiness", navPassport: "Passport", navStandalone: "Training data · separate from Audit review",
     readinessTitle: "Issuance readiness", readinessBasis: "The summary and download cover the entire training snapshot, including entries outside the filter. They do not certify compliance.",
     openChecks: "Needs review", knownOnly: "Known requirements", countunknown: "Applicability unknown",
     countmissing: "Unmet", countexcluded: "Excluded", noRequirements: "No entries",
@@ -38,7 +38,7 @@ const messages = {
     readinessProfile: "Profile", readinessDecision: "Decision", noDecision: "No decision recorded",
   },
   ru: {
-    requirementsSource: "Требования проекта", agreedSource: "Согласованные данные", modelSource: "Проверенная модель", language: "Язык", workspaceStyle: "Интерфейс", theme: "Тема", light: "Светлая", dark: "Тёмная", auto: "Авто (ОС)",
+    requirementsSource: "Требования проекта", agreedSource: "Согласованные данные", modelSource: "Проверенная модель", language: "Язык", theme: "Тема", light: "Светлая", dark: "Тёмная", auto: "Авто (ОС)",
     skipToContent: "Перейти к содержимому", navAriaLabel: "Представления EDWall Handover",
     title: "Инженерный реестр", demo: "Синтетические данные",
     entries: "Записи реестра", snapshot: "Срез", search: "Поиск по тегу или ID объекта",
@@ -61,7 +61,7 @@ const messages = {
     stateExported: "Файл вида сохранён.", stateImported: "Вид импортирован.",
     searchHint: "До 240 символов", searchTooLong: "Сократите поиск до 240 символов для сохранения или экспорта.",
     stateInvalid: "Неверный файл вида.", stateNone: "Нет сохранённого вида.", stateRestored: "Сохранённый вид восстановлен.",
-    navRegister: "Реестр", navReadiness: "Готовность к выдаче", navPassport: "Паспорт", navStandalone: "Учебные данные · отдельно от сверки Audit",
+    studioCompact: "Компактно", navRegister: "Реестр", navReadiness: "Готовность к выдаче", navPassport: "Паспорт", navStandalone: "Учебные данные · отдельно от сверки Audit",
     readinessTitle: "Готовность к выдаче", readinessBasis: "Сводка и выгрузка охватывают весь учебный срез, включая записи за пределами фильтра. Соответствие требованиям они не подтверждают.",
     openChecks: "Требуют проверки", knownOnly: "Известные требования", countunknown: "Применимость неизвестна",
     countmissing: "Не выполнено", countexcluded: "Исключено", noRequirements: "Нет записей",
