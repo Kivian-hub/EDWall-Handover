@@ -22,7 +22,7 @@ def test_public_server_uses_only_declared_sources(tmp_path, monkeypatch):
     with pytest.raises(ValueError):
         builder.build(copy, external_contracts=True, local_runtime=tmp_path / "runtime.zip")
     assert manifest["dependencies"]["bundled"] == {}
-    assert manifest["dependencies"]["optionalPackages"] == ["edwall-contracts==0.1.4"]
+    assert manifest["dependencies"]["optionalPackages"] == []
     app = tmp_path / "app"
     with ZipFile(output) as archive:
         assert archive.testzip() is None
@@ -45,9 +45,12 @@ def test_public_server_uses_only_declared_sources(tmp_path, monkeypatch):
     assert process.returncode == 0, process.stderr
     assert json.loads(process.stdout)["origin"].startswith("http://127.0.0.1:")
     assert (app / "review" / "decisions.sqlite").exists()
-    for options in (["--ct3-rehearsal"], ["--auth-db", "accounts.sqlite", "--receive-policy", "receive.json"]):
-        process = run("serve", "--data-dir", "transfer", "--stop-on-eof", *options)
-        assert process.returncode == 2, process.stderr
-        assert b"edwall-contracts 0.1.4" in process.stderr and b"Traceback" not in process.stderr
-        assert not (app / "accounts.sqlite").exists()
-        assert not (app / "transfer").exists()
+    process = run("serve", "--data-dir", "transfer", "--ct3-rehearsal", "--stop-on-eof")
+    assert process.returncode == 0, process.stderr
+    assert json.loads(process.stdout)["ct3Rehearsal"]
+    process = run("serve", "--data-dir", "invalid", "--auth-db", "accounts.sqlite",
+                  "--receive-policy", "receive.json", "--stop-on-eof")
+    assert process.returncode == 2, process.stderr
+    assert b"Traceback" not in process.stderr
+    assert not (app / "accounts.sqlite").exists()
+    assert not (app / "invalid").exists()

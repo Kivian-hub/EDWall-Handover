@@ -321,18 +321,14 @@ def run_bound(args, server):
     if delivery_plan is not None and receive_policy is None:
         raise ValueError("--delivery-plan requires --receive-policy")
     # Resolve optional modules before creating any workspaces or account databases.
-    try:
-        if receive_policy is not None:
-            from .server_receive import ROUTES, RegisteredReceiver
-        if delivery_plan is not None:
-            from .server_delivery import DELIVERY_PATHS, DeliveryRoutes, RegisteredDelivery
-        if args.ct3_rehearsal:
-            from .server_transfer import TransferRehearsal
-    except ModuleNotFoundError as error:
-        if (error.name or "").split(".")[0] not in {"edwall_contracts", "tectum"}:
-            raise
-        raise ValueError("Install edwall-contracts 0.1.4 from an authorized source for transfers and delivery.\n"
-                         "Для обмена и выдачи установите edwall-contracts 0.1.4 из разрешённого источника.") from error
+    if receive_policy is not None:
+        from .server_receive import ROUTES, RegisteredReceiver
+        if not receive_policy.is_file():
+            raise ValueError("Provide an existing receive policy file.")
+    if delivery_plan is not None:
+        from .server_delivery import DELIVERY_PATHS, DeliveryRoutes, RegisteredDelivery
+    if args.ct3_rehearsal:
+        from .server_transfer import TransferRehearsal
     catalog_path = getattr(args, "access_catalog", None)
     epc_path = getattr(args, "epc_review", None)
     if bool(epc_path) != bool(getattr(args, "epc_sha256", None)) or epc_path and (catalog_path or args.at):

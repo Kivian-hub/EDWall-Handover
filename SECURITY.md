@@ -12,7 +12,7 @@ Use sample data for local evaluation. The [threat model](docs/THREAT-MODEL-HANDO
 - No TLS, SSO, external identity integration, rate limiting, CSRF token beyond `Origin` + `SameSite=Strict`, password reset or admin web UI; `admin` capability is reserved.
 - HTML pages (`/login`, `/collab`, decision entry, `/delivery/customer`) use restrictive Content-Security-Policy headers including `frame-ancestors 'none'` and `Referrer-Policy: no-referrer`; input values are HTML-escaped.
 - Attachments are limited to text. Imports check the schema. Local tests cover rejected origins, invalid identifiers, oversized and malformed files, and mismatched archive checksums. These tests cover a limited set of inputs.
-- Registered deliveries, customer replies and status updates require `edwall_contracts` and `tectum`. Install edwall-contracts 0.1.4 from a separately authorized source for those operations. The public Server archive includes neither library. Local review, attachments and job history use only the Python standard library.
+- Registered deliveries, customer replies and status updates use the included validators. Access is still restricted to authorized accounts and the configured project.
 - The dispatcher module is not wired to the Server HTTP/UI and has no real recipient transport.
 - No external vulnerability database was consulted; no claim of vulnerability-free status. `SBOM.json` and `LICENSES.md` are tracked local metadata summaries; scan/fuzz/build evidence is outside the tracked tree.
 - Earlier acceptance archives and local test evidence are held separately. Keep `legacy/impact-1.2` read-only.

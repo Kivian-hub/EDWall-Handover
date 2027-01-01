@@ -3,10 +3,10 @@ from dataclasses import asdict
 from datetime import datetime, timedelta
 import math
 
-from edwall_contracts.assurance import permitted
-from edwall_contracts.inspection import PAYLOAD, PROOF, inspect_facts, read_policy
-from edwall_contracts.projection import _shape, _text
-from tectum.contracts.validation import digest, parse, require
+from ._wire.assurance import permitted
+from ._wire.inspection import PAYLOAD, PROOF, inspect_facts, read_policy
+from ._wire.projection import _shape, _text
+from ._wire.validation import digest, parse, require
 
 from .readiness import Position, calculate_readiness
 from .staging import reference_data

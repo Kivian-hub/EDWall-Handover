@@ -4,7 +4,7 @@
   "serialNumber": "ew08-handover-local-sbom-3",
   "version": 3,
   "metadata": {
-    "timestamp": "2027-01-01T12:02:59+00:00",
+    "timestamp": "2027-01-01T17:18:30+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
@@ -21,52 +21,41 @@
       "python": ">=3.10",
       "externalPackages": [],
       "standardLibraryOnly": true,
-      "optionalPackages": [
-        "edwall-contracts==0.1.4"
-      ],
-      "sourceImportNonStdlibNames": [
-        "edwall_contracts",
-        "tectum"
-      ],
-      "note": "The local review uses the standard library. Registered transfer, inspection and delivery require a separate installation of edwall-contracts 0.1.4. Its code is outside the public Server archive and source inventory."
+      "optionalPackages": [],
+      "sourceImportNonStdlibNames": [],
+      "note": "The local review uses the standard library. Transfer, inspection and delivery checks are included in the Server archive."
     },
     "developmentTest": [
       "pytest==9.1.1",
-      "pluggy==1.6.0",
-      "iniconfig==2.3.0",
-      "packaging==26.3",
-      "pygments==2.21.0",
-      "colorama==0.4.6"
+      "pluggy==1.7.0",
+      "iniconfig==2.3.1",
+      "packaging==26.4",
+      "pygments==2.21.1"
     ],
     "graph": [
       {
         "ref": "pkg:pypi/pytest@9.1.1",
         "dependsOn": [
-          "pkg:pypi/pluggy@1.6.0",
-          "pkg:pypi/iniconfig@2.3.0",
-          "pkg:pypi/packaging@26.3",
-          "pkg:pypi/pygments@2.21.0",
-          "pkg:pypi/colorama@0.4.6"
+          "pkg:pypi/pluggy@1.7.0",
+          "pkg:pypi/iniconfig@2.3.1",
+          "pkg:pypi/packaging@26.4",
+          "pkg:pypi/pygments@2.21.1"
         ]
       },
       {
-        "ref": "pkg:pypi/pluggy@1.6.0",
+        "ref": "pkg:pypi/pluggy@1.7.0",
         "dependsOn": []
       },
       {
-        "ref": "pkg:pypi/iniconfig@2.3.0",
+        "ref": "pkg:pypi/iniconfig@2.3.1",
         "dependsOn": []
       },
       {
-        "ref": "pkg:pypi/packaging@26.3",
+        "ref": "pkg:pypi/packaging@26.4",
         "dependsOn": []
       },
       {
-        "ref": "pkg:pypi/pygments@2.21.0",
-        "dependsOn": []
-      },
-      {
-        "ref": "pkg:pypi/colorama@0.4.6",
+        "ref": "pkg:pypi/pygments@2.21.1",
         "dependsOn": []
       }
     ],
@@ -124,12 +113,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:pypi/pluggy@1.6.0",
+      "bom-ref": "pkg:pypi/pluggy@1.7.0",
       "type": "library",
       "name": "pluggy",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "scope": "development-test",
-      "purl": "pkg:pypi/pluggy@1.6.0",
+      "purl": "pkg:pypi/pluggy@1.7.0",
       "licenses": [
         {
           "expression": "MIT"
@@ -140,8 +129,8 @@
       "source": {
         "kind": "local-installed-distribution",
         "networkUsed": false,
-        "metadataFile": "pluggy-1.6.0.dist-info/METADATA",
-        "metadataSha256": "7438c35ee25a095eb7416f84b461c2d74425c5e734ad54c3912453c65244e01c",
+        "metadataFile": "pluggy-1.7.0.dist-info/METADATA",
+        "metadataSha256": "20ac8237e37f1d6e7e75500cd663015177ba80c1a1a595ff6bae18a539ff8a2c",
         "licenseFiles": [
           {
             "path": "licenses/LICENSE",
@@ -152,25 +141,19 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "7438c35ee25a095eb7416f84b461c2d74425c5e734ad54c3912453c65244e01c"
+          "content": "20ac8237e37f1d6e7e75500cd663015177ba80c1a1a595ff6bae18a539ff8a2c"
         }
       ],
       "distributionIntegrity": "local dist metadata only; no upstream wheel/signature/index hash verified",
-      "requiresDist": [
-        "pre-commit; extra == \"dev\"",
-        "tox; extra == \"dev\"",
-        "pytest; extra == \"testing\"",
-        "pytest-benchmark; extra == \"testing\"",
-        "coverage; extra == \"testing\""
-      ]
+      "requiresDist": []
     },
     {
-      "bom-ref": "pkg:pypi/iniconfig@2.3.0",
+      "bom-ref": "pkg:pypi/iniconfig@2.3.1",
       "type": "library",
       "name": "iniconfig",
-      "version": "2.3.0",
+      "version": "2.3.1",
       "scope": "development-test",
-      "purl": "pkg:pypi/iniconfig@2.3.0",
+      "purl": "pkg:pypi/iniconfig@2.3.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -181,8 +164,8 @@
       "source": {
         "kind": "local-installed-distribution",
         "networkUsed": false,
-        "metadataFile": "iniconfig-2.3.0.dist-info/METADATA",
-        "metadataSha256": "40d773f84e4e112f495bbf4f1be9cbd2d456c0aeb6ef5311f75d1bf322f2165b",
+        "metadataFile": "iniconfig-2.3.1.dist-info/METADATA",
+        "metadataSha256": "47c2c35d936f5c649d8074c6464719a42966a67b5cebad01e3e5784cf090cfb6",
         "licenseFiles": [
           {
             "path": "licenses/LICENSE",
@@ -193,19 +176,19 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "40d773f84e4e112f495bbf4f1be9cbd2d456c0aeb6ef5311f75d1bf322f2165b"
+          "content": "47c2c35d936f5c649d8074c6464719a42966a67b5cebad01e3e5784cf090cfb6"
         }
       ],
       "distributionIntegrity": "local dist metadata only; no upstream wheel/signature/index hash verified",
       "requiresDist": []
     },
     {
-      "bom-ref": "pkg:pypi/packaging@26.3",
+      "bom-ref": "pkg:pypi/packaging@26.4",
       "type": "library",
       "name": "packaging",
-      "version": "26.3",
+      "version": "26.4",
       "scope": "development-test",
-      "purl": "pkg:pypi/packaging@26.3",
+      "purl": "pkg:pypi/packaging@26.4",
       "licenses": [
         {
           "expression": "Apache-2.0 OR BSD-2-Clause"
@@ -216,8 +199,8 @@
       "source": {
         "kind": "local-installed-distribution",
         "networkUsed": false,
-        "metadataFile": "packaging-26.3.dist-info/METADATA",
-        "metadataSha256": "70fdb89fc4d4a9a043bf7372b8972bcc883fddff34ab55e9cf80d73875384763",
+        "metadataFile": "packaging-26.4.dist-info/METADATA",
+        "metadataSha256": "f2fe7a3440ed0e67f703ec9cf0275c9f9b27be0eae3844258606caa7b0c56d62",
         "licenseFiles": [
           {
             "path": "licenses/LICENSE",
@@ -236,19 +219,19 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "70fdb89fc4d4a9a043bf7372b8972bcc883fddff34ab55e9cf80d73875384763"
+          "content": "f2fe7a3440ed0e67f703ec9cf0275c9f9b27be0eae3844258606caa7b0c56d62"
         }
       ],
       "distributionIntegrity": "local dist metadata only; no upstream wheel/signature/index hash verified",
       "requiresDist": []
     },
     {
-      "bom-ref": "pkg:pypi/pygments@2.21.0",
+      "bom-ref": "pkg:pypi/pygments@2.21.1",
       "type": "library",
       "name": "pygments",
-      "version": "2.21.0",
+      "version": "2.21.1",
       "scope": "development-test",
-      "purl": "pkg:pypi/pygments@2.21.0",
+      "purl": "pkg:pypi/pygments@2.21.1",
       "licenses": [
         {
           "expression": "BSD-2-Clause"
@@ -259,8 +242,8 @@
       "source": {
         "kind": "local-installed-distribution",
         "networkUsed": false,
-        "metadataFile": "pygments-2.21.0.dist-info/METADATA",
-        "metadataSha256": "1dde075570136774c706bf0009183a793fe0ee262e4a5590cc6eff8453eedd43",
+        "metadataFile": "pygments-2.21.1.dist-info/METADATA",
+        "metadataSha256": "8246351f9f81c8f9e122e8e253d87f5710533b442d3f24e22d06ab2aacc230f7",
         "licenseFiles": [
           {
             "path": "licenses/LICENSE",
@@ -271,48 +254,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "1dde075570136774c706bf0009183a793fe0ee262e4a5590cc6eff8453eedd43"
+          "content": "8246351f9f81c8f9e122e8e253d87f5710533b442d3f24e22d06ab2aacc230f7"
         }
       ],
       "distributionIntegrity": "local dist metadata only; no upstream wheel/signature/index hash verified",
       "requiresDist": [
         "colorama>=0.4.6; extra == 'windows-terminal'"
       ]
-    },
-    {
-      "bom-ref": "pkg:pypi/colorama@0.4.6",
-      "type": "library",
-      "name": "colorama",
-      "version": "0.4.6",
-      "scope": "development-test",
-      "purl": "pkg:pypi/colorama@0.4.6",
-      "licenses": [
-        {
-          "expression": "BSD-3-Clause"
-        }
-      ],
-      "license": "BSD-3-Clause",
-      "licenseBasis": "local licenses/LICENSE.txt three-clause text plus BSD classifier",
-      "source": {
-        "kind": "local-installed-distribution",
-        "networkUsed": false,
-        "metadataFile": "colorama-0.4.6.dist-info/METADATA",
-        "metadataSha256": "7baed29eb50c3b29bdb33ff84e3177bf1bc05784f7685ecdcaa4471c7dd810cc",
-        "licenseFiles": [
-          {
-            "path": "licenses/LICENSE.txt",
-            "sha256": "cac35c02686e5d04a5a7140bfb3b36e73aed496656e891102e428886d7930318"
-          }
-        ]
-      },
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "7baed29eb50c3b29bdb33ff84e3177bf1bc05784f7685ecdcaa4471c7dd810cc"
-        }
-      ],
-      "distributionIntegrity": "local dist metadata only; no upstream wheel/signature/index hash verified",
-      "requiresDist": []
     }
   ],
   "browserRuntime": [
@@ -424,23 +372,23 @@
     },
     {
       "path": "NOTICE",
-      "bytes": 2573,
-      "sha256": "f18dac0c27470def08a900528c4b606c3630e126a7af347838ffd054ad42267d"
+      "bytes": 2746,
+      "sha256": "c383c02b0355afea3eb6f674715fcece6f1db5beaa5f70db04360eeb4c688687"
     },
     {
       "path": "README.md",
-      "bytes": 23236,
-      "sha256": "d536e055c3587539900777c4581bdc66f9c0fbe59325d145a61b21cde50e911f"
+      "bytes": 23291,
+      "sha256": "9b19c4a1d5fa60db4c1e08b85d2ca30094d3fb838a90b3da7e9fea87943bb9c5"
     },
     {
       "path": "RELEASE-NOTES.md",
-      "bytes": 2245,
-      "sha256": "d8911044e15eb4bccab44eea6110593e33dc4b13fa9f8127313d3048def059f3"
+      "bytes": 2129,
+      "sha256": "0b8556d69335c3702be7fcf0b554bb7c87dac7fbc1f8e08bc8e3aaec3b6079c0"
     },
     {
       "path": "SECURITY.md",
-      "bytes": 4206,
-      "sha256": "304d34f6fa235a1694ebb7c7ad3cac7d3ef0b69a13c3ff76d3afadf495364288"
+      "bytes": 4051,
+      "sha256": "caa52a91c887ffb13c19a888ac56df556fcc47fd5f2ef54e04f032ead48a8217"
     },
     {
       "path": "SUPPORT.md",
@@ -458,6 +406,11 @@
       "sha256": "cba4e23bf8cea0abf724799bc68096055c553b1886d124f0350f6bf613a843c4"
     },
     {
+      "path": "docs/FIRST-STEPS.md",
+      "bytes": 3661,
+      "sha256": "ebad86f1e5faae0919a84137196e92b999a11c080749eacb6a9c84e9b54c1d45"
+    },
+    {
       "path": "docs/REGISTERED-RECEIVE.md",
       "bytes": 6588,
       "sha256": "c9082730142c023e53dc1b400a5fbb58c4e86bb05817778e00a797c17f6faf1e"
@@ -469,8 +422,8 @@
     },
     {
       "path": "docs/SERVER.md",
-      "bytes": 10402,
-      "sha256": "95f675f7827a17d8bcbc11f9a48cffe100e04f59f0776065796904e6c36218c9"
+      "bytes": 10205,
+      "sha256": "14723bb9042fe804c9384485cec0d0ad8d6f8727e75528195494463582f7c87f"
     },
     {
       "path": "docs/THREAT-MODEL-HANDOVER.md",
@@ -954,8 +907,8 @@
     },
     {
       "path": "scripts/generate_sbom.py",
-      "bytes": 10666,
-      "sha256": "45ec8c0020a83366a325f212e9c62385203cf5106169cd74c095c34fba051eaa"
+      "bytes": 10307,
+      "sha256": "a9f279644ace3a4348724bb77d94cca711ee14cb6d70f9b9475dcf03d75c2c90"
     },
     {
       "path": "scripts/training/README.md",
@@ -1008,9 +961,229 @@
       "sha256": "638353d1713485667fc1ec72305b19ec17840330bebdd1608502ede6e729d908"
     },
     {
+      "path": "src/handover/_wire/__init__.py",
+      "bytes": 111,
+      "sha256": "d0dcaeb50d861e774b0043bc39ebb88227e1390c132e5659d25104c631504836"
+    },
+    {
+      "path": "src/handover/_wire/assurance.py",
+      "bytes": 6346,
+      "sha256": "23b80577e387151775d31a4cdb321ec5b793ea5f7ef6f00f6adc54ce37a99396"
+    },
+    {
+      "path": "src/handover/_wire/delivery.py",
+      "bytes": 2113,
+      "sha256": "c1ead5f87e0f90b4998b9c4a7256ee2c4391a6027182808e318bbb6adf3b8006"
+    },
+    {
+      "path": "src/handover/_wire/dictionaries/standard-1.0.0.json",
+      "bytes": 10594,
+      "sha256": "3454a2bd00384b28dbd700c43de7ec9c2d50faff656403ab01013a20d558e200"
+    },
+    {
+      "path": "src/handover/_wire/dictionaries/standard-1.1.0.json",
+      "bytes": 10912,
+      "sha256": "456c4d55fa3abccdff11d8a253ebf8a09a87e71d7043c5fd5457c6605c7bfdc7"
+    },
+    {
+      "path": "src/handover/_wire/dictionaries/standard-2.0.0.json",
+      "bytes": 13401,
+      "sha256": "349914f8996783269875e50092c1edc241d40138bbb2ab41d6b7e35a377d9dd2"
+    },
+    {
+      "path": "src/handover/_wire/e04-0.2.0.json",
+      "bytes": 1542,
+      "sha256": "a7f35a094937686f8372212ea6e2574ac57fce9b1a2e3d3b986840b34ead68e6"
+    },
+    {
+      "path": "src/handover/_wire/e04-0.3.0.json",
+      "bytes": 294,
+      "sha256": "c2ea60af6b5c35141caeaa2f8adb4ca9108e6c9a46f6259527ffaf5cdec61e02"
+    },
+    {
+      "path": "src/handover/_wire/e04.py",
+      "bytes": 6076,
+      "sha256": "65152f6206003f87af09f5c202798c56e1a4feb4b9ada07c78dec45df626a812"
+    },
+    {
+      "path": "src/handover/_wire/e04_profile.py",
+      "bytes": 6975,
+      "sha256": "d50763454895406eeeb143dd35447106f00541dd14a2aec5a3e8e817a2d7fada"
+    },
+    {
+      "path": "src/handover/_wire/inspection.py",
+      "bytes": 18162,
+      "sha256": "ddb9c6ab0b2f927b0e5437c54257aa2ea189f12c6714a8a320db0c0a32b0fbdc"
+    },
+    {
+      "path": "src/handover/_wire/package.py",
+      "bytes": 16177,
+      "sha256": "c399b37616cac015cc4623a31ac3306798167f7c7b042fd73b9fb5d80a19720c"
+    },
+    {
+      "path": "src/handover/_wire/payloads-0.1.3.json",
+      "bytes": 4467,
+      "sha256": "a9bc6beb3ff51afdfd9e9968755f63a777c9f97ecd7acc20d5fc72a765e0dd71"
+    },
+    {
+      "path": "src/handover/_wire/profiles-0.1.6.json",
+      "bytes": 7443,
+      "sha256": "e228d4df8ab3e466f90725dc1611fe19921f0038545e8fb4fe36643d4774a6dd"
+    },
+    {
+      "path": "src/handover/_wire/profiles.py",
+      "bytes": 1821,
+      "sha256": "41683072304160663d34db82fc4f047c0619a8db944e969e5c708be0fe40537d"
+    },
+    {
+      "path": "src/handover/_wire/projection.py",
+      "bytes": 5232,
+      "sha256": "f7fec0b749bc256a7e1db9f8243c0a0656adf77587a560ae0afd4cfaa017bae2"
+    },
+    {
+      "path": "src/handover/_wire/schemas/baseline.schema.json",
+      "bytes": 6201,
+      "sha256": "0ed4dc70bb9123094851cdb87b1fede81c2e00ced250de8b2653f59f58e04e2c"
+    },
+    {
+      "path": "src/handover/_wire/schemas/delivery.schema.json",
+      "bytes": 6186,
+      "sha256": "21db25babb298cf2072350881213ab95c2ee4071fa42cf3d125cfaa10cfb3d76"
+    },
+    {
+      "path": "src/handover/_wire/schemas/findings.schema.json",
+      "bytes": 5253,
+      "sha256": "d75afbad47d39cbe9fc43ab4020b6b36c1cb3185e582c1db888aa141b3e7dc90"
+    },
+    {
+      "path": "src/handover/_wire/schemas/impact.schema.json",
+      "bytes": 7359,
+      "sha256": "4178f2e3031df646da3c2be218e9ee4c8e4091e770b833d6762734ceaf345258"
+    },
+    {
+      "path": "src/handover/_wire/schemas/links.schema.json",
+      "bytes": 5358,
+      "sha256": "c35bd88db01acc5b0755da66d6aa5786310e60003d1df4395d2f551a3e30cdf2"
+    },
+    {
+      "path": "src/handover/_wire/schemas/logical/Allocation.schema.json",
+      "bytes": 1227,
+      "sha256": "62bcc70a0c78dc6b145058eebe031b36568225f5716ce5cc4576808e37c233c2"
+    },
+    {
+      "path": "src/handover/_wire/schemas/logical/AuditProfile.schema.json",
+      "bytes": 2928,
+      "sha256": "ea323816bac9cf1d5643947fa831db4db7d9a92849996314de6fdc21c21ee437"
+    },
+    {
+      "path": "src/handover/_wire/schemas/logical/Case.schema.json",
+      "bytes": 813,
+      "sha256": "ed631e5bc4ff44649685fdca71d03a86f4dd3824708494cd0c15799882250bd5"
+    },
+    {
+      "path": "src/handover/_wire/schemas/logical/Change.schema.json",
+      "bytes": 1509,
+      "sha256": "600e19e96ccb545b5b8576e6d6a529526164227abb2acfd7b1aa4932df218974"
+    },
+    {
+      "path": "src/handover/_wire/schemas/logical/Condition.schema.json",
+      "bytes": 1371,
+      "sha256": "a665deda86a98d49329d5d828c7b3bf52f4e122bf9c07868a530d633a9dde40e"
+    },
+    {
+      "path": "src/handover/_wire/schemas/logical/Decision.schema.json",
+      "bytes": 1536,
+      "sha256": "3e01193c6b384dcf5850f7fa6f8657f77db8233fac8482be2e395b4a220ce286"
+    },
+    {
+      "path": "src/handover/_wire/schemas/logical/Edge.schema.json",
+      "bytes": 1452,
+      "sha256": "e20c33d2d087c1f374204efd8c895255f45426b686aa6f6fa2a8e6d7204efe3f"
+    },
+    {
+      "path": "src/handover/_wire/schemas/logical/Entity.schema.json",
+      "bytes": 1534,
+      "sha256": "9914555480b930693a5d2c330258b990d29240c74604cbe25a3587a8d099996a"
+    },
+    {
+      "path": "src/handover/_wire/schemas/logical/Evidence.schema.json",
+      "bytes": 893,
+      "sha256": "c53895b7c0ab5008b623ffad7af3d6bd9f89bd19598cd849f6e3946156bf5cd2"
+    },
+    {
+      "path": "src/handover/_wire/schemas/logical/Fact.schema.json",
+      "bytes": 1546,
+      "sha256": "299add767271839d02c9d3a421fa8db3f417e6b6a4957b0d53b927d5b2b46f1d"
+    },
+    {
+      "path": "src/handover/_wire/schemas/logical/FindingPath.schema.json",
+      "bytes": 1041,
+      "sha256": "fcbf68312003a3ac78dab3e886a65f438cfaf275c7bee8765c7d16501ffd0aa9"
+    },
+    {
+      "path": "src/handover/_wire/schemas/logical/Observation.schema.json",
+      "bytes": 1157,
+      "sha256": "aab30180d1c463f15ca750a083f228086d05503400bffad49bf8b0845e3c84ee"
+    },
+    {
+      "path": "src/handover/_wire/schemas/logical/Rule.schema.json",
+      "bytes": 1879,
+      "sha256": "0789aee73d7b2e5b2771299b27766c15b86d9c917a06be1722f487362fa0248f"
+    },
+    {
+      "path": "src/handover/_wire/schemas/manifest.schema.json",
+      "bytes": 3817,
+      "sha256": "17d4dd56573b66e3b30c4577d75fd96d0e84387d66c0c878c6e380c54ad8c667"
+    },
+    {
+      "path": "src/handover/_wire/schemas/profiles.json",
+      "bytes": 19951,
+      "sha256": "fbcf7bfe51ee8f2c3029323b2a670313eac620ffca1966d6324ca154ba3b45db"
+    },
+    {
+      "path": "src/handover/_wire/schemas/readiness.schema.json",
+      "bytes": 5461,
+      "sha256": "2365d36213991879701e766370503c5970f549c8d617dea1d8ce5fcf87b0719a"
+    },
+    {
+      "path": "src/handover/_wire/schemas/reconciliation.schema.json",
+      "bytes": 5987,
+      "sha256": "4805aa514f593f19254ac091a02f42186fad94d36a9f27cf31d1df7d645b5f6d"
+    },
+    {
+      "path": "src/handover/_wire/schemas/standard.schema.json",
+      "bytes": 4811,
+      "sha256": "d825448b6de131f8cd9d4bd3c24dfe08a4bf75af453d52021f6cd1a623b3b435"
+    },
+    {
+      "path": "src/handover/_wire/standard.py",
+      "bytes": 10746,
+      "sha256": "68641d8eec42633218dd4dbcb4fdf6eccf34b29925edaf1787ffd89b9653225a"
+    },
+    {
+      "path": "src/handover/_wire/tabular.py",
+      "bytes": 8117,
+      "sha256": "d6eb19523aed72eccf97d3410f38a37416ba929fd76f41e161198d2bb530ffe6"
+    },
+    {
+      "path": "src/handover/_wire/transfer.py",
+      "bytes": 13038,
+      "sha256": "c61c22dfdbb0c96bf50b10a716ac71eb02535cdf57fc4d770ea3f53127a5d2c6"
+    },
+    {
+      "path": "src/handover/_wire/transport.py",
+      "bytes": 6094,
+      "sha256": "572f5942914b6a256512762062eabac7c11919346b6f59aa0e66ca22fe64e7cb"
+    },
+    {
+      "path": "src/handover/_wire/validation.py",
+      "bytes": 5116,
+      "sha256": "315542e78081d90b48c06b9df9bcd53592feff9fe5de7c17367be6e54fa2a612"
+    },
+    {
       "path": "src/handover/activation.py",
-      "bytes": 5462,
-      "sha256": "1ad171bcb485cfad6a3ce40a20a9cf8e01a4f29437570c9b81db2083f383b303"
+      "bytes": 5432,
+      "sha256": "23d4bc646ee416bf3fb5f3e103f3984a051b983da734168b30430d0fb8dc45fb"
     },
     {
       "path": "src/handover/addressed.py",
@@ -1029,8 +1202,8 @@
     },
     {
       "path": "src/handover/bound_audit.py",
-      "bytes": 14351,
-      "sha256": "5bda62ce027aa4246428c06d32248e8be93cde09e2b588b795471a350c1e3896"
+      "bytes": 14341,
+      "sha256": "b2ac131bb289e0c2f060985a33fc35e3302fea5fbbe1a95f871253f5f4f1ff64"
     },
     {
       "path": "src/handover/bound_model.py",
@@ -1049,8 +1222,8 @@
     },
     {
       "path": "src/handover/build_server_bundle.py",
-      "bytes": 21669,
-      "sha256": "1eb3f2c22218d6c6021ca46b450ad7e6c2b2f319f5f910aa34053f4a79a026dd"
+      "bytes": 21505,
+      "sha256": "fab4df5054f8ef0f338844141873ab3fbca365c9267447ab0beadbb99986d252"
     },
     {
       "path": "src/handover/case_receipt.py",
@@ -1089,8 +1262,8 @@
     },
     {
       "path": "src/handover/delivery_history.py",
-      "bytes": 11683,
-      "sha256": "f4e330f54197576e231095848580e60acf16aaac4ffd6a08ea0616d5caecef31"
+      "bytes": 11663,
+      "sha256": "fb734eaf1ef923fbe8d7aa9ee1612861eda4ec547f5cd6a4a7a67f4000510dd6"
     },
     {
       "path": "src/handover/delivery_set.py",
@@ -1124,8 +1297,8 @@
     },
     {
       "path": "src/handover/e04_draft.py",
-      "bytes": 5265,
-      "sha256": "a00d37aba5038edee2b9fa84f2834deca4d2d7f2c4476d1d3a3be77b37d70074"
+      "bytes": 5235,
+      "sha256": "293bb31978d1665d60a71c770af1d8c0a57593f804bd75772eda64e48884fed9"
     },
     {
       "path": "src/handover/enrol.py",
@@ -1189,8 +1362,8 @@
     },
     {
       "path": "src/handover/inspection.py",
-      "bytes": 9689,
-      "sha256": "12d1b7c5e3aaaf9b3ae63b10730485b1453ffd05ba027c542176a9fd562a3eff"
+      "bytes": 9649,
+      "sha256": "d69ae13de781da50dc935ba87c8ff4435876c3b89f1c2829465d4898256fb04a"
     },
     {
       "path": "src/handover/inspection_view.py",
@@ -1389,8 +1562,8 @@
     },
     {
       "path": "src/handover/project_local.py",
-      "bytes": 8859,
-      "sha256": "58f5ffa1e9e8613dc34a1ea8ffaa10be00f86b3b0d4168fd6942860393562a21"
+      "bytes": 8861,
+      "sha256": "971f41d30340fe5a8665b1748ef5d55a769c4ed83b95c0612bb18ab230d1cee8"
     },
     {
       "path": "src/handover/readiness.py",
@@ -1409,23 +1582,23 @@
     },
     {
       "path": "src/handover/server_delivery.py",
-      "bytes": 48543,
-      "sha256": "097cc22adc56b0ab9442e69184a0eb4dc81d28a93a60c48851b544898eeea6f6"
+      "bytes": 48503,
+      "sha256": "a3c1666bdd3e4edbc25f12ce6d9fc3b0a1ad608278ca5fb9af72cd36a4afc220"
     },
     {
       "path": "src/handover/server_local.py",
-      "bytes": 34038,
-      "sha256": "7d3712666619bbff70eb98d2a2a199f6472bd4d9b7d475ed420461004dcd7954"
+      "bytes": 33694,
+      "sha256": "317f8a20ed5fdd200119ec8ae2a10421a950fd415d7d272a0cf544d09e90def4"
     },
     {
       "path": "src/handover/server_receive.py",
-      "bytes": 11015,
-      "sha256": "302546f756156c0bc546d0b75cddadfe0413fc6044f79cc3db812dd0177ae5b5"
+      "bytes": 10985,
+      "sha256": "b62303a1762c310096f23d6f654967c69c4c296a99e85657cccf8d1711b7030b"
     },
     {
       "path": "src/handover/server_transfer.py",
-      "bytes": 5769,
-      "sha256": "a6bcedeed9a44087ab9ac7e82c475988722f3d5eec9ff45f99cf63d150d77bee"
+      "bytes": 5739,
+      "sha256": "92c3fb8eecc98a5da5c5bb8b3b62ee09d8afcdb51fcba6e4f22718686dedc2fe"
     },
     {
       "path": "src/handover/sheet_intake.py",
@@ -1439,8 +1612,8 @@
     },
     {
       "path": "src/handover/staging.py",
-      "bytes": 8098,
-      "sha256": "0a1eda931f0c01f8b3435f6363129361eba93f160b84b68123ccc8e0270ed129"
+      "bytes": 8058,
+      "sha256": "85230d5c5a873c6cf434440eea5ae483914d7066315fe44ec1ac1e2cf24d1df8"
     },
     {
       "path": "src/handover/submissions.py",
@@ -1559,8 +1732,8 @@
     },
     {
       "path": "src/tests/conftest.py",
-      "bytes": 1217,
-      "sha256": "04638d1c2864d0e4f3859efd1d89354cd51922a40847504a5380c58bed92d0f5"
+      "bytes": 1195,
+      "sha256": "8dee1c6dea1b9d06ac150211342399d9ad8bea82d76bf6e23909994c286b0090"
     },
     {
       "path": "src/tests/portable_audit.cjs",
@@ -1589,8 +1762,8 @@
     },
     {
       "path": "src/tests/test_addressed_e04.py",
-      "bytes": 3700,
-      "sha256": "3ef8b650a0d4ef8a5719194d7bc1ad11df6a216ff9fe2945394b18b8c0cd29b0"
+      "bytes": 3698,
+      "sha256": "bd73747cc97d72d819c72893706f85339808d6328fea1f04a76e788535ba0e38"
     },
     {
       "path": "src/tests/test_atlas_features.py",
@@ -1674,8 +1847,8 @@
     },
     {
       "path": "src/tests/test_exchange_integration.py",
-      "bytes": 32470,
-      "sha256": "2b5bad95e75aa0b212bf3ef5732c56998b60697dd149245e05b67d4462919862"
+      "bytes": 32466,
+      "sha256": "427ab2a75f36ae79496ac046c218829066dd6e24b138de3c35146b11aef16dbd"
     },
     {
       "path": "src/tests/test_exchange_out.py",
@@ -1729,8 +1902,8 @@
     },
     {
       "path": "src/tests/test_public_server.py",
-      "bytes": 2613,
-      "sha256": "441fad85b46695d1ab0e4183bcd95a8592f9d97f9f0bcf4ed54bf85d669fbcda"
+      "bytes": 2676,
+      "sha256": "2cc14cb2e6bd9cff4fdc47ba594fdc13b7a54bbc01c564c7e6bd8f53fd998daa"
     },
     {
       "path": "src/tests/test_readiness.py",
@@ -1810,7 +1983,6 @@
   ],
   "knownGaps": [
     "No upstream index/wheel/signature hash verified (offline).",
-    "The optional edwall-contracts package requires a separate license inventory.",
     "No vulnerability database consulted.",
     "Colorama normalized from its local BSD 3-clause LICENSE text because metadata exposes only a generic BSD classifier."
   ],

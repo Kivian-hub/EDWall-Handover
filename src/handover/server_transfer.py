@@ -4,9 +4,9 @@ from hashlib import sha256
 from http import HTTPStatus
 import json
 
-from edwall_contracts.package import PackageReference
-from edwall_contracts.projection import ID, _match
-from tectum.contracts.validation import ContractError, parse
+from ._wire.package import PackageReference
+from ._wire.projection import ID, _match
+from ._wire.validation import ContractError, parse
 
 from .activation import Activation
 from .decision_server import response

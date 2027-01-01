@@ -1,8 +1,8 @@
 """Separate local activation for synthetic packages staged with pinned CT-3."""
 
-from edwall_contracts.package import PackageReference, verify_closure
-from edwall_contracts.transfer import execute
-from tectum.contracts.validation import require
+from ._wire.package import PackageReference, verify_closure
+from ._wire.transfer import execute
+from ._wire.validation import require
 
 from .staging import BoundTransaction, Envelope, PURPOSES, Staging, reference_data
 

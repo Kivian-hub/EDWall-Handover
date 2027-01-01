@@ -1,5 +1,7 @@
 # EDWall Handover
 
+[First steps · Первые шаги](docs/FIRST-STEPS.md) · [Linux v2027.01.01.2](https://github.com/Kivian-hub/EDWall-Handover/releases/tag/v2027.01.01.2)
+
 [Русский](#русский) · [Help](SUPPORT.md) · [Releases](https://github.com/Kivian-hub/EDWall-Handover/releases/latest)
 
 EDWall Handover helps engineering teams prepare equipment records and supporting documents for the owner and the people who will operate the plant. It brings the agreed characteristics, source references and links to model objects together in an equipment passport.
@@ -61,7 +63,7 @@ Send only the approved passports you selected to Hub. Review the link history, n
 
 Choose **Open Audit packet** and select the file saved in [Audit](https://github.com/Kivian-hub/EDWall-Audit). To exchange comments directly, use the [complete suite](https://github.com/Kivian-hub/EDWall-Hub/releases/latest/download/EDWall-Portable.zip) and keep both tabs open. Save the packet and discussion before closing them. Reopen the packet first, then its history. [File exchange guide](docs/AUDIT-PORTABLE.md)
 
-The [Server ZIP](https://github.com/Kivian-hub/EDWall-Handover/releases/latest/download/EDWall-Handover-Server.zip) includes a README for running a local review with Python 3.10 or later. Registered transfers, delivery and inspection require separate access to `edwall-contracts==0.1.4`. A receipt confirms arrival. Record the customer’s decision separately. This training server cannot send a real delivery to a customer.
+The [Server ZIP](https://github.com/Kivian-hub/EDWall-Handover/releases/latest/download/EDWall-Handover-Server.zip) includes a README for running a local review with Python 3.10 or later. The Server includes transfer, inspection and delivery checks. A receipt confirms arrival. Record the customer’s decision separately. This training server cannot send a real delivery to a customer.
 
 [Server guide](docs/SERVER.md) · [Checksums](https://github.com/Kivian-hub/EDWall-Handover/releases/latest/download/SHA256SUMS.txt) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSE)
 
@@ -128,13 +130,13 @@ EDWall Handover помогает подготовить данные и доку
 
 Нажмите **Открыть пакет Audit** и выберите файл, сохранённый в [Audit](https://github.com/Kivian-hub/EDWall-Audit#русский). Для обмена комментариями между вкладками используйте [комплект приложений](https://github.com/Kivian-hub/EDWall-Hub/releases/latest/download/EDWall-Portable.zip). Перед выходом сохраните пакет и обсуждение. В следующий раз откройте сначала пакет, затем историю.
 
-Для локальной проверки на [сервере](https://github.com/Kivian-hub/EDWall-Handover/releases/latest/download/EDWall-Handover-Server.zip) нужен Python 3.10 или новее. Начните с README в архиве. Для регистрации передач, выдачи и проверки комплекта нужен отдельный доступ к `edwall-contracts==0.1.4`. Квитанция подтверждает получение. Решение заказчика фиксируют отдельно. Отправка реальному заказчику недоступна.
+Для локальной проверки на [сервере](https://github.com/Kivian-hub/EDWall-Handover/releases/latest/download/EDWall-Handover-Server.zip) нужен Python 3.10 или новее. Начните с README в архиве. Проверка передач, комплектов и выдачи входит в серверную сборку. Квитанция подтверждает получение. Решение заказчика фиксируют отдельно. Отправка реальному заказчику недоступна.
 
 [Работа с сервером](docs/SERVER.md#русский) · [Контрольные суммы](https://github.com/Kivian-hub/EDWall-Handover/releases/latest/download/SHA256SUMS.txt) · [Помощь](SUPPORT.md)
 
 ## Verification scope
 
-From a source checkout, run `python -B -m pytest -rs src/tests` for standalone checks. With the matching Audit and Contracts packages installed, add `--with-integration` for [cross-application checks](fixtures/contracts/README.md).
+From a source checkout, run `python -B -m pytest -rs src/tests` for standalone checks. With the matching Audit package installed, add `--with-integration` for [cross-application checks](fixtures/contracts/README.md).
 
 OCR читает кириллицу и латиницу вместе и выводит теги латиницей. Например, в обозначении «Р-101» кириллическая «Р» становится латинской «P». Сверяйте результат с исходным фрагментом и подсветкой, особенно если в обозначении есть другие кириллические буквы. Написание в текстовом слое PDF и правила Standard сохраняются.
 

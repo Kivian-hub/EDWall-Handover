@@ -4,7 +4,7 @@
 
 ## Issuing a delivery
 
-Extract the Server ZIP and follow the enclosed README. The local review form, decisions, attachments and job history use Python 3.10 or later with its standard library. Registered transfers, deliveries and inspection require a separately authorized installation of edwall-contracts 0.1.4. Portable works without Python.
+Extract the Server ZIP and follow the enclosed README. The local review form, decisions, attachments and job history use Python 3.10 or later with its standard library. The server includes checks for registered transfers, deliveries and inspection. Portable works without Python.
 
 A receipt tells you the packet arrived. Review comments stay with that packet. In the Server exercise, compare approved engineering data and verified model links with the delivery requirements. Record the customer’s decision separately. The delivery profile is a draft. The application cannot send a package to a real customer.
 
@@ -27,7 +27,7 @@ The reference identifies a failed attempt. Check decisions in the delivery log.
 
 ## Русский
 
-Распакуйте архив Server и следуйте инструкции README из архива. Для локальной формы проверки, решений, вложений и истории заданий достаточно Python 3.10 или новее со стандартной библиотекой. Для зарегистрированных передач, выдачи комплектов и ведомости проверки установите отдельно полученный пакет edwall-contracts 0.1.4 из разрешённого источника. Для Portable Python не нужен.
+Распакуйте архив Server и следуйте инструкции README из архива. Для локальной формы проверки, решений, вложений и истории заданий достаточно Python 3.10 или новее со стандартной библиотекой. Проверка передач, комплектов и выдачи входит в серверную сборку. Для Portable Python не нужен.
 
 Когда на учебном сервере зарегистрированы требования и модель проекта, в «Ведомости проверки» видны требуемый вид документа, допустимые значения и последствия несоответствия для выдачи. Сверьте тег, редакцию и запись с оригиналом документа. Подлинность проверьте отдельно. При изменении требований, документов или модели откройте ведомость заново. Если расходится вид документа или его критичность, перед выдачей сверьте редакцию требований с получателем.
 

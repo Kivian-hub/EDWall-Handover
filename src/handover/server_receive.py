@@ -4,9 +4,9 @@ from base64 import b64decode
 from hashlib import sha256
 from http import HTTPStatus
 
-from edwall_contracts.package import PackageReference
-from edwall_contracts.projection import ID, SHA, _match
-from tectum.contracts.validation import ContractError, limit, parse, require
+from ._wire.package import PackageReference
+from ._wire.projection import ID, SHA, _match
+from ._wire.validation import ContractError, limit, parse, require
 
 from .activation import Activation
 from .decision_server import response
