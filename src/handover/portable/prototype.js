@@ -345,11 +345,43 @@ function readPreference(key) {
 function rememberPreference(key, value) {
   try { localStorage.setItem(key, value); } catch { /* Restricted file origin. */ }
 }
-const preferredInterface = ["atlas","eims"].includes(uiParameter) ? uiParameter : readPreference("edwall.interface.v1");
-workspaceSelector.value = preferredInterface === "eims" ? "eims" : "atlas";
-document.documentElement.dataset.interface = workspaceSelector.value;
-workspaceSelector.addEventListener("change", () => {
+const preferredInterface = ["atlas","eims","studio"].includes(uiParameter) ? uiParameter : readPreference("edwall.interface.v1");
+workspaceSelector.value = ["eims","studio"].includes(preferredInterface) ? preferredInterface : "atlas";
+const studioDensity = byId("studio-density");
+const densityKey = "edwall.studio.density.v1";
+studioDensity.checked = readPreference(densityKey) === "compact";
+const inspectors = document.querySelectorAll("button.studio-tools[aria-controls]");
+function expandPassport(toggle, open) {
+  toggle.setAttribute("aria-expanded", String(open));
+  byId(toggle.getAttribute("aria-controls")).classList.toggle("studio-closed", !open);
+}
+function syncWorkspace() {
+  const studio = workspaceSelector.value === "studio";
   document.documentElement.dataset.interface = workspaceSelector.value;
+  document.documentElement.dataset.density = !studio || studioDensity.checked ? "compact" : "normal";
+  studioDensity.parentElement.hidden = !studio;
+  for (const toggle of inspectors) {
+    toggle.hidden = !studio;
+    if (!studio) expandPassport(toggle,true);
+  }
+}
+for (const toggle of inspectors) {
+  const id = toggle.getAttribute("aria-controls");
+  toggle.addEventListener("click", () => expandPassport(toggle,toggle.getAttribute("aria-expanded") !== "true"));
+  document.querySelector('a[href="#' + id + '"]').addEventListener("click", () => expandPassport(toggle,true));
+  byId(id).addEventListener("keydown", event => {
+    if (event.key !== "Escape" || event.defaultPrevented || toggle.hidden || event.target.closest("dialog")) return;
+    expandPassport(toggle,false);
+    toggle.focus();
+  });
+}
+studioDensity.addEventListener("change", () => {
+  syncWorkspace();
+  rememberPreference(densityKey, document.documentElement.dataset.density);
+});
+syncWorkspace();
+workspaceSelector.addEventListener("change", () => {
+  syncWorkspace();
   rememberPreference("edwall.interface.v1", workspaceSelector.value);
 });
 const savedScheme = readPreference("edwall.handover.scheme.v1");
@@ -455,6 +487,7 @@ function refreshSelection() {
 }
 
 function navigate(row, origin) {
+  expandPassport(document.querySelector('button[aria-controls="passport"]'),true);
   const address = addressFor(row);
   if (location.hash !== address || origin.link) {
     history.replaceState({register: captureState(), top: scrollY, origin}, "");

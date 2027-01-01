@@ -99,7 +99,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .skip-link { position: absolute; left: -9999px; top: 0; background: var(--accent); color: var(--on); padding: 8px 12px; z-index: 100; }
 .skip-link:focus { left: 12px; top: 12px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
-@page { size: A4; margin: 17mm 14mm; @bottom-center { content: counter(page) " / " counter(pages); } }
+@page { size: A4; margin: 15mm; @bottom-center { content: counter(page) " / " counter(pages); } }
 @media print {
   :root, :root[data-theme="dark"] { color-scheme: light; --paper: white; --surface: white; --ink: #132c28; --muted: #3e534b; --rule: #476059; --line: #aabeb4; --wash: #edf1ec; --sheet: white; --accent: #124f43; --active: #8a3118; --link: #095b4f; }
   body { background: white; color: var(--ink); font-size:10pt; --bad:#862020; --badbg:#fff1ef; --warn:#653300; --warnbg:#fff; --tint:#e2efe9; }
@@ -185,3 +185,12 @@ a[href^="#object="] { display:inline-flex; align-items:center; min-height:32px; 
 .view-menu summary { cursor:pointer; color:var(--accent); padding:.6rem; min-height:44px }
 #register-pager:not([hidden]) { display:flex; flex-wrap:wrap; gap:.65rem; align-items:center; padding:.5rem }
 @media print { .view-menu, #io-status { display:none } }
+@media screen {
+ :root[data-interface=studio] .workspace { gap:var(--gap) }
+ :root[data-interface=studio] .workspace:has(> .studio-closed) {grid-template-columns:minmax(0,1fr)}
+ :root[data-interface=studio] .sheet.studio-closed {display:none}
+ :root[data-interface=studio] :is(.sheet,.ledger,.readiness) {border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:var(--gap)}
+ :root[data-interface=studio] .panel-heading {flex-wrap:wrap;gap:var(--gap)}
+ :root[data-interface=studio] .panel-heading button[aria-expanded=true] {background:var(--tint);color:var(--link)}
+ :root[data-interface=studio] :is(.masthead,.global-nav,.page-heading,.io-bar){padding-block:var(--gap)}
+}

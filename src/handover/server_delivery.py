@@ -349,7 +349,7 @@ class RegisteredDelivery:
                 selected = args.pop("documents")
                 languages = args.pop("lang", [])
                 require(args.pop("theme", []) in ([], ["light"], ["dark"], ["auto"])
-                        and args.pop("ui", []) in ([], ["atlas"], ["eims"]),
+                        and args.pop("ui", []) in ([], ["atlas"], ["eims"], ["studio"]),
                         "delivery.preferences", "valid display preferences")
                 require(len(selected) == 1 and _match(selected[0], SHA) and languages in (["en"], ["ru"])
                         and (path == "/delivery/original" or not args),
@@ -605,7 +605,7 @@ class RegisteredDelivery:
             '@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}'
             f'</style></head><body><a class="skip-link" href="#main-content">{skip_label}</a>'
             f'<header><strong>EDWall · Handover</strong><nav class="controls" aria-label="{prefs_label}">'
-            f'<a href="{lang_href}">{lang_label}</a><span class="theme-links">{theme_nav}</span>'
+            f'<a data-language href="{lang_href}">{lang_label}</a><span class="theme-links">{theme_nav}</span>'
             f'<form class="signout-form" method="post" action="/logout"><button class="signout-btn" type="submit">{signout_label}</button></form></nav></header>'
             f'<main id="main-content"><p class="stamp">{notice}</p>{body}</main></body></html>'
         ).encode()
@@ -613,7 +613,7 @@ class RegisteredDelivery:
                        [("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(html))),
                         ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
                         ("Referrer-Policy", "same-origin"),
-                        ("Content-Security-Policy", PAGE_CSP)])
+                        ("Content-Security-Policy", "connect-src 'self'; " + PAGE_CSP)])
         return [html]
 
     def response_evidence(self, data, recorded_at):

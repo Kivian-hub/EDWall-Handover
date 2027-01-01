@@ -1,6 +1,7 @@
 """Isolated loopback workspace for a single operator-configured project."""
 import base64
 from hashlib import sha256
+from html import escape
 from http import HTTPStatus
 import json
 from pathlib import Path
@@ -10,17 +11,43 @@ from .intake import unique_members, reject_constant
 from .ui_theme import AUTO_DARK_CSS, PAGE_CSP, parse_preferences, theme_links
 
 
+ROLE_NAMES = {
+    "R01": ("Designer", "Проектировщик"),
+    "R02": ("Standards reviewer", "Нормоконтролёр"),
+    "R03": ("Information management specialist", "Эксперт по управлению данными"),
+    "R04": ("3D specialist", "Эксперт по 3D"),
+    "R05": ("Information manager", "Менеджер по управлению данными"),
+    "R06": ("Lead engineer", "Ведущий инженер"),
+    "R07": ("Reference data administrator", "Администратор справочников"),
+    "R08": ("Project manager", "Руководитель проекта"),
+    "R09": ("Procurement specialist", "Специалист по закупкам"),
+    "R10": ("Equipment supplier", "Поставщик оборудования"),
+    "R11": ("Design contractor", "Проектный подрядчик"),
+    "R12": ("Construction specialist", "Специалист строительства"),
+    "R13": ("Handover coordinator", "Координатор передачи"),
+    "R14": ("Customer representative", "Представитель заказчика"),
+    "R15": ("Asset owner", "Владелец активов"),
+    "R16": ("Contract manager", "Менеджер договоров"),
+    "R17": ("System administrator", "Системный администратор"),
+    "R18": ("Warehouse and logistics", "Склад и логистика"),
+    "R19": ("Construction contractor", "Подрядчик по строительно-монтажным работам"),
+    "R20": ("Construction inspector", "Строительный контроль"),
+    "R21": ("Design supervisor", "Авторский надзор"),
+    "R22": ("Commissioning lead", "Руководитель пусконаладочных работ"),
+    "R23": ("Document controller", "Специалист по документообороту"),
+    "R24": ("Technical client", "Технический заказчик"),
+}
 ASSETS = Path(__file__).with_name("portable")
 LABELS = {
     "en": ("Assigned records", "Search permitted fields", "Download selection", "Sign out",
            "Access unavailable. Sign in again or check your assignment.", "Sign in",
            "Record", "Reason", "Verify", "Authorize intake", "Attachment", "Correspondence",
-           "No matching records", "Intake decision recorded", "Assignment", "Generation",
+           "No matching records", "Intake decision recorded", "Assignment", "Assignment version",
            "Approve access", "Apply access", "Revoke access", "Assignment updated"),
     "ru": ("Доступные записи", "Поиск в доступных полях", "Скачать выборку", "Выйти",
            "Нет доступа. Войдите снова или проверьте назначение.", "Войти",
            "Запись", "Основание", "Проверить", "Разрешить приём", "Вложение", "Переписка",
-           "Нет подходящих записей", "Решение о приёме сохранено", "Назначение", "Поколение",
+           "Нет подходящих записей", "Решение о приёме сохранено", "Назначение", "Версия назначения",
            "Согласовать доступ", "Применить доступ", "Отозвать доступ", "Назначение обновлено"),
 }
 FIELD_LABELS = {
@@ -54,6 +81,7 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr
 def page(start, environ, role):
     lang, theme = parse_preferences(environ)
     labels = LABELS[lang]
+    role_name = ROLE_NAMES.get(role, ("Employee", "Сотрудник"))[lang == "ru"]
     js = (ASSETS / "intake.js").read_text(encoding="utf-8")
     digest = base64.b64encode(sha256(js.encode()).digest()).decode()
     csp = PAGE_CSP + f" 'sha256-{digest}'; connect-src 'self'"
@@ -64,8 +92,8 @@ def page(start, environ, role):
 <body><nav><strong>EDWall · Handover</strong><a href="?lang=en">English</a><a href="?lang=ru">Русский</a>
 {theme_links('/intake', lang, theme)}
 <form method="post" action="/logout"><button>{labels[3]}</button></form></nav>
-<main data-fields='{json.dumps(FIELD_LABELS[lang], ensure_ascii=False)}' data-labels='{json.dumps(labels, ensure_ascii=False)}' data-role="{role}">
-<header><h1>{labels[0]} · {role}</h1></header>
+<main data-fields='{escape(json.dumps(FIELD_LABELS[lang], ensure_ascii=False))}' data-labels='{escape(json.dumps(labels, ensure_ascii=False))}' data-role="{escape(role)}">
+<header><h1>{labels[0]} · {role_name}</h1></header>
 <form id="assignment" {'' if admin else 'hidden'}>
 <label>{labels[14]}<input name="key" required></label>
 <label>{labels[15]}<input type="number" name="epoch" min="0" step="1" required></label>

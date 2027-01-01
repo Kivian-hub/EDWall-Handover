@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Generate an offline CycloneDX-style SBOM and license summary for Handover."""
+import argparse
 from ast import Import, ImportFrom, parse, walk
 from datetime import datetime, timezone
 from hashlib import sha256
 import importlib.metadata as md
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -99,7 +101,18 @@ def component(name, dist):
             "requiresDist": list(meta.get_all("Requires-Dist") or [])}
 
 
+def source_timestamp():
+    """Use the packaging epoch or the repository revision instead of the wall clock."""
+    epoch = os.environ.get("SOURCE_DATE_EPOCH")
+    if epoch is None:
+        epoch = subprocess.check_output(["git", "log", "-1", "--format=%ct"], cwd=ROOT, text=True).strip()
+    return datetime.fromtimestamp(int(epoch), timezone.utc).isoformat()
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Check sources, runtime and recorded licenses without writing.")
+    args = parser.parse_args()
     files = git_candidates()
     imports = set()
     for p in sorted((ROOT / "src/handover").rglob("*.py")):
@@ -123,7 +136,7 @@ def main():
             deps = [refs[n] for n in ("pluggy", "iniconfig", "packaging", "pygments", "colorama") if n in refs]
         graph.append({"ref": c["bom-ref"], "dependsOn": deps})
     sbom = {"bomFormat": "CycloneDX-inspired", "specVersion": "1.5", "serialNumber": "ew08-handover-local-sbom-3",
-            "version": 3, "metadata": {"timestamp": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+            "version": 3, "metadata": {"timestamp": source_timestamp(),
               "component": {"type": "application", "name": "EDWall Handover", "version": "0.6.5",
                             "bom-ref": "pkg:generic/edwall-handover@0.6.5", "license": "Apache-2.0"},
               "tools": ["scripts/generate_sbom.py (stdlib only, no network)"]},
@@ -133,7 +146,7 @@ def main():
                 "note": "The local review uses the standard library. Transfer, inspection and delivery checks are included in the Server archive."},
                 "developmentTest": [c["name"] + "==" + c["version"] for c in components],
                 "graph": graph,
-                "transitiveLimits": "Closure covers pytest and its declared installed test dependencies on this local Windows/Python 3.14 environment. Optional extras and non-installed platforms are not exhaustive. No upstream wheel/index integrity was checked."},
+                "transitiveLimits": "Closure covers pytest and its declared installed test dependencies on the local build environment. Optional extras and non-installed platforms are not exhaustive. No upstream wheel/index integrity was checked."},
             "components": components,
             "browserRuntime": [{"name":"PDF.js", "version":"6.5.438","supplier":"Mozilla Foundation",
                                 "license":"Apache-2.0","file":"src/handover/portable/pdf-reader.js"},
@@ -146,7 +159,16 @@ def main():
             "knownGaps": ["No upstream index/wheel/signature hash verified (offline).", "No vulnerability database consulted.", "Colorama normalized from its local BSD 3-clause LICENSE text because metadata exposes only a generic BSD classifier."],
             "licenseSummaryFile": "LICENSES.md",
             "boundary": "Offline local inventory. No network/license database. Not a legal or vulnerability certification; no clean-license claim."}
-    (ROOT/"SBOM.json").write_text(json.dumps(sbom, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    if args.check:
+        # The builder and checker need not have the same OS or test packages.
+        recorded = json.loads((ROOT/"SBOM.json").read_bytes())
+        for key in ("browserRuntime", "sourceFilesHash", "sourceFiles"):
+            if recorded.get(key) != sbom[key]:
+                raise SystemExit("Inventory mismatch in " + key)
+        if (recorded["dependencies"]["runtime"] != sbom["dependencies"]["runtime"]
+                or recorded["metadata"]["component"] != sbom["metadata"]["component"]):
+            raise SystemExit("Runtime inventory mismatch")
+        components = recorded["components"]
     lines = ["# License summary — Handover", "",
              "First-party source in this repository: Apache-2.0 (LICENSE, NOTICE). The source tree includes selected, unmodified Tectum Impact examples (legacy/impact-1.2) for regression tests; it is not relicensed here — review original terms before external publication.", "",
              "Local review uses the Python standard library. The Server includes transfer, inspection and delivery checks.", "",
@@ -156,7 +178,13 @@ def main():
         lines.append(f"- {c['name']} {c['version']} — {c['license']} — basis: {c['licenseBasis']}")
     lines += ["", "The Server includes the exchange code in handover/_wire under Apache-2.0.", "",
               "Known gaps: local metadata only, no upstream wheel/signature verification, no network/license database or legal review. Not a clean-license claim."]
-    (ROOT/"LICENSES.md").write_text("\n".join(lines)+"\n", encoding="utf-8")
+    licenses = "\n".join(lines)+"\n"
+    if args.check:
+        if (ROOT/"LICENSES.md").read_text(encoding="utf-8") != licenses:
+            raise SystemExit("License summary mismatch")
+    else:
+        (ROOT/"SBOM.json").write_text(json.dumps(sbom, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+        (ROOT/"LICENSES.md").write_text(licenses, encoding="utf-8")
     print(json.dumps({"schema":"ew08-handover-sbom-3","sourceFiles":len(files),"devComponents":len(components),"nonStdlibImports":nonstd,"sbomSha256":sha256((ROOT/'SBOM.json').read_bytes()).hexdigest()}))
 
 if __name__ == "__main__": main()

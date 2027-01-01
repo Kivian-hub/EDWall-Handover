@@ -18,10 +18,15 @@ function setupAuditPreflight(onExpired) {
     ['Check the original supply, issue history, documents and links','Проверьте исходную поставку, историю выдачи, документы и связи.']
   ]);
   function explain(message) {
+    if(typeof message!=='string')return tr('Check the package and decisions.','Проверьте состав и решения пакета Audit.');
+    if(message.startsWith('Unaccepted Audit row')){
+      const row=/^Unaccepted Audit row ([A-Z0-9-]+) /.exec(message);
+      return row ? tr('No acceptance decision for line ','Нет решения о принятии для строки ')+row[1]+'.'
+        : tr('The package contains an unaccepted line.','В пакете есть непринятая строка.');
+    }
+    if(message.startsWith('Incomplete or excluded'))return tr('The delivery is incomplete or has excluded lines.','Выгрузка неполная или содержит исключённые строки.');
     if(!ru())return message;
     if(message.startsWith('Audit package project'))return 'Выбран пакет другого объекта.';
-    if(message.startsWith('Incomplete or excluded'))return 'Выгрузка неполная или содержит исключённые строки.';
-    if(message.startsWith('Unaccepted Audit row'))return 'Нет решения о принятии для строки '+message.split(' ')[3]+'.';
     return diagnostics.get(message)||'Проверьте состав и решения пакета Audit.';
   }
   for(const input of inputs)input.onchange=()=>{
@@ -59,9 +64,117 @@ function setupAuditPreflight(onExpired) {
   };
 }
 
+// Keep identifiers and typed values intact in the signed reports. These
+// captions apply only to the rendered report, grouping and column controls.
+function supplyReportTerms(tr) {
+  const fields={
+    E20:['Equipment submission','Передача оборудования'],E21:['Customer response','Ответ заказчика'],
+    E30:['Trial data exchange','Пробный обмен'],ID:['ID','Номер'],id:['ID','Номер'],absent:['Absent','Отсутствует'],
+    accepted:['Accepted','Принято'],acceptedBy:['Accepted by','Принял'],action:['Action','Действие'],
+    actor:['Employee','Сотрудник'],actorId:['Account','Учётная запись'],after:['After','После'],age:['Age, days','Возраст, дней'],
+    asBuilt:['As-built document','Исполнительный документ'],asset:['Asset','Актив'],assetFields:['Asset fields','Поля актива'],
+    at:['Time','Время'],audit:['Standards review','Нормоконтроль'],automaticMerge:['Automatic merge','Автоматическое объединение'],
+    base:['Base','Основа'],baselineId:['Baseline','Исходный комплект'],baselineRevision:['Baseline revision','Исходная редакция'],
+    basis:['Basis','Основание'],before:['Before','До'],blocking:['Blocking','Блокирует выдачу'],businessDecision:['Decision','Решение'],
+    caseId:['Case number','Номер обращения'],changedDesign:['Design changes','Изменения проекта'],classId:['Class ID','Код класса'],
+    comment:['Comment','Замечание'],comments:['Comments','Замечания'],commissioningAuthorized:['Commissioning authorized','Пуск разрешён'],
+    condition:['Condition','Условие'],confirmationXYZ:['Verified coordinates','Подтверждённые координаты'],
+    confirmed:['Confirmed','Подтверждено'],confirmedAt:['Confirmation date','Дата подтверждения'],confirmedBy:['Confirmed by','Подтвердил'],
+    contract:['Contract','Договор'],corrected:['Corrected','Исправлено'],corrections:['Corrections','Исправления'],count:['Count','Количество'],
+    critical:['Critical','Критично'],criticality:['Criticality','Критичность'],date:['Date','Дата'],decision:['Decision','Решение'],
+    discipline:['Discipline','Раздел'],docs:['Documents','Документы'],due:['Due date','Срок'],eam:['Asset management','Управление активами'],
+    edition:['Edition','Редакция'],element:['Element','Элемент'],eligible:['Eligible','Допущено'],eq:['Equipment','Оборудование'],
+    eventId:['Event number','Номер события'],evidence:['Evidence','Подтверждение'],exceptions:['Exceptions','Исключения'],
+    excluded:['Excluded','Исключено'],externalTransmission:['External transfer','Внешняя передача'],field:['Field','Поле'],files:['Files','Файлы'],
+    fullProject:['Entire project','Весь проект'],globalId:['IFC global ID','Идентификатор IFC'],imported:['Imported','Импортировано'],
+    informationReady:['Data ready','Данные готовы'],input:['Input','Входные данные'],inspection:['Inspection','Осмотр'],
+    inspectionDate:['Inspection date','Дата осмотра'],issued:['Issued','Выдано'],items:['Items','Позиции'],kind:['Type','Вид'],
+    late:['Overdue','Просрочено'],members:['Members','Состав'],missing:['Missing','Не хватает'],mode:['Mode','Режим'],
+    model:['Model','Модель'],name:['Name','Название'],notes:['Notes','Примечания'],old:['Original','Исходное значение'],
+    open:['Open','Открыто'],operating:['Operating instructions','Инструкция по эксплуатации'],
+    operationalAcceptance:['Accepted for operation','Приёмка в эксплуатацию'],order:['Order','Заказ'],outcome:['Outcome','Итог'],
+    owner:['Owner','Владелец'],page:['Page','Лист'],passport:['Passport','Паспорт'],period:['Period','Период'],plan:['Plan','План'],
+    previous:['Previous','Предыдущее значение'],project:['Project','Проект'],purpose:['Purpose','Назначение'],ready:['Ready','Готово'],
+    reason:['Reason','Основание'],reasons:['Reasons','Причины'],received:['Received','Получено'],rechecked:['Rechecked','Проверено повторно'],
+    recipient:['Recipient','Получатель'],recipientId:['Recipient account','Учётная запись получателя'],recordedAt:['Recorded at','Дата записи'],
+    relations:['Relations','Связи'],releaseId:['Release number','Номер выпуска'],releaseRevision:['Release revision','Редакция выпуска'],
+    remarksClosed:['Closed findings','Закрытые замечания'],request:['Request','Запрос'],requestId:['Request number','Номер запроса'],
+    requests:['Requests','Запросы'],requiredDocuments:['Required documents','Обязательные документы'],resolution:['Resolution','Решение'],
+    response:['Response','Ответ'],responseTo:['In response to','В ответ на'],revision:['Revision','Редакция'],revisions:['Revisions','Редакции'],
+    role:['Role','Роль'],rowId:['Line number','Номер строки'],rows:['Records','Записи'],scope:['Scope','Область'],
+    serial:['Serial number','Заводской номер'],sha256:['SHA-256 checksum','Контрольная сумма SHA-256'],site:['Site','Площадка'],
+    source:['Source','Источник'],sourceDifference:['Source discrepancy','Расхождение с источником'],status:['Status','Статус'],
+    subject:['Subject','Предмет'],subjectId:['Subject ID','Номер предмета проверки'],subsystem:['Subsystem','Подсистема'],
+    supplier:['Supplier','Поставщик'],syntheticInspection:['Training inspection','Учебная проверка'],system:['System','Система'],
+    systems:['Systems','Системы'],tag:['Tag','Тег'],tagId:['Tag ID','Идентификатор тега'],target:['Target','Назначение'],
+    technical:['Technical review','Техническая проверка'],technicalApproval:['Technical approval','Техническое согласование'],
+    time:['Time','Время'],to:['To','Кому'],training:['Training','Учебные данные'],transferId:['Transfer number','Номер передачи'],
+    unresolved:['Unresolved','Не устранено'],verifiedIssues:['Verified findings','Проверенные замечания'],
+    acceptance:['Acceptance','Приёмка'],archive:['Archive','Архив'],artifact:['File','Файл'],csv:['CSV','CSV'],
+    package:['Package','Пакет'],supply:['Supply','Поставка']
+  };
+  function caption(key) {
+    if(Object.hasOwn(fields,key))return tr(...fields[key]);
+    if(key.endsWith('Sha256'))return caption(key.slice(0,-6))+' · SHA-256';
+    return key;
+  }
+  const registers={
+    Tags:['Tags','Теги'],Equipment:['Equipment','Изделия'],
+    TagProps:['Tag properties','Свойства тегов'],EqProps:['Equipment properties','Свойства изделий'],
+    DocTag:['Documents and tags','Связи документов с тегами'],
+    DocDoc:['Document links','Связи между документами'],TagTag:['Tag links','Связи между тегами']
+  };
+  const values={
+    'R11-A':['Design contractor A','Проектный подрядчик A'],'R11-B':['Design contractor B','Проектный подрядчик B'],
+    R03:['Information management specialist','Эксперт по управлению данными'],R05:['Information manager','Менеджер по управлению данными'],
+    R06:['Lead engineer','Ведущий инженер'],R13:['Handover coordinator','Координатор передачи'],
+    R14:['Customer representative','Представитель заказчика'],R15:['Asset owner','Владелец активов'],
+    returned:['Returned','Возвращено'],verified:['Verified','Проверено'],resubmitted:['Resubmitted','Предъявлено повторно'],
+    received:fields.received,accepted:fields.accepted,rejected:['Rejected','Отклонено'],
+    receipt_only:['Receipt only','Только получение'],offline:['Offline','Автономно'],present:['Submitted','Предъявлено'],
+    trial:['Trial export','Пробная выгрузка'],reconcile:['Compared','Сверено'],accept:['Accepted','Принято'],
+    remark:['Finding issued','Выдано замечание'],respond:['Replied','Дан ответ'],issue:['Issued','Выдано'],receipt:['Received','Получено'],
+    DocTag:['Document and tag','Документ и тег'],Equipment:fields.eq,PS:fields.passport,OP:fields.operating,EX:fields.asBuilt,
+    'installation-unconfirmed':['Installation not confirmed','Монтаж не подтверждён']
+  };
+  function value(key,x){
+    if((key==='Реестр'||key==='registry')&&Object.hasOwn(registers,x))return tr(...registers[x]);
+    if(['Автор','Кому','Исполнитель'].includes(key)&&/^R(?:03|05|06|11-[AB]|1[345])$/.test(x))return tr(...values[x]);
+    if(x==null)return tr('Not specified','Не указано');
+    if(typeof x==='boolean')return x?tr('Yes','Да'):tr('No','Нет');
+    if(['role','action','purpose','field','mode','kind','status','outcome','reasons'].includes(key)&&typeof x==='string')
+      return Object.hasOwn(values,x)?tr(...values[x]):caption(x);
+    return x;
+  }
+  function chartLabel(id,label){
+    if(/^R15-D20-[123]$/.test(id))return caption(label);
+    if(id==='R13-D18-2')return label.replace(/ (plan|received)$/,(_,key)=>' · '+caption(key));
+    return label;
+  }
+  return {caption,value,chartLabel};
+}
+
 function renderSupplyReports(root,state,widgets) {
   const {role,subject}=state;
   const {$,tr,el,button,fold,post,fail,download,saveResponse,downloadBlob,docNames}=widgets;
+  const {caption,value,chartLabel}=supplyReportTerms(tr);
+  function describe(parent,record){
+    for(const [key,data] of Object.entries(record)){
+      const title=caption(key);
+      if(data===null||typeof data!=='object')el(parent,'p',title+' · '+value(key,data));
+      else if(Array.isArray(data)&&data.every(x=>x==null||typeof x!=='object'))
+        el(parent,'p',title+' · '+(data.map(x=>value(key,x)).join(', ')||'—'));
+      else{
+        const section=fold(parent,title+' · '+Object.keys(data).length);
+        section.ontoggle=()=>{
+          if(!section.open||section.dataset.ready)return;
+          section.dataset.ready='true';
+          if(Array.isArray(data))data.forEach((x,i)=>describe(section,{[i+1]:x}));
+          else describe(section,data);
+        };
+      }
+    }
+  }
   const desk=fold(root,tr('Reports and charts','Отчёты и графики'));
   desk.id='analytics';
   desk.ontoggle=async()=>{
@@ -90,22 +203,22 @@ function renderSupplyReports(root,state,widgets) {
       function records(parent,v){
         const units={days:tr('days','дней'),packages:tr('packages','пакетов'),assets:tr('assets','активов'),sets:tr('sets','комплектов'),comments:tr('comments','замечаний'),documents:tr('documents','документов')};
         for(const [key,menu] of Object.entries(opt))menu.value=v.query.filter[key]||'';
-        el(parent,'h3',v.view.id+' · '+tr(v.view.title.en,v.view.title.ru));
-        el(parent,'p',[v.actor,units[v.unit],...Object.values(v.query.filter),v.query.group,...v.query.columns].filter(Boolean).join(' · '));
+        el(parent,'h3',tr(v.view.title.en,v.view.title.ru));
+        el(parent,'p',[v.actor,units[v.unit],...Object.values(v.query.filter),v.query.group&&caption(v.query.group),...v.query.columns.map(caption)].filter(Boolean).join(' · '));
         function sourceRows(node,indices){
           for(const index of indices){
             const source=v.sources[index];
-            const details=fold(node,[index+1,source.rowId||source.period||source.date||source.subsystem||source.ID||v.view.id].join(' · '));
-            for(const [k,x] of Object.entries(source))el(details,'p',k+' · '+(typeof x==='object'?JSON.stringify(x):x));
+            const details=fold(node,[index+1,source.rowId||source.period||source.date||source.subsystem||source.ID||tr(v.view.title.en,v.view.title.ru)].join(' · '));
+            describe(details,source);
           }
         }
         for(const group of v.groups||[]){
-          const node=fold(parent,group.value+' · '+group.indices.length);
+          const node=fold(parent,value(v.query.group,group.value)+' · '+group.indices.length);
           node.classList.add('report-group');sourceRows(node,group.indices);
         }
         if(v.view.chart.length)el(parent,'p',tr('Period or group · value / reference','Срез или группа · значение / база сравнения')+' · '+units[v.unit]);
         for(const [i,x] of v.view.chart.entries()){
-          const label=x.label+' · '+x.value+' / '+x.total;
+          const label=chartLabel(v.view.id,x.label)+' · '+x.value+' / '+x.total;
           const point=v.points?fold(parent,label):el(parent,'p',label);
           point.classList.add('report-point');
           const bar=el(v.points?point.querySelector('summary'):point,'meter');
@@ -113,9 +226,9 @@ function renderSupplyReports(root,state,widgets) {
           if(v.points)sourceRows(point,v.points[i]);
         }
         for(const [j,rec] of v.view.rows.entries()){
-          const line=fold(parent,[j+1,...Object.values(rec).filter(t=>typeof t==='string').slice(0,3)].join(' · '));
+          const line=fold(parent,[j+1,...Object.entries(rec).map(([k,v])=>value(k,v)).filter(t=>typeof t==='string').slice(0,3)].join(' · '));
           line.classList.add('report-record');
-          for(const [k,val] of Object.entries(rec))el(line,'p',k+' · '+(typeof val==='object'?JSON.stringify(val):val));
+          describe(line,rec);
           const source=v.sources[j];
           if(v.query.columns.length)sourceRows(line,[j]);
           if(source.docs)for(const [kind,ref] of Object.entries(source.docs))download(line,docNames[kind],'document.pdf',ref.sha256,source.rowId+'-'+kind+'.pdf');
@@ -152,23 +265,24 @@ function renderSupplyReports(root,state,widgets) {
       button(filters,tr('Open link','Открыть ссылку'),()=>follow('followLink'));
       button(filters,tr('Export by link','Выгрузить по ссылке'),()=>follow('downloadLink'));
       for(const item of result.views){
-        const card=fold(desk,item.id+' · '+tr(item.title.en,item.title.ru)+' ('+item.rows.length+')');
+        const card=fold(desk,tr(item.title.en,item.title.ru)+' ('+item.rows.length+')');
         for(const p of item.chart){
-          const row=el(card,'p',p.label+' · '+p.value+' / '+p.total+' ');
-          const bar=el(row,'meter');bar.max=p.total;bar.value=p.value;bar.setAttribute('aria-label',p.label);
+          const label=chartLabel(item.id,p.label);
+          const row=el(card,'p',label+' · '+p.value+' / '+p.total+' ');
+          const bar=el(row,'meter');bar.max=p.total;bar.value=p.value;bar.setAttribute('aria-label',label);
         }
         card.ontoggle=()=>{
           if(!card.open||card.dataset.ready)return;
           card.dataset.ready='true';
           const controls=el(card,'div');controls.className='tools';
           const input=el(el(controls,'label',tr('Save as','Сохранить как')),'input');
-          input.value=item.id;input.maxLength=100;
+          input.value=tr(item.title.en,item.title.ru);input.maxLength=100;
           const group=el(el(controls,'label',tr('Group by','Группировка')),'select');
           group.className='group-by';el(group,'option',tr('None','Без группировки')).value='';
           const columns=el(el(controls,'label',tr('Columns','Столбцы')),'select');columns.multiple=true;
-          for(const key of new Set(item.rows.flatMap(Object.keys)))el(columns,'option',key).value=key;
+          for(const key of new Set(item.rows.flatMap(Object.keys)))el(columns,'option',caption(key)).value=key;
           for(const key of Array.from(columns.options,o=>o.value)){
-            if(item.rows.every(r=>r[key]==null||typeof r[key]!=='object'))el(group,'option',key).value=key;
+            if(item.rows.every(r=>r[key]==null||typeof r[key]!=='object'))el(group,'option',caption(key)).value=key;
           }
           const query=()=>({id:item.id,group:group.value,filter:Object.fromEntries(Object.entries(opt).filter(([k,m])=>m.value).map(([k,m])=>[k,m.value])),columns:[...columns.selectedOptions].map(v=>v.value)});
           button(controls,tr('Apply','Применить'),async()=>{
@@ -181,8 +295,8 @@ function renderSupplyReports(root,state,widgets) {
             catch{$('notice').textContent=tr('Check the filter and choose an unused name','Проверьте отбор и выберите новое имя');$('notice').focus();}
           });
           for(const rec of item.rows){
-            const detail=fold(card,rec.rowId||rec.subsystem||rec.period||rec.date||rec.id||rec['ID']||rec['Пакет']||rec.comment?.ID||item.id);
-            for(const [k,v] of Object.entries(rec))el(detail,'p',k+' · '+(typeof v==='object'?JSON.stringify(v):v));
+            const detail=fold(card,rec.rowId||rec.subsystem||rec.period||rec.date||rec.id||rec['ID']||rec['Пакет']||rec.comment?.ID||tr(item.title.en,item.title.ru));
+            describe(detail,rec);
           }
         };
       }
@@ -255,6 +369,32 @@ function renderSupplyRegister(state,widgets) {
 (() => {
   const $ = id => document.getElementById(id);
   const tr = (a,b) => document.documentElement.lang === 'ru' ? b : a;
+  // Keep source columns, identifiers and exchange values intact in downloaded records.
+  const terms = supplyReportTerms(tr);
+  const registerName = key => terms.value('registry',key);
+  const historyLine = record => Object.entries(record)
+    .filter(([,v])=>v!==undefined && v!==null && v!=='')
+    .map(([k,v])=>terms.value(k,v)).join(' · ');
+  const gapLabels = new Map([
+    ['installation-unconfirmed',['Installation not confirmed','Монтаж не подтверждён']],
+    ['missing-row',['No matching asset record','Нет записи об активе']],
+    ['unknown-field',['Unrecognized asset field','Неизвестное поле актива']],
+    ['PS',['Equipment passport','Паспорт изделия']],
+    ['OP',['Operating instructions','Инструкция по эксплуатации']],
+    ['EX',['As-built sheet','Исполнительный лист']],
+    ['Факт подтвержден',['Installation confirmation','Подтверждение монтажа']],
+    ['Исп. лист',['As-built sheet number','Номер исполнительного листа']],
+    ['Лист OP',['Operating instructions sheet','Лист инструкции по эксплуатации']],
+    ['Страница OP',['Operating instructions page','Страница инструкции по эксплуатации']],
+    ['Паспорт принят',['Passport acceptance','Приёмка паспорта']],
+    ['ТО, мес.',['Service interval in months','Интервал обслуживания в месяцах']],
+    ['Период ТО',['Maintenance interval','Период обслуживания']],
+    ['Подсистема',['Subsystem','Подсистема']],['Класс изделия',['Equipment class','Класс изделия']],
+    ['Актив',['Asset','Актив']],['Критичность',['Criticality','Критичность']],
+    ['Владелец',['Owner','Владелец']],['Модель',['Model','Модель']],
+    ['Заводской номер',['Serial number','Заводской номер']]
+  ]);
+  const gapLabel = code => gapLabels.has(code) ? tr(...gapLabels.get(code)) : code;
   const labels = {
     consent: tr('Approve assignments','Согласовать назначения'),
     enable: tr('Apply assignments','Применить назначения'),
@@ -268,7 +408,7 @@ function renderSupplyRegister(state,widgets) {
     routeHub:tr('Prepare status files for Hub','Подготовить статусы для Hub'),
     receiveOP:tr('Receive six replies','Получить шесть ответов'),
     recheckOP:tr('Compare all assets again','Пересверить все активы'),
-    referOP:tr('Refer to the information manager','Передать на проверку R13'),
+    referOP:tr('Refer to the handover coordinator','Передать координатору передачи'),
     receiveSupply:tr('Receive the revised records','Получить изменённые сведения'),
     recheckSupply:tr('Check all records and documents','Проверить все строки и документы'),
     routeSupply:tr('Return findings to procurement','Передать результаты снабжению'),
@@ -321,7 +461,7 @@ function renderSupplyRegister(state,widgets) {
   }
   async function profiles(root) {
     const project=root.dataset.project;
-    $('role').textContent=project+'-R17';
+    $('role').textContent=project+'-R17 · '+tr('System administrator','Системный администратор');
     el(root,'p',tr('Restoring access requires a new sign-in. Old sessions stay closed.',
       'После восстановления доступа нужен новый вход. Прежние сеансы останутся закрытыми.'));
     for(const role of ['R13','R14','R15']){
@@ -427,8 +567,8 @@ function renderSupplyRegister(state,widgets) {
       try{
         const data=await post({subject:state.subject,action:'period',package:name});
         if(input.value.trim()!==name)return;
-        result.textContent=data.period?Object.values(data.period).filter(Boolean).join(' · '):
-          [data.package,...Object.entries(data.counts).map(([k,v])=>k+' '+v)].join(' · ');
+        result.textContent=data.period?historyLine(data.period):
+          [data.package,...Object.entries(data.counts).map(([k,v])=>registerName(k)+' '+v)].join(' · ');
       }catch{
         if(state)result.textContent=tr('No presentation available','Нет доступного предъявления');
       }
@@ -439,22 +579,22 @@ function renderSupplyRegister(state,widgets) {
     for (const e of state.events) {
       const sub=fold(d,labels[e.action]+' · '+e.actor+' · '+e.at);
       el(sub,'p',e.input.reason);
-      if(e.input.due)el(sub,'p',[e.input.rowId,e.input.field,e.input.due,e.evidence.status].join(' · '));
-      if(e.evidence.E21)el(sub,'p',[e.evidence.E21.outcome,e.evidence.E30.status,e.evidence.E21.packageSha256].join(' · '));
+      if(e.input.due)el(sub,'p',[e.input.rowId,terms.caption(e.input.field),e.input.due,terms.value('status',e.evidence.status)].join(' · '));
+      if(e.evidence.E21)el(sub,'p',[terms.value('outcome',e.evidence.E21.outcome),terms.value('status',e.evidence.E30.status),e.evidence.E21.packageSha256].join(' · '));
       if(e.evidence.previous)el(sub,'p',e.evidence.previous+' → '+e.evidence.registry);
       if(e.evidence.count)el(sub,'p',tr('Rows','Строк')+' · '+e.evidence.count);
-      for(const row of e.evidence.missing||[])el(sub,'p',[row.rowId,...row.reasons,...row.eam].join(' · '));
+      for(const row of e.evidence.missing||[])el(sub,'p',[row.rowId,...row.reasons.map(gapLabel),...row.eam.map(gapLabel)].join(' · '));
     }
     if(state.role==='R14'){
       const old=fold(root,tr('Presented records and my comments','Предъявления и мои замечания'));
       findPeriod(old);
-      for(const x of Object.values(state.history))for(const r of x)el(old,'p',Object.values(r).filter(Boolean).join(' · '));
+      for(const x of Object.values(state.history))for(const r of x)el(old,'p',historyLine(r));
     }
     if(state.periods||state.previous){
       const d=fold(root,tr('Previous periods · ready / EAM','Прежние срезы · готово / ТОиР'));
       for(const p of state.periods||state.history){
         const k=fold(d,p.date+' · '+p.ready+' / '+p.eligible);
-        for(const r of p.missing)el(k,'p',[r.rowId,...r.reasons,...r.eam].join(' · '));
+        for(const r of p.missing)el(k,'p',[r.rowId,...r.reasons.map(gapLabel),...r.eam.map(gapLabel)].join(' · '));
       }
       if(state.previous)el(d,'p',state.previous[0]['Актив']+' → '+state.items[0].asset);
     }
@@ -501,7 +641,7 @@ function renderSupplyRegister(state,widgets) {
       for(const [part,party] of Object.entries(state.parties)){
         el(parent,'h2',party.package);
         download(parent,tr('Seven registers','Семь реестров'),party.package+'.zip',party.archiveSha256);
-        el(parent,'p',Object.entries(party.counts).map(([k,n])=>k+' '+n).join(' · '));
+        el(parent,'p',Object.entries(party.counts).map(([k,n])=>registerName(k)+' '+n).join(' · '));
         const current=state.events.filter(e=>e.action.endsWith(part)).at(-1);
         if(current){
           el(parent,'p',current.proof.approval.actor+' · '+current.proof.approval.at+' · '+current.proof.approval.id);
@@ -512,7 +652,7 @@ function renderSupplyRegister(state,widgets) {
             downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),party.package+'.json');}catch{fail();}
         });
       }
-      for(const e of state.events)el(parent,'p',[e.id,e.actor,e.at,e.proof.status,e.request.reason].filter(Boolean).join(' · '));
+      for(const e of state.events)el(parent,'p',[labels[e.action],e.actor,e.at,e.proof.status&&terms.value('status',e.proof.status),e.request.reason].filter(Boolean).join(' · '));
       if(state.events.at(-1)?.action==='routeMonth')button(parent,tr('Save for Hub','Сохранить для Hub'),async()=>{
         try{saveResponse(await post({action:'exportHub',subject:state.subject}));}catch{fail();}
       });
@@ -525,11 +665,11 @@ function renderSupplyRegister(state,widgets) {
       el(parent,'p',[state.evidence.actor,state.evidence.at,state.evidence.auditSha256].join(' · '));
       download(parent,tr('Seven registers','Семь реестров'),state.subject.package+'.zip',state.archiveSha256);
       for(const [k,n] of Object.entries(state.counts)){
-        const box=fold(parent,k+' · '+n);el(box,'p','SHA-256 '+state.hashes[k+'.csv']);
+        const box=fold(parent,registerName(k)+' · '+n);el(box,'p','SHA-256 '+state.hashes[k+'.csv']);
       }
       for(const r of state.tags)el(parent,'p',[r.ID,r['Тег'],r['Класс'],r.GlobalId].join(' · '));
       for(const f of state.corrections)el(parent,'p',[f.id,f.field,f.value,f.document,f.page].join(' · '));
-      for(const e of state.events)el(parent,'p',[e.actor,e.at,e.evidence.status,e.input.reason].join(' · '));
+      for(const e of state.events)el(parent,'p',[e.actor,e.at,terms.value('status',e.evidence.status),e.input.reason].join(' · '));
       actionForm();$('review').hidden=false;return;
     }
     if(['baseline','cases','customer','operating'].includes(state.phase)){
@@ -562,9 +702,9 @@ function renderSupplyRegister(state,widgets) {
         });
         const item=state.current.field;
         el(parent,'p',[item['Тег'],item['Поле'],item['Значение'],item['Номер'],item['Редакция'],item['Лист'],item['Решение']].join(' · '));
-        el(parent,'p',Object.entries(state.current.counts).map(([name,n])=>name+' '+n).join(' · '));
+        el(parent,'p',Object.entries(state.current.counts).map(([name,n])=>registerName(name)+' '+n).join(' · '));
         for(const ev of state.events){
-          for(const rec of [ev.proof.comment,ev.proof.response])if(rec)el(parent,'p',Object.values(rec).filter(Boolean).join(' · '));
+          for(const rec of [ev.proof.comment,ev.proof.response])if(rec)el(parent,'p',historyLine(rec));
         }
       }
       if(state.periods)for(const p of state.periods)el(parent,'p',[p.date,tr('Ready','Готово')+' '+p.ready,'EAM '+p.eligible].join(' · '));
@@ -592,8 +732,8 @@ function renderSupplyRegister(state,widgets) {
           const answer=state.events[2]?.proof.decisions.find(x=>x.row===row.row);
           if(answer)el(card,'p',[answer.actor,answer.id,answer.reason,answer.waitingFor||answer.accepted].join(' · '));
         }
-      }else for(const item of state.gaps)el(parent,'p',[item.rowId,item.objectId,item.system,...(item.missing||[]),...(item.criteria||[]),...(item.eam||[]),item.reported,item.expected].filter(Boolean).join(' · '));
-      for(const r of state.events)el(parent,'p',[r.id,r.actor,r.at,r.request.reason].join(' · '));
+      }else for(const item of state.gaps)el(parent,'p',[item.rowId,item.objectId,item.system,...(item.missing||[]).map(gapLabel),...(item.criteria||[]).map(gapLabel),...(item.eam||[]).map(gapLabel),item.reported,item.expected].filter(Boolean).join(' · '));
+      for(const r of state.events)el(parent,'p',[labels[r.action]||tr('Recorded decision','Решение сохранено'),r.actor,r.at,r.request.reason].join(' · '));
       if(state.phase==='cases'&&state.events.length===7&&state.account.endsWith('-R13')){
         button(parent,tr('Download review for procurement','Сохранить комплект для закупок'),async()=>{
           try{saveResponse(await post({action:'caseArchive',subject:state.subject}));}catch{fail();}

@@ -17,8 +17,9 @@
       <select id="language"><option value="en">English</option><option value="ru">Русский</option></select>
     </label>
     <label><span data-text="workspaceStyle">Interface</span>
-      <select id="interface"><option value="atlas">Atlas</option><option value="eims">EIMS</option></select>
+      <select id="interface"><option value="atlas">Atlas</option><option value="eims">EIMS</option><option value="studio">Spatial Studio</option></select>
     </label>
+    <label class="studio-tools" hidden><input id="studio-density" type="checkbox"><span data-text="studioCompact"></span></label>
     <label><span data-text="theme">Theme</span>
       <select id="theme"><option value="light" data-text="light">Light</option><option value="dark" data-text="dark">Dark</option><option value="auto" data-text="auto">Auto (OS)</option></select>
     </label>
@@ -175,7 +176,7 @@
   <button type="button" data-help-step="helpView" data-text="helpSummary" hidden></button>
   <div class="workspace">
     <section class="ledger" id="register-view" aria-labelledby="register-title">
-      <div class="panel-heading"><h2 id="register-title" data-text="entries">Register entries</h2><output id="count" aria-live="polite"></output></div>
+      <div class="panel-heading"><h2 id="register-title" data-text="entries">Register entries</h2><button class="studio-tools" hidden type="button" aria-controls="passport" aria-expanded="true" data-text="navPassport"></button><output id="count" aria-live="polite"></output></div>
       <div class="filters">
         <label><span data-text="snapshot">Snapshot</span><select id="snapshot"></select></label>
         <label><span data-text="search">Search tag or object ID</span><input id="search" aria-keyshortcuts="Control+k Meta+k" type="search" aria-describedby="search-hint"><small id="search-hint" aria-live="polite"></small></label>

@@ -128,7 +128,7 @@ def test_server_delivery_source_security_headers_and_error_map():
     import base64
     import hashlib
     digest = base64.b64encode(hashlib.sha256(_PREFERENCES.encode()).digest()).decode()
-    assert '("Content-Security-Policy", PAGE_CSP)' in source
+    assert """("Content-Security-Policy", "connect-src 'self'; " + PAGE_CSP)""" in source
     assert "frame-ancestors 'none'" in PAGE_CSP
     assert PAGE_CSP.split("script-src ")[1] == "'sha256-" + digest + "'"
     assert "Referrer-Policy" in source

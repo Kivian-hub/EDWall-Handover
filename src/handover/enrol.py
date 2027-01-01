@@ -6,6 +6,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs
 
 from .epc_workflow import require_access
+from .local_window import window, words
+from .intake_http import ROLE_NAMES
 
 
 def create_accounts(auth, project, roles, *, initial_review=False):
@@ -30,16 +32,12 @@ class Operator(BaseHTTPRequestHandler):
                 and not self.server.done and time.monotonic() < self.server.deadline)
 
     def page(self, content):
-        raw = ("""<!doctype html><html lang="en"><meta charset="utf-8"><title>EDWall Handover</title>
-<style>body{font:17px/1.55 'Segoe UI',sans-serif;max-width:48rem;margin:6vh auto;padding:1em;color-scheme:light dark}
-input,button{font:inherit;padding:.5em}td,th{padding:.5em;border-bottom:1px solid #879390}
-td{font-family:monospace}button{background:#135e56;color:white}h1{font-size:1.6rem}</style>
-<main><h1>EDWall Handover · """ + self.server.project + "</h1>" + content + "</main></html>").encode()
+        page = "<main><h1>EDWall Handover · " + self.server.project + "</h1>" + content + "</main>"
+        raw, policy = window("Handover", page, "#187a4e", "#4ade9a")
         self.send_response(200)
         self.send_header("Content-Length", str(len(raw)))
         self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; "
-                         "base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+        self.send_header("Content-Security-Policy", policy)
         self.send_header("Cache-Control", "no-store")
         self.send_header("Referrer-Policy", "same-origin")
         self.end_headers()
@@ -48,15 +46,14 @@ td{font-family:monospace}button{background:#135e56;color:white}h1{font-size:1.6r
     def do_GET(self):
         if not self.valid():
             return self.send_error(403)
-        pin = ("""<p><label>Approved download SHA-256 · Согласованная контрольная сумма выгрузки
-<input name="pin" size="64" pattern="[0-9a-f]{64}" required></label></p>""" if self.server.incoming else "")
-        self.page("""<p>Fresh training project · Новый учебный проект</p><p>""" +
-                  " · ".join(self.server.roles) + """</p>
-<p>Create only the listed local profiles. No global permissions or business decisions.</p>
-<p>Будут созданы только перечисленные местные профили без общих прав и решений по данным.</p>
-<form method="post" autocomplete="off">""" + pin + """
-<label>Setup code · Код из окна запуска <input name="code" type="password" required></label>
-<p><button>Create profiles · Создать профили</button></p></form>""")
+        pin = (f"""<p><label>{words("Approved download SHA-256","Согласованная контрольная сумма выгрузки SHA-256")}
+<input name="pin" size="64" pattern="[0-9a-f]{{64}}" required></label></p>""" if self.server.incoming else "")
+        roles = "".join(f"<li>{words(*ROLE_NAMES[role])}</li>" for role in self.server.roles)
+        self.page(f"""<p>{words("New training project","Новый учебный проект")}</p><ul>{roles}</ul>
+<p>{words("Only local profiles will be created. Access must be granted separately.", "Будут созданы только местные профили. Права выдаются отдельно.")}</p>
+<form method="post" autocomplete="off">{pin}
+<label>{words("Setup code","Код из окна запуска")} <input name="code" type="password" required></label>
+<p><button>{words("Create profiles","Создать профили")}</button></p></form>""")
 
     def do_POST(self):
         if not self.valid() or self.headers.get_all("Origin") != ["http://"+self.server.host]:
@@ -80,9 +77,9 @@ td{font-family:monospace}button{background:#135e56;color:white}h1{font-size:1.6r
         self.server.done = True
         rows = "".join(f"<tr><th>{account}</th><td>{password}</td></tr>"
                        for account, password in credentials.items())
-        self.page("""<p>Passwords are shown once. Give each participant only their password and close this window.</p>
-<p>Пароли показаны один раз. Передайте участникам только их собственные пароли и закройте окно.</p>
-<table>""" + rows + "</table>")
+        self.page("<p>" + words("Passwords are shown once. Give each participant only their password and close this window.",
+                                "Пароли показаны один раз. Передайте каждому только его пароль и закройте окно.") +
+                  "</p><table>" + rows + "</table>")
 
 
 def enrol_window(auth, project, roles, incoming=False, *, initial_review=False):

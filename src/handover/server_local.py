@@ -193,8 +193,8 @@ def serve(args):
         run_bound(args, server)
 
 
-def _local_routes(*, authority, origin, case, auth_store, session_now, delivery, permissions_lock,
-                  decisions, identities_file, args, receive_routes, receiver,
+def _local_routes(*, authority, origin, case, auth_store, session_now, delivery,
+                  identities_file, args, receive_routes, receiver,
                   delivery_paths, collab, transfer, entry, intake=None):
     """Bind request handlers without starting a server or a background thread."""
     def local_app(environ, start_response):
@@ -247,19 +247,15 @@ def _local_routes(*, authority, origin, case, auth_store, session_now, delivery,
             who = auth_store.resolve_session(token, at=session_now()) if token else None
             if who:
                 environ["REMOTE_USER"] = who
-                with permissions_lock:
-                    decisions.permissions[who] = auth_store.capabilities(who)
         elif identities_file is not None:
             # Training-only identity map is re-read per request so a revocation is immediate.
             try:
                 current = read_identities(identities_file)
-            except (OSError, ValueError):
+            except (OSError, ValueError, TypeError):
                 current = {}
             who = environ.get("HTTP_X_EW05_PRINCIPAL")
             if who in current:
                 environ["REMOTE_USER"] = who
-                with permissions_lock:
-                    decisions.permissions[who] = PERMISSIONS.get(current[who], frozenset())
         elif args.principal != "anonymous":
             environ["REMOTE_USER"] = args.principal
         if intake:
@@ -365,16 +361,22 @@ def run_bound(args, server):
         from .intake_http import IntakeApplication
         from .scoped import Catalogue
         intake = IntakeApplication(Catalogue(catalog_path, auth_store))
-    identities = read_identities(identities_file) if identities_file else None
-    if auth_store is not None:
-        permissions = {user: auth_store.capabilities(user) for user in auth_store.list_usernames()}
-    elif identities is not None:
-        permissions = {user: PERMISSIONS.get(role, frozenset()) for user, role in identities.items()}
-    else:
-        permissions = dict(PERMISSIONS)
+    if identities_file:
+        read_identities(identities_file)  # Validate at startup as well as on each use.
+
+    def current_permissions(user):
+        if auth_store is not None:
+            return auth_store.capabilities(user)
+        if identities_file:
+            try:
+                role = read_identities(identities_file).get(user)
+            except (OSError, ValueError, TypeError):
+                return frozenset()
+            return PERMISSIONS.get(role, frozenset())
+        return PERMISSIONS.get(user, frozenset())
+
     decisions = DecisionServer(DecisionStore(args.data_dir / "decisions.sqlite"), case,
-                               permissions, lambda: at)
-    permissions_lock = threading.Lock()
+                               {}, lambda: at, resolve_permissions=current_permissions)
     started_monotonic = time.monotonic()
 
     def session_now():
@@ -436,8 +438,6 @@ def run_bound(args, server):
         auth_store=auth_store,
         session_now=session_now,
         delivery=delivery,
-        permissions_lock=permissions_lock,
-        decisions=decisions,
         identities_file=identities_file,
         args=args,
         receive_routes=receive_routes,

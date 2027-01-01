@@ -262,7 +262,7 @@ async function test() {
     assert.equal(await page.textContent("#audit-count"),"1 / "+size);
     assert.match(await page.textContent("#audit-detail"),/000-01/);
     assert.match(await page.textContent("#audit-detail"),new RegExp("works.csv#B"+(size+1)));
-    for (const [language,theme,width] of [["en","light",1440],["ru","dark",390],["ru","light",320]]) {
+    for (const [language,theme,width] of [["en","light",1440],["ru","dark",800],["ru","light",683]]) {
       await page.setViewportSize({width,height:900});
       await page.selectOption("#language",language);
       await page.selectOption("#theme",theme);

@@ -1275,5 +1275,5 @@
     }
     return {show,refresh,destroy};
   }
-  global.EDWallLinks = Object.freeze({...passports,projectPicker,compareEditions,projectIdentity,sameProject,empty,validate,merge,select,forHandover,rows,add,addMany,decide,history,seal,open,readTransfer,exchangeFile,formatPicker,mount});
+  global.EDWallLinks = Object.freeze({...passports,displayLocator,projectPicker,compareEditions,projectIdentity,sameProject,empty,validate,merge,select,forHandover,rows,add,addMany,decide,history,seal,open,readTransfer,exchangeFile,formatPicker,mount});
 })(globalThis);

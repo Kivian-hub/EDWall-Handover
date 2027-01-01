@@ -77,7 +77,7 @@ def test_login_page_is_translated_and_theme_aware():
     assert "prefers-color-scheme: dark" in html
     assert "/login?lang=ru" in html and "theme=auto" in html and ">Светлая</a>" in html
     html = _login_html(lang="en", theme="light")
-    assert 'lang="en"' in html and 'data-theme="light"' in html and '@media (prefers-color-scheme: dark)' in html
+    assert 'lang="en"' in html and 'data-theme="light"' in html and '@media screen and (prefers-color-scheme: dark)' in html
     assert "Handover sign in" in html
     html = _login_html(lang="en", theme="auto")
     assert 'lang="en"' in html and 'data-theme="auto"' in html

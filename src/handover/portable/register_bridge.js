@@ -29,7 +29,7 @@ const RegisterBridge = (() => {
     const result=el("ul",{class:"document-links"});
     for(const row of rows.slice(0,limit)) {
       const fields=[row.document,row.revision && text("revision")+" "+row.revision,
-        row.page && text("linkPage")+" "+row.page,row.locator,row.fragment,
+        row.page && text("linkPage")+" "+row.page,api.displayLocator(row),row.fragment,
         text(row.conflict ? "linkConflict" : names[row.action]),row.module];
       result.append(el("li",null,fields.filter(Boolean).join(" · ")));
     }
@@ -40,7 +40,7 @@ const RegisterBridge = (() => {
     return api.mount({module:"Handover",language:()=>byId("language").value,...settings});
   }
   function matches(state,tag,hit) {
-    return byTag(state).get(tag)?.some(row=>[row.document,row.revision,row.locator,row.fragment].some(hit));
+    return byTag(state).get(tag)?.some(row=>[row.document,row.revision,api.displayLocator(row),row.fragment].some(hit));
   }
   return {byTag,open,list,mount,matches};
 })();

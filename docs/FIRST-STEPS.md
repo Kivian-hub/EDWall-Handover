@@ -19,6 +19,12 @@ Keep original files and work in a new folder. Before installing, compare each do
 
 Сохраните оригиналы, работайте в новой папке. Если сервер уже развёрнут, откройте адрес от администратора и используйте свою учётную запись. Проверки обмена встроены. При самостоятельной установке скачайте файлы одного выпуска и проверьте их командой `sha256sum -c SHA256SUMS.txt`. Для полной проверки в каталоге должны быть все файлы из описи.
 
+## Spatial Studio
+
+Choose **Spatial Studio**. Check a package before importing it and review any missing or rejected items. Compare the contents and receipt after import. The customer records a separate decision. On the acceptance page, changing the language keeps the draft for the same package without submitting it.
+
+Выберите **Spatial Studio**. До загрузки проверьте комплект и разберите пропуски и отказы. После загрузки сверьте состав и квитанцию. Заказчик принимает отдельное решение. При смене языка на странице приёмки черновик для того же комплекта остаётся в окне до отправки.
+
 ## Releases · Выпуски
 
 [Standard](https://github.com/Kivian-hub/EDWall-Standard/releases/tag/v2027.01.01.2) · [Audit](https://github.com/Kivian-hub/EDWall-Audit/releases/tag/v2027.01.01.2) · [3D](https://github.com/Kivian-hub/EDWall-3D/releases/tag/v2027.01.01.2) · [Handover](https://github.com/Kivian-hub/EDWall-Handover/releases/tag/v2027.01.01.2) · [Hub](https://github.com/Kivian-hub/EDWall-Hub/releases/tag/v2027.01.01.2)

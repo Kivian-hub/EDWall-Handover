@@ -232,10 +232,10 @@ class CollabApplication:
 
     def allowed(self, environ):
         user = environ.get("REMOTE_USER")
-        return user if user and "read" in self.decisions.permissions.get(user, frozenset()) else None
+        return user if user and "read" in self.decisions.permissions_for(user) else None
 
     def can_write(self, user):
-        return bool(self.decisions.permissions.get(user, frozenset()) & {"decide", "withdraw", "admin"})
+        return bool(self.decisions.permissions_for(user) & {"decide", "withdraw", "admin"})
 
     def submit(self, environ, reply, operation, *args):
         key = environ.get("HTTP_IDEMPOTENCY_KEY")
@@ -356,7 +356,7 @@ class CollabApplication:
                 return self.page(start_response, user, "", lang, theme,
                                  signed=bool(environ.get("handover.login")), refusal=status)
 
-            if "withdraw" not in self.decisions.permissions.get(user, frozenset()):
+            if "withdraw" not in self.decisions.permissions_for(user):
                 return reject(HTTPStatus.FORBIDDEN, {"error": "withdraw-forbidden"})
             ctype = environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower()
             data = self.read_json(environ) if ctype == "application/json" else self.read_form(environ)
@@ -517,7 +517,7 @@ class CollabApplication:
         totals = self.totals()
         withdrawn = {w["decisionId"]: w for w in self.decisions.store.withdrawals(
             self.decisions.case.project, self.decisions.case.scope)}
-        can_withdraw = "withdraw" in self.decisions.permissions.get(user, frozenset())
+        can_withdraw = "withdraw" in self.decisions.permissions_for(user)
         links = []
         for e in rows:
             d = e.decision

@@ -22,12 +22,12 @@ SOURCES = (
     "activation.py", "collaboration.py", "delivery_checks.py", "delivery_history.py", "delivery_view.py", "examples.py",
     "document_register.py", "document_editions.py", "hub_client.py", "portable/document-register.js", "portable/pdf-reader.js", "portable/offline-ocr.js", "portable/pdf-review.js",
     "portable/server_register.js",
-    "supply_access.py", "supply_store.py", "project_local.py", "enrol.py", "audit_receipt.py", "case_receipt.py", "supply_ledger.py", "supply_customer.py",
+    "supply_access.py", "supply_store.py", "project_local.py", "enrol.py", "local_window.py", "audit_receipt.py", "case_receipt.py", "supply_ledger.py", "supply_customer.py",
     "delivery_set.py", "sheet_intake.py",
     "supply_current.py", "supply_monthly.py", "project_import.py", "supply_registry.py", "supply_personal.py", "supply_reports.py", "supply_audited.py", "supply_operating.py", "supply_exchange.py", "supply_original.py", "supply_cases.py", "supply_chain.py", "supply_inputs.py", "supply_intake.py", "supply_ds.py",
     "supply.py", "supply_workflow.py", "portable/supply.js",
     "epc_response.py", "epc_export.py", "epc_assets.py", "epc_review.py", "epc_relations.py", "epc_workflow.py", "epc_http.py", "portable/epc.js",
-    "auth.py", "scoped.py", "addressed.py", "intake_preview.py", "bound_audit.py", "bound_model.py", "passport_register.py", "site_register.py", "followup.py", "submissions.py", "e04_draft.py", "intake_http.py", "portable/intake.js", "support_journal.py", "dispatch.py", "build_pair.py", "ui_theme.py",
+    "auth.py", "login_limits.py", "scoped.py", "addressed.py", "intake_preview.py", "bound_audit.py", "bound_model.py", "passport_register.py", "site_register.py", "followup.py", "submissions.py", "e04_draft.py", "intake_http.py", "portable/intake.js", "support_journal.py", "dispatch.py", "build_pair.py", "ui_theme.py",
 )
 USAGE = """# EDWall Handover · Local review exercise
 
