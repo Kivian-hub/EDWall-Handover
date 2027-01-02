@@ -6,6 +6,10 @@
 
 **[Скачать для Windows](https://github.com/Kivian-hub/EDWall-Handover/releases/download/v2027.01.02.2/EDWall-Handover-Server.zip) · [Запустить без установки](https://github.com/Kivian-hub/EDWall-Handover/releases/download/v2027.01.02.2/EDWall-Handover-Portable.zip) · [Все пять приложений](https://github.com/Kivian-hub/EDWall-Hub/releases/download/v2027.01.02.2/EDWall-Portable.zip) · [Другие версии](docs/DOWNLOADS.md) · [Первый запуск](docs/FIRST-STEPS.md#ru)**
 
+[![На 1 февраля 2026 года для M-007 указан EQ-031, R01, 110 кВт. Основание — решение D-031 и свидетельство EV-031. В январском срезе на этой позиции был EQ-007, R02, 90 кВт.](docs/images/windows-practice-ru.png)](docs/FIRST-STEPS.md#ru)
+
+На 1 февраля 2026 года для M-007 указан EQ-031, R01, 110 кВт. Основание — решение D-031 и свидетельство EV-031. В январском срезе на этой позиции был EQ-007, R02, 90 кВт.
+
 Для знакомства выберите отдельный Portable. Для работы с коллегами получите адрес сервера и личные права. Учебные данные храните отдельно.
 
 ### Check an equipment passport
@@ -13,6 +17,10 @@
 Use accepted Audit records and supporting documents to check whether a passport is ready for the owner. Start with motor M-007.
 
 **[Download for Windows](https://github.com/Kivian-hub/EDWall-Handover/releases/download/v2027.01.02.2/EDWall-Handover-Server.zip) · [Run without installing](https://github.com/Kivian-hub/EDWall-Handover/releases/download/v2027.01.02.2/EDWall-Handover-Portable.zip) · [All five applications](https://github.com/Kivian-hub/EDWall-Hub/releases/download/v2027.01.02.2/EDWall-Portable.zip) · [Other versions](docs/DOWNLOADS.md) · [First steps](docs/FIRST-STEPS.md#en)**
+
+[![On 1 February 2026 position M-007 holds EQ-031, R01, 110 kW. Check decision D-031 and evidence EV-031. In the January snapshot the same position held EQ-007, R02, 90 kW.](docs/images/windows-practice-en.png)](docs/FIRST-STEPS.md#en)
+
+On 1 February 2026 position M-007 holds EQ-031, R01, 110 kW. Check decision D-031 and evidence EV-031. In the January snapshot the same position held EQ-007, R02, 90 kW.
 
 Choose Portable for practice. Ask the administrator for the server address and individual permissions for team work. Keep practice data separate.
 

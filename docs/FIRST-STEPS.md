@@ -15,10 +15,19 @@
 3. Выберите новую папку с правом записи.
 4. Откройте `Handover.html` в Microsoft Edge.
 5. Выберите русский язык.
-6. Выберите февральский срез.
-7. Выберите двигатель M-007.
-8. Откройте паспорт.
-9. Проверьте источники характеристик. Сопоставьте готовность с январским срезом.
+6. Выберите срез за 1 февраля 2026 года.
+7. Нажмите **M-007**.
+8. Сверьте идентификатор и мощность в паспорте справа.
+9. Нажмите **Экспорт вида**.
+10. Выберите январский срез.
+11. Снова выберите **M-007**.
+12. Сравните идентификатор оборудования и мощность.
+13. Нажмите **Импорт вида**.
+14. Выберите сохранённый файл `handover-view-state.json`. Проверьте возврат к февралю.
+
+На 1 февраля 2026 года для M-007 указан EQ-031, R01, 110 кВт. Основание — решение D-031 и свидетельство EV-031. В январском срезе на этой позиции был EQ-007, R02, 90 кВт.
+
+![На 1 февраля 2026 года для M-007 указан EQ-031, R01, 110 кВт. Основание — решение D-031 и свидетельство EV-031. В январском срезе на этой позиции был EQ-007, R02, 90 кВт.](images/windows-practice-ru.png)
 
 Для собственного дела нажмите **Открыть заключение Audit или дело**. Выберите согласованный файл. Перед закрытием нажмите **Скачать дело**. Откройте его той же командой и сверьте редакцию. В деле есть история и вложения всех получателей. Передайте только разрешённый комплект. Квитанция подтверждает доставку, решение заказчика оформляется отдельно.
 
@@ -63,10 +72,19 @@ Use accepted Audit records and supporting documents to check whether a passport 
 2. In File Explorer, choose **Extract All**.
 3. Choose a new writable folder.
 4. Open `Handover.html` in Microsoft Edge.
-5. Select the February snapshot.
-6. Select motor M-007.
-7. Open its passport.
-8. Check the property references. Compare **Issuance readiness** with January.
+5. Select the snapshot for 1 February 2026.
+6. Select **M-007**.
+7. Check the equipment ID and power in the passport on the right.
+8. Select **Export view**.
+9. Choose the January snapshot.
+10. Select **M-007** again.
+11. Compare the equipment ID and power.
+12. Select **Import view**.
+13. Choose the saved `handover-view-state.json` file. Check that February is restored.
+
+On 1 February 2026 position M-007 holds EQ-031, R01, 110 kW. Check decision D-031 and evidence EV-031. In the January snapshot the same position held EQ-007, R02, 90 kW.
+
+![On 1 February 2026 position M-007 holds EQ-031, R01, 110 kW. Check decision D-031 and evidence EV-031. In the January snapshot the same position held EQ-007, R02, 90 kW.](images/windows-practice-en.png)
 
 For your own case, open the approved Audit review. Use **Download case** before closing. Reopen the case and verify its revision. The full case includes history and attachments for every recipient. Send only the permitted package. A receipt confirms delivery. The owner records the decision separately.
 
