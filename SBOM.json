@@ -4,7 +4,7 @@
   "serialNumber": "ew08-handover-local-sbom-3",
   "version": 3,
   "metadata": {
-    "timestamp": "2027-01-01T23:00:59+00:00",
+    "timestamp": "2027-01-02T07:35:17+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
@@ -377,8 +377,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 23305,
-      "sha256": "0643ee3f0927790fb3bb0cfb38c745d07054817a130a6e353ff832a5dd4eb832"
+      "bytes": 25817,
+      "sha256": "f4c937e0a964530284a7c865e21a4c83fdb016bf89cb66e24cc2b081950f3b1e"
     },
     {
       "path": "RELEASE-NOTES.md",
@@ -401,14 +401,19 @@
       "sha256": "f28159daa8d030628fff67bb6991a5ca18ec61a56137ddfcc308ccd4536868a8"
     },
     {
+      "path": "docs/DOWNLOADS.md",
+      "bytes": 18845,
+      "sha256": "0761a05b90d2bf62d537010b01d4a026cae3736246ad5a685646cbeef4178ab6"
+    },
+    {
       "path": "docs/EPC-REVIEW.md",
       "bytes": 4827,
       "sha256": "cba4e23bf8cea0abf724799bc68096055c553b1886d124f0350f6bf613a843c4"
     },
     {
       "path": "docs/FIRST-STEPS.md",
-      "bytes": 4394,
-      "sha256": "58c9a2f2d730a68b84f484ec5637bd0974a753ddce8dc8c49f016cd9c49e4cca"
+      "bytes": 12768,
+      "sha256": "990289099ce47099a58cfb615bf8dd726ac6db015092875e545f143e6bb461d4"
     },
     {
       "path": "docs/REGISTERED-RECEIVE.md",
