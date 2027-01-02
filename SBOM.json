@@ -4,7 +4,7 @@
   "serialNumber": "ew08-handover-local-sbom-3",
   "version": 3,
   "metadata": {
-    "timestamp": "2027-01-01T23:00:59+00:00",
+    "timestamp": "2027-01-02T07:42:25+00:00",
     "component": {
       "type": "application",
       "name": "EDWall Handover",
@@ -377,8 +377,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 23305,
-      "sha256": "0643ee3f0927790fb3bb0cfb38c745d07054817a130a6e353ff832a5dd4eb832"
+      "bytes": 26817,
+      "sha256": "789af384869d6bc2b50581ee1c7d63e6b8b098a1759dc27bd8bf6a8c5ce1b006"
     },
     {
       "path": "RELEASE-NOTES.md",
@@ -401,14 +401,19 @@
       "sha256": "f28159daa8d030628fff67bb6991a5ca18ec61a56137ddfcc308ccd4536868a8"
     },
     {
+      "path": "docs/DOWNLOADS.md",
+      "bytes": 18845,
+      "sha256": "0761a05b90d2bf62d537010b01d4a026cae3736246ad5a685646cbeef4178ab6"
+    },
+    {
       "path": "docs/EPC-REVIEW.md",
       "bytes": 4827,
       "sha256": "cba4e23bf8cea0abf724799bc68096055c553b1886d124f0350f6bf613a843c4"
     },
     {
       "path": "docs/FIRST-STEPS.md",
-      "bytes": 4394,
-      "sha256": "58c9a2f2d730a68b84f484ec5637bd0974a753ddce8dc8c49f016cd9c49e4cca"
+      "bytes": 14246,
+      "sha256": "007e9ee020c9e7f88c5bcdf5b7a811f4106d8956effa7cb0a167fd8831c7b40a"
     },
     {
       "path": "docs/REGISTERED-RECEIVE.md",
@@ -509,6 +514,16 @@
       "path": "docs/images/handover-search-ru.png",
       "bytes": 71889,
       "sha256": "1554014d735e122a29153d879277452bfd72559f338af5a28d2faca2f60c5f8c"
+    },
+    {
+      "path": "docs/images/windows-practice-en.png",
+      "bytes": 76154,
+      "sha256": "7dff5486f8576e925d16c9267497b358aa0f872102587e2d4ae07d06ff86a1f0"
+    },
+    {
+      "path": "docs/images/windows-practice-ru.png",
+      "bytes": 78434,
+      "sha256": "caeede9cd3fc37a21a6ec7bd9465f055d2deacfc8fbcfb54a7de131ab0640d12"
     },
     {
       "path": "fixtures/contracts/README.md",
